@@ -1,0 +1,23 @@
+{
+ "pypi_latest": "5.0.6231",
+ "requires_dist": [
+  "numpy>=1.7"
+ ],
+ "upload_dates": {
+  "5.0.4424": "2024-06-28T07:33:42",
+  "5.0.4682": "2024-11-20T10:47:11",
+  "5.0.6231": "2026-09-27T12:22:32"
+ },
+ "platforms_latest": [
+  "win_amd64.whl"
+ ],
+ "MetaTrader5-5.0.4424-cp312-cp312-win_amd64.whl": [
+  "numpy.core._multiarray_umath",
+  "numpy.core.multiarray"
+ ],
+ "MetaTrader5-5.0.4682-cp313-cp313-win_amd64.whl": [
+  "numpy._core._multiarray_umath",
+  "numpy._core.multiarray",
+  "numpy.core._multiarray_umath"
+ ]
+}
