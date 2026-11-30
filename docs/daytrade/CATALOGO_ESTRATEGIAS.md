@@ -839,3 +839,340 @@ Cada línea tiene una cifra o una ausencia de evidencia documentada detrás. No 
 | Comprar y mantener BTC o ETH con todo el capital, bajo el kill-switch | BTC cae ≥ 5 % unos 14.6 días al año (ETH, 27); su peor día fue −15.4 %; todas las ventanas de 1 año rompen el 20 % de drawdown (mediana de 72 días en BTC y 52 en ETH). Solo cabe con ≤ 26 % del capital en BTC o ≤ 18 % en ETH | verif. C [CÁLCULO] | 🗑️ tal cual |
 | Pairs trading cointegrado | Retorno neto negativo tras costes (Pindza y Mba 2026); muy sensible a costes (Fil y Kristoufek 2020) | `02_mean_reversion.md` [EVIDENCIA, no re-verificada] | ⚠️ (fuera del alcance de este bot) |
 | Rebote tras una cascada de liquidaciones | Sin datos de liquidaciones y sin estudio revisado por pares del retorno posterior | `04_futuros.md` | 🔒 |
+
+---
+
+## 5. Matrices
+
+### 5.1 Pieza × movimiento de mercado
+
+Leyenda: ✔✔ es donde gana; ✔ ayuda; ≈ neutral; ✖ falla o pierde; · no aplica. [OPINIÓN sobre la mecánica, con las
+cifras de las fichas.]
+
+| Pieza | Tendencia intradía | Rango o rotación | Ruptura fallida | Shock o evento | Tendencia de varios días | Lateral de varios días | Calma |
+|---|---|---|---|---|---|---|---|
+| E1 ORB de US100 con gap | ✔✔ | ✖ | ✖ (sale por stop) | ✖ (veto F4) | ✔ (el gap suele venir de ahí) | ≈ | · (sin gap no opera) |
+| E3 ORB de NY en cripto | ✔✔ | ✖ | ✖ | ✖ (vetos F4-F5) | ≈ | ≈ | ≈ |
+| E4 M1 en cripto | ✔✔ | ✖ | ✖ | ✖ | ≈ | ≈ | ≈ |
+| E5 T3 diario | · | · | · | ✖ (hueco hasta el stop) | ✔✔ | ✖ | ≈ |
+| E6 BRK4H | ✔ | ✖ | ✖✖ | ✖ | ✔ | ✖ | ✖ |
+| D2 gap (US100) | ✔ (selecciona estos días) | ✔ (los evita) | ≈ | · | ✔ | · | · |
+| F4/F5 vetos de calendario | · | · | · | ✔✔ (los evita) | · | · | · |
+| S3 salida por tiempo | ✔ (deja correr) | ≈ | ≈ | ✔ (limita la exposición) | ✖ (corta la tendencia de varios días) | ≈ | ≈ |
+| S4 trailing | ≈ (no probado) | ✖ (whipsaw) | ✔ | ✔ | ✔✔ | ✖ | ≈ |
+| P2 volatilidad objetivo | · | · | · | ✔ (reduce colas) | ✔ | ≈ | ✖ (sube el tamaño en la calma) |
+
+### 5.2 Pieza × plataforma
+
+| Pieza | US100 (MT5 demo) | Binance futuros USDT-M | Binance spot |
+|---|---|---|---|
+| D1 Calendario con fallo seguro | ✅ | ✅ | ✅ |
+| D2 Gap ≥ 0.25 ATR | ✅ (CFD t 3.37; SPY t 3.00-3.47) | 🗑️ (al revés) | · |
+| D3 Inside day | ⚠️ (sin gap: 🗑️) | ⚠️ (p de filtro 0.11-0.13) | · |
+| D4 Open drive | ⚠️ (≈0 desde 2020 sin gap) | no probado | · |
+| D5 Tercil de volatilidad | ⚠️ [VERIFICAR] | ⚠️ (reductor) | ⚠️ (REGIME, sin probar) |
+| D6 Tendencia diaria | ⚠️ [VERIFICAR] | ⚠️ | ⚠️ (T3) |
+| D7 Apertura de NY | ✅ | ✅ BTC/ETH · 🗑️ SOL · 🔒 otras | · |
+| D8 Funding y crowding | · | ⚠️ / 🔒 | ⚠️ (dato del perpetuo) |
+| D9 Shock ≥ 4σ | no probado | ⚠️ filtro | ⚠️ filtro |
+| E1 ORB con gap | ✅ (ORB-15 de ruptura, la mejor réplica) | · | · |
+| E2 Open drive 10:00 | ⚠️ | · | · |
+| E3 ORB de NY de 15 min | · | ⚠️ solo dirección con límite al cierre del rango · 🗑️ ruptura con maker | 🗑️ (coste) |
+| E4 M1 primera hora | no probado | ✅ bruto en ETH · ⚠️ con stop · ⚠️ BTC | 🗑️ (coste) |
+| E5 T3 tendencia diaria | · (swaps y gap del CFD) | ⚠️ (paga funding) | ⚠️ validación de la ejecución |
+| E6 BRK4H | · | ⚠️ (costes ×2: −0.129) | ⚠️ (costes ×2: −0.061) |
+| E7 Carry | · | 🔒 (pata corta) | 🔒 (pata larga) |
+| E10 ORB-5 por acción | 🗑️ (solo sombra) | · | · |
+| F1 Puerta de coste | ✅ pasa casi siempre con el ORB-15 | ⚠️ no usar en el ORB: deja solo sesiones sin edge | 🗑️ (stop mínimo de 190-240 pb) |
+| S1 Stop en el servidor | ✅ (`sl` en la orden) | ✅ (`STOP_MARKET` reduceOnly por `algoOrder`) | ✅ (`STOP_LOSS`) |
+| S3 Salida por tiempo | ✅ 15:55 ET | ✅ 1 vela antes del cierre | · |
+| S4 Trailing | ⚠️ no probado | ⚠️ no probado en intradía | ✅ en T3 |
+| S5 Breakeven / S6 objetivo fijo | ⚠️ / 🗑️ | ⚠️ / 🗑️ | · |
+| P1 Riesgo fijo | ✅ 0.20 % (`order_calc_profit`) | ✅ ≤ 0.10 % (`exchangeInfo`) | ✅ |
+| P2 Volatilidad objetivo | · | ✅ en motores diarios | ✅ en T3 |
+| P3 Techo de apalancamiento | ✅ ≤ 3x | ✅ ≤ 1.5x en BTC/ETH, ≤ 1x en altcoins | ✅ 1x |
+| P7 Presupuesto conjunto | ✅ | ✅ | · |
+| N1 Calendario FOMC/IPC | ✅ | ✅ | ✅ |
+| N2-N3 Datos de las 10:00, discursos, resultados | 🔒 | · | · |
+
+---
+
+## 6. Combinaciones y playbook "tipo de día → combinación"
+
+### 6.0 Receta para armar una combinación
+
+Una combinación es una frase con cinco huecos:
+
+> "En los días **[tipo de día]**, entro con **[setup]**, salvo que **[filtros]**. Arriesgo **[tamaño]** y salgo con
+> **[salidas]**."
+
+Cuatro reglas para que tenga un argumento sólido [OPINIÓN, apoyada en §1.4]:
+1. **Cada pieza tapa un riesgo distinto.** Dos filtros que tapan el mismo riesgo solo añaden grados de libertad.
+2. **El setup debe tener evidencia propia en esa plataforma.** El contexto de otro mercado no vale (D2 en cripto).
+3. **Menos piezas es mejor.** Cada umbral nuevo es un ensayo más en el log, y el DSR lo penaliza.
+4. **El coste se mira antes que la señal.** Si el coste en R se come el bruto, la combinación no existe.
+
+La plantilla que el motor ejecuta es `catalogo/combination.schema.json`. La guía paso a paso está en
+`catalogo/COMO_DISENAR_COMBINACIONES.md`, y `catalogo/validar_combinaciones.py` rechaza las combinaciones que usan
+basura o piezas no comprobables, o que superan los techos de riesgo del código.
+
+Cada combinación lleva dos niveles: el de sus piezas en este catálogo (✅/⚠️/🗑️/🔒) y el del gate (hoy, C en todas).
+
+### C0 · No operar (efectivo) o exposición acotada a BTC · la combinación por defecto
+
+- **Plataformas:** las dos.
+- **Cuándo:** siempre que ninguna combinación esté en el nivel A o B, en los días con veto y con el kill-switch
+  activo.
+- **Por qué:** es el benchmark nulo. Cuando nada pasa el gate, el plan recomienda efectivo, o B&H/DCA de BTC con
+  tamaño acotado; la elección es del usuario (FINAL_REPORT §0).
+- **Corrección de la verificación:** con todo el capital en BTC, el −5 % diario saltaría unas 15 veces al año y el
+  20 % de drawdown pararía el bot en 2-3 meses. Para que el B&H/DCA quepa en los límites, la exposición debe ser
+  **≤ 26 % del capital en BTC o ≤ 18 % en ETH** [CÁLCULO, verif. C].
+- **Nivel:** ✅ como benchmark y como estado por defecto.
+
+### Recomendadas para empezar en MT5 (US100, demo)
+
+Las tres son versiones de E1. Se preregistra **una**. La elección se hace con datos de ejecución (el coste medido en
+la demo), nunca con el resultado.
+
+#### C11 · US100 "ORB-15 de ruptura solo con gap" · ✅ / C · recomendada
+
+- **Plataforma:** MT5 demo, CFD US100.
+- **Piezas:** D1 + D2 → E1-15R. Filtros F1, F2, F3, F4 (día completo), F8, F10, F14, F15 y F16. Salidas S1, S2, S3
+  (15:55 ET), S7, S8 y S10. Tamaño P1 (0.20 %), P3 (≤ 3x, recortando), P4, P5 y P7.
+- **Por qué encajan:**
+  - es la única versión que se replica en el propio instrumento con costes: +0.153 R bruto (t 3.37, n 1 234), +0.136 R
+    neto con 0.64 pb (t 3.0) y +0.111 R con 1.6 pb (t 2.4); placebo de filtro p 0.0025; mismo signo en los tres
+    subperiodos (t 1.8-2.1) [CÁLCULO, verif. A y `arith_post_verificacion.py`];
+  - su stop es más ancho (mediana 43.7 pb), así que tolera hasta ≈5.8 pb de coste de ida y vuelta, frente a ≈2 pb del
+    ORB-5;
+  - entra a las 09:45, después de los minutos de spread más ancho [OPINIÓN];
+  - sin objetivo y plano a las 15:55: deja correr dentro del día sin quedarse de noche.
+- **Riesgo que cubre cada filtro:**
+
+  | Filtro | Riesgo |
+  |---|---|
+  | F1/F2 coste y spread | Aperturas con spread anómalo |
+  | F3 calendario | Festivos, medias jornadas, cierres extraordinarios |
+  | F4 FOMC | Un día en que la apertura pierde y la vela de las 14:00 es ×4.3 |
+  | F8 pausa | Eventos no programados (75-80 % de las colas) |
+  | F10 sin gap | Días en que el ORB pierde (−0.024 R en el CFD) |
+  | F14-F16 | Datos rotos, tamaño menor que el mínimo, kill-switch |
+
+- **Debilidades:**
+  - los datos del CFD son de Dukascopy, terminan en 2023-09 y el archivo parece truncado en 200 000 filas;
+  - el ORB-15 solo se probó en el CFD (10 años), no en SPY; en QQQ 2024-26 el ORB-5 con gap da t ≈ 1;
+  - el 5.3 % de los días es ambiguo dentro de la vela de 15 min (se contó el peor caso);
+  - el CFD no es el índice, la demo no garantiza la ejecución real y no hay broker real;
+  - las órdenes stop pendientes pueden ejecutarse en el pico de un dato de las 10:00, y no hay calendario para vetarlo
+    (F6, 🔒).
+- **Costes:** 0.35-0.64 pb de ida y vuelta, que es 0.008-0.015 R al stop mediano; con 1.6 pb, ≈0.04 R. Por año, ≈19 R
+  de bruto frente a 2.1-5.3 R de coste [CÁLCULO].
+- **Potencia:** hacen falta ≈980 operaciones para t = 3 en bruto (≈7.8 años a ≈125 al año) y ≈550 para t = 2 en neto
+  (≈4.4 años). Se juzga con historia, no con la demo [CÁLCULO].
+- **Tamaño:** 0.20 % de riesgo cabe en P4 incluso en el límite inferior del IC (0.23 %). Al stop mediano, el
+  nocional es ≈0.46× el capital [CÁLCULO: 0.20 % / 0.437 %].
+- **Tipo de día:** día hábil de NYSE con |gap| ≥ 0.25 ATR, sin FOMC ni media jornada.
+- **Plantilla:** `catalogo/ejemplos/mt5_us100_orb15_brk_gap.yaml`.
+
+#### C2 · US100 "ORB-5 de ruptura solo con gap" · ✅ / C · solo si el coste medido lo permite
+
+- **Plataforma:** MT5 demo.
+- **Piezas:** las de C11 con E1-5R: rango de 09:30 a 09:35 y órdenes stop desde las 09:35 (16:35 de servidor; nunca
+  antes de las 16:31).
+- **Por qué:** es la versión del veredicto de 5 perspectivas, con la muestra más larga: SPY 2001-26 +0.127 R (t 3.00,
+  n 3 045), placebo de filtro p < 0.001, y el subperiodo más reciente es el más fuerte (+0.202 R, t 2.5).
+- **Condición para elegirla:** que la demo mida un coste de ida y vuelta ≤ 0.64 pb entre las 09:35 y las 09:40. Con
+  ese coste su neto es +0.088 R (t 2.1); con 1.6 pb cae a +0.030 R (t 0.7) [CÁLCULO].
+- **Debilidades:**
+  - dos de sus tres subperiodos tienen t < 1.6;
+  - su coste de equilibrio es ≈2.1 pb y su stop mediano de 18.3 pb, así que el coste en R es alto;
+  - en QQQ 2024-26 da t 1.03;
+  - llegar a t = 3 exige ≈3 050 operaciones (≈25 años): no se puede validar en un tiempo razonable;
+  - con 0.20 % de riesgo, el nocional pasa de 1x en ≈18 % de los días (QQQ, ruptura).
+- **Plantilla:** `catalogo/ejemplos/mt5_us100_orb5_brk_gap.yaml`.
+
+#### C12 · US100 "ORB-5 de dirección solo con gap" · ⚠️ / C · solo si el coste medido lo permite
+
+- **Plataforma:** MT5 demo.
+- **Piezas:** las de C2 con E1-5D: entrada a mercado a las 09:35 en el color de la vela de 09:30-09:35 y stop en el
+  extremo opuesto.
+- **Por qué:** es la versión más estable en SPY: +0.191 R (t 3.47), con subperiodos +0.204, +0.193 y +0.175. Es la de
+  Zarattini y Aziz.
+- **Debilidades:**
+  - en el CFD (rango de 15 min) da +0.115 R (t 2.04) y decae (+0.21, +0.08, +0.07);
+  - su stop mediano es de 13.5 pb y su coste de equilibrio ≈2.0 pb;
+  - entra a mercado justo cuando el spread es más ancho;
+  - con 0.20 % de riesgo, el nocional pasa de 1x en el 41 % de los días y de 3x en el 2.6 % (QQQ);
+  - t = 3 exige ≈2 230 operaciones (≈18 años).
+- **Condición para elegirla:** la misma que C2.
+- **Plantilla:** `catalogo/ejemplos/mt5_us100_orb5_dir_gap.yaml`.
+
+### Recomendadas para empezar en Binance
+
+C13 y C4b capturan el mismo fenómeno: se preregistra **una**. C6 no busca edge.
+
+#### C13 · ETH "M1 con stop de catástrofe" · ✅ bruto · ⚠️ operable / C · recomendada
+
+- **Plataforma:** Binance futuros USDT-M, en Binance Demo Trading. Solo ETHUSDT.
+- **Piezas:**
+  - D1 + D7 → E4: a las 10:30 ET, el signo del retorno de la primera hora fija la dirección; entrada con límite
+    post-only al cierre de la primera hora, con caducidad de 1 vela (si no se llena, no se opera y se registra);
+  - stop de catástrofe en el exchange a 1.0 × ATR14 diario de D−1 desde la entrada [OPINIÓN: único parámetro nuevo,
+    se fija en el preregistro], con `STOP_MARKET` `reduceOnly`;
+  - salida por tiempo 1 vela antes del cierre de NYSE (15:45 ET); sin objetivo y sin breakeven;
+  - filtros F3, F4 (día completo), F5, F8, F11, F14, F15 y F16;
+  - tamaño P1 (0.10 %), P3 (≤ 1.5x, recortando), P4, P5 y P7.
+- **Por qué encajan:**
+  - es el hallazgo de cripto más robusto: +21.8 pb, Holm 0.013, placebo de hora en el percentil 100, positivo todos los
+    años, mediana positiva (+6.2 pb) y robusto a una vela de retraso (+20.2 pb, t 3.59) [CÁLCULO, verif. B];
+  - neto mixto +12.8 pb [+1.6; +24.0], y con una vela de retraso +11.2 pb [+0.5; +22.1];
+  - el stop de catástrofe es el cambio mínimo que exige la constitución; con momentum, un stop no debería restar
+    (Kaminski y Lo 2014), pero hay que probarlo;
+  - P4 aplicado a M1 permite un nocional de hasta 0.32× el capital con el neto mixto medio y de 0.04× en su límite
+    inferior. Con 0.10 % de riesgo y un stop de 1 ATR, el nocional es 0.10 % / ATR% (con un ATR del 4 %, 0.025×), por
+    debajo de los dos [CÁLCULO, `arith_post_verificacion.py`].
+- **Riesgo que cubre cada filtro:** F4/F5, las velas de FOMC (×3.7) e IPC (×2.9); F11, los días sin apertura de NY;
+  F8, las incidencias del exchange; el stop de catástrofe, la cola de una sesión sin stop.
+- **Debilidades:**
+  - se probó **sin stop**: esta versión necesita su propia prueba;
+  - el neto taker incluye el 0 (+7.8 pb [−3.4; +19.0]) y el mixto es una cota optimista (las entradas maker que no se
+    llenan tienden a ser las mejores);
+  - parte del edge vive en la cola: sin el 1 % mejor, 13.3 pb;
+  - el tamaño es pequeño: con 0.10 % de riesgo y un stop del 4 %, llegar a los 20 USDT mínimos de ETH exige ≈800 USDT
+    de capital (irrelevante en la demo) [CÁLCULO];
+  - BTC queda fuera: es frágil (Holm 0.726; 0.0 pb en 2025).
+- **Costes:** 9 pb de ida y vuelta en el escenario mixto y 14 pb en el taker, más el funding de las liquidaciones que
+  cruce (incluido en las cifras).
+- **Tipo de día:** día hábil de NYSE sin FOMC ni IPC.
+- **Plantilla:** `catalogo/ejemplos/binance_futures_eth_m1_catstop.yaml`.
+
+#### C4b · ETH "ORB de dirección con límite maker al cierre del rango" · ⚠️ / C
+
+- **Plataforma:** Binance futuros USDT-M, en Demo Trading. Solo ETHUSDT.
+- **Piezas:** D1 + D7 → E3 (versión DIR): al cierre de la vela de 09:30-09:45 ET, límite post-only al precio de cierre
+  en la dirección de su color, con caducidad de 1 vela; stop en el extremo opuesto del rango (S2) con `STOP_MARKET`
+  `reduceOnly`; salida 1 vela antes del cierre de NYSE. Filtros F3, F4, F5, F8, F11, F14, F15 y F16; **sin F1**, porque
+  eliminaría las sesiones con edge. Tamaño P1 (0.10 %, por debajo del techo P4 de 0.14 %), P3 (≤ 1.5x, recortando),
+  P5 y P7.
+- **Por qué:** es la única versión del ORB de cripto que conserva algo con un modelo de llenado realista: se llena el
+  98 % y deja +0.119 R mixto por sesión. El bruto tiene Holm 0.006 y placebo de dirección p 0.002 [CÁLCULO, verif. B].
+- **Debilidades:** t 1.3 en neto, no significativo; la operación mediana pierde −1 R y el edge vive en la cola; muy
+  sensible a la latencia (con una vela de retraso, −0.005 R mixto); se debilita en 2024-26; el tope de apalancamiento
+  recorta los días de rango estrecho; en BTC la misma versión da −0.002 R.
+- **Plantilla:** `catalogo/ejemplos/binance_futures_eth_orbdir_maker.yaml`.
+
+#### C6 · Motor diario de tendencia T3 · ⚠️ / C · validación de la ejecución en spot
+
+- **Plataforma:** Binance spot (el perpetuo, solo como comparación).
+- **Piezas:** D6 → E5; salidas S4 (salida de la señal) y S9 (stop de catástrofe); tamaño P2 (15 %) y P3; kill-switch
+  S7/S8.
+- **Por qué:** es la familia con mejor literatura, el motor ya está programado y opera una vez al día, así que es la
+  forma más barata de validar la ejecución en spot (órdenes, stops `STOP_LOSS`, reconciliación).
+- **Debilidades:**
+  - no tiene ventaja ajustada por riesgo: Sharpe 0.411 frente a 0.440 del B&H, con un IC que incluye el 0 y DSR 0.372;
+  - su menor drawdown se debe a la menor exposición: BTC con volatilidad objetivo da Sharpe 0.521 y MaxDD 23.5 %;
+  - decae en 2024-26 y tiene sesgo de supervivencia;
+  - con 10 monedas necesita ≈650 USD para que un paso de 0.25 supere el mínimo de 5 USD [CÁLCULO aproximado;
+    VERIFICAR el mínimo].
+- **Riesgo que cubre cada pieza:** S9, el hueco o el crash entre dos cierres diarios; P2, las colas; P3, la
+  concentración en altcoins, que en estrés se mueven como una sola apuesta; S7/S8, las rachas y los bugs.
+- **Votos del panel:** 0/5 como finalista; recomendado solo para validar la ejecución.
+- **Plantilla:** `catalogo/ejemplos/binance_spot_t3_trend.yaml`.
+
+### Otras combinaciones (no recomendadas para empezar)
+
+**C1 · US100 "apertura con contexto" (gap o inside day; open drive si no hubo ORB)** · ⚠️ sustituida por C11/C2
+- De sus tres entradas solo se replica el ORB con gap. El inside day sin gap da t 0.47 en SPY y es negativo en el CFD;
+  el open drive en días sin contexto da t 1.53 y ≈0 desde 2020, y su entrada de las 10:00 choca con los datos de las
+  10:00. Añade grados de libertad sin evidencia [CÁLCULO, verif. A].
+
+**C3 · Acciones megacap en modo sombra** · 🗑️ para operar
+- MT5 demo, CFD de acciones. **No envía órdenes.** E10 con D2 y F7 (🔒: sin fuente de resultados). Solo merece la pena
+  si de todos modos se programa el soporte de acciones. ESMA: apalancamiento minorista de 5:1 en acciones.
+
+**C4 · ORB de ruptura en ETH/BTC con entrada maker (versión original)** · 🗑️
+- La orden límite en el nivel roto se llena en el 27 % de las sesiones y esas pierden (ETH −0.027 R por sesión). Además,
+  "apalancamiento ≤ 1x" sin F1 ni P3 no estaba garantizado: el nocional llegaba a 8-10x. La sustituye C4b.
+
+**C5 · M1 en días bajistas** · ⚠️ hipótesis *post hoc*
+- Binance futuros. D6 (cierre de D−1 por debajo de la SMA50) → E4 con stop de catástrofe.
+- M1 en días bajistas: BTC +19.2 pb (t 2.45) y ETH +36.9 pb (t 3.97), frente a +6.1 y +8.9 pb en días alcistas. Es uno
+  de ~2 800 t publicados sin corrección. Shen et al. encuentran las ganancias sobre todo en caídas [EVIDENCIA].
+- Necesita su propio preregistro y datos posteriores a 2026-09, que hoy no se pueden descargar desde el contenedor.
+
+**C7 · T3 + capa de riesgo** · ⚠️ hipótesis para un ciclo nuevo
+- C6 más multiplicadores ≤ 1: REGIME (exposición ×0.5 si BTC cierra por debajo de su SMA200), FVETO (sin largos nuevos
+  con crowding de funding) y N6 (Fear & Greed > 80).
+- REGIME y FVETO quedaron cerrados por el panel (2/5 y 1/5); en BRK4H el filtro de funding dio p 0.030, 0.091 tras Holm
+  [CÁLCULO]. Un overlay solo se acepta si reduce el CVaR95 o el MaxDD con p < 0.05.
+
+**C8 · Carry delta-neutral** · 🔒 solo paper
+- Binance spot + perpetuo; E7, P3 (≤ 20 % del capital por símbolo y ≤ 70 % en total) y S1. PBO 1.000 y funding sin
+  verificar. Requisito previo: descargar `/fapi/v1/fundingRate` y `/fapi/v1/fundingInfo` desde la máquina del usuario.
+
+**C9 · Módulo multiplataforma "apertura de NY"** · propuesta de arquitectura [OPINIÓN]
+- Un solo motor de sesión con XNYS y adaptadores por instrumento: US100 con la versión preregistrada (C11, C2 o C12) y
+  ETH con C13 o C4b; vetos de calendario compartidos; contexto distinto por instrumento.
+- P7: presupuesto de riesgo conjunto ≤ 0.5 % en la apertura y kill-switch sobre el capital consolidado, porque los
+  límites del usuario (20 % de drawdown total, 5 % diario) son de la cuenta total. La correlación medida (Spearman
+  0.45-0.46 entre el retorno de QQQ y el de BTC/ETH desde las 09:45) justifica tratarlas como una sola apuesta.
+- US100 es el instrumento natural: su coste en R es de 4 a 27 veces menor que el de BTC [CÁLCULO, con cifras de US100
+  que son cotas optimistas]. MT5 solo corre en el PC Windows del usuario, y hay dos relojes (servidor NY+7 y UTC).
+
+**C10 · Validación de la ejecución con 100 USD reales** · excepción de la constitución
+- Binance, después de 4 semanas de demo sin incidencias; como mucho 100 USD por mercado, **sin apalancamiento**; es
+  coste de ingeniería y **nunca cuenta como evidencia**.
+- Opciones (elige el usuario):
+  1. exposición a BTC de como mucho el 25 % de los 100 USD, a través del propio bot (spot). Con todo el capital no
+     cabe en el kill-switch (C0);
+  2. T3 restringida a BTC/ETH en spot, si los pasos de 0.25 superan el mínimo de spot [VERIFICAR].
+- Por qué no el ORB de cripto, M1 ni US100: ver la aritmética de §7.7.
+- Límites: −5 % diario ≈ 5 USD y drawdown del 20 % ≈ 20 USD, con parada y revisión humana.
+
+### 6.12 Playbook "tipo de día → combinación"
+
+Las reglas se evalúan en orden y **la primera que se cumple decide**. Todas usan solo información anterior a la
+decisión (§2.1). Las filas marcadas con ⚠️ solo se aplican si se preregistraron.
+
+**US100 (MT5).** Se evalúa a las 09:00 ET con los datos de D−1, y el gap se confirma a las 09:30.
+
+| Orden | Si se cumple… | Entonces | Motivo |
+|---|---|---|---|
+| 1 | Calendario caducado, datos incompletos, kill-switch activo, festivo o cierre extraordinario | C0: no operar | Fallo seguro |
+| 2 | Día de FOMC | C0 todo el día | El ORB pierde ya antes de las 14:00 (−0.53 R plano a las 13:55) |
+| 3 | Media jornada | C0 [OPINIÓN: son 1-3 días al año y no merecen un parámetro] | No medido |
+| 4 | \|gap\| ≥ 0.25 ATR | La versión preregistrada: C11, o C2/C12 si se cumplió su condición de coste | CFD +0.153 R; SPY +0.127/+0.191 R |
+| 5 | Sin gap | C0 | SPY −0.103 R; CFD −0.024 R |
+
+**Binance (ETH).** Se evalúa antes de la apertura de NY con los datos de D−1. El motor diario C6 va aparte, a las
+00:05 UTC.
+
+| Orden | Si se cumple… | Entonces | Motivo |
+|---|---|---|---|
+| 1 | Calendario caducado, kill-switch activo, fin de semana o festivo de NYSE | Sin intradía (C0) | Fallo seguro; no hay apertura de NY |
+| 2 | Día de FOMC | Sin intradía en todo el día | Vela ×3.73; veto por riesgo |
+| 3 | Día de IPC | No operar la apertura | Vela ×2.89; veto por riesgo |
+| 4 | ⚠️ Shock ≥ 4σ en las últimas 24 h | No abrir en contra de la continuación | D9 |
+| 5 | ⚠️ Tercil alto de volatilidad | Mitad de riesgo | Sin diferencias significativas: solo como reductor |
+| 6 | ⚠️ Tendencia bajista (cierre de D−1 por debajo de la SMA50) | C5, solo como hipótesis aparte | *Post hoc* |
+| 7 | Resto: día hábil de NYSE sin eventos | La versión preregistrada: C13 o C4b, 1 operación al día | Edge bruto de la apertura de NY |
+| 8 | Cualquier día a las 00:00 UTC | Nunca un ORB UTC | Percentil 3-10; neto taker negativo |
+
+**Horario de un día con las dos plataformas**
+
+| Hora ET | UTC (verano / invierno de EE. UU.) | Servidor MT5 (NY+7) | Qué pasa |
+|---|---|---|---|
+| 08:30 | 12:30 / 13:30 | 15:30 | IPC o empleo (pre-market): fija la etiqueta del día |
+| 09:30 | 13:30 / 14:30 | 16:30 | Apertura de NYSE: empiezan el rango de US100 (5 o 15 min), el de cripto (15 min) y la primera hora de M1 |
+| 09:35 | 13:35 / 14:35 | 16:35 | C2/C12: órdenes stop o entrada a mercado (nunca antes de las 16:31 de servidor) |
+| 09:45 | 13:45 / 14:45 | 16:45 | C11: órdenes stop en el rango de 15 min. C4b: límite post-only al cierre del rango, caducidad de 1 vela |
+| 10:30 | 14:30 / 15:30 | 17:30 | C13: límite post-only al cierre de la primera hora, caducidad de 1 vela |
+| 15:30 | 19:30 / 20:30 | 22:30 | US100: última entrada posible |
+| 15:45 | 19:45 / 20:45 | 22:45 | Cripto: salida por tiempo (1 vela antes del cierre) |
+| 15:55 | 19:55 / 20:55 | 22:55 | US100: cierre forzado |
+| 16:00 | 20:00 / 21:00 | 23:00 | Cierre de NYSE |
+| — | 00:05 | — | Motor diario T3 (rebalanceo) |
+
+Cuando el broker cambia de hora en otra fecha que EE. UU., el desfase del servidor varía: el bot lo mide y lo compara
+con su modelo (`03_metatrader5.md`, R1).

@@ -8,6 +8,10 @@ Reads only the committed verifier outputs (verificacion/A and C) and derives:
 - the P4 ceiling (quarter Kelly on half the edge, f* = mu / sigma^2 in R units) at the
   mean and at the lower 95 % bound of the net R at 0.64 bp.
 
+It also derives, for M1 on ETH (verificacion/B), the P4 ceiling expressed as notional / equity
+(f* = mu / sigma^2 on per-session returns in bp of notional) and the capital needed to reach the
+20 USDT ETHUSDT minimum notional for a given risk and stop distance (pure arithmetic).
+
 Usage: python docs/daytrade/catalogo/arith_post_verificacion.py
 Writes docs/daytrade/catalogo/results/arith_post_verificacion.json and prints a table.
 """
@@ -64,8 +68,25 @@ def derive(v: dict) -> dict:
     return res
 
 
+def m1_eth() -> dict:
+    b = json.loads((HERE / "verificacion/B/results/verify_b_crypto.json").read_text())["m1"]["ETHUSDT"]
+    out = {}
+    for scen in ("gross", "mixed", "taker"):
+        x = b["base"][scen]
+        sd = x["mean"] / x["t"] * x["n"] ** 0.5 / 1e4          # per-session sd, fraction of notional
+        for label, m in (("mean", x["mean"]), ("lower_ci", x["lo"])):
+            f_star = (m / 1e4) / sd ** 2                       # Kelly notional / equity
+            out[f"P4_notional_x_{scen}_{label}"] = round(0.25 * 0.5 * f_star, 3)
+        out[f"sd_per_session_bp_{scen}"] = round(sd * 1e4, 1)
+    for stop_pct in (2, 3, 4, 5):
+        for risk_pct in (0.10, 0.20):
+            out[f"capital_for_20usdt_min_stop{stop_pct}pct_risk{risk_pct}pct"] = round(20 * stop_pct / risk_pct)
+    return out
+
+
 def main() -> None:
     results = {k: derive(v) for k, v in versions().items()}
+    results["M1 ETH (sizing)"] = m1_eth()
     path = HERE / "results/arith_post_verificacion.json"
     path.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
     cols = ["gross_R", "t_gross", "median_stop_pb", "breakeven_round_trip_pb", "net_R_0.64pb",
@@ -76,7 +97,10 @@ def main() -> None:
     print("| version | " + " | ".join(cols) + " |")
     print("|---" * (len(cols) + 1) + "|")
     for k, r in results.items():
+        if k.startswith("M1"):
+            continue
         print(f"| {k} | " + " | ".join(str(r[c]) for c in cols) + " |")
+    print("\nM1 ETH sizing:", json.dumps(results["M1 ETH (sizing)"], indent=1))
     print(f"\nwritten: {path.relative_to(HERE.parents[2])}")
 
 

@@ -134,5 +134,24 @@
     "years_for_t3_net_0.64pb": 38.6,
     "P4_risk_pct_at_mean_net_0.64pb": 0.181,
     "P4_risk_pct_at_lower_ci_net_0.64pb": 0.032
+  },
+  "M1 ETH (sizing)": {
+    "P4_notional_x_gross_mean": 0.543,
+    "P4_notional_x_gross_lower_ci": 0.265,
+    "sd_per_session_bp_gross": 224.0,
+    "P4_notional_x_mixed_mean": 0.318,
+    "P4_notional_x_mixed_lower_ci": 0.04,
+    "sd_per_session_bp_mixed": 224.0,
+    "P4_notional_x_taker_mean": 0.194,
+    "P4_notional_x_taker_lower_ci": -0.084,
+    "sd_per_session_bp_taker": 224.0,
+    "capital_for_20usdt_min_stop2pct_risk0.1pct": 400,
+    "capital_for_20usdt_min_stop2pct_risk0.2pct": 200,
+    "capital_for_20usdt_min_stop3pct_risk0.1pct": 600,
+    "capital_for_20usdt_min_stop3pct_risk0.2pct": 300,
+    "capital_for_20usdt_min_stop4pct_risk0.1pct": 800,
+    "capital_for_20usdt_min_stop4pct_risk0.2pct": 400,
+    "capital_for_20usdt_min_stop5pct_risk0.1pct": 1000,
+    "capital_for_20usdt_min_stop5pct_risk0.2pct": 500
   }
 }
