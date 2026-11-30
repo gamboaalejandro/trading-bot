@@ -1,0 +1,303 @@
+{
+ "costs": [
+  {
+   "scenario": "binance_usdm_maker_maker",
+   "round_trip_pb": 4.0,
+   "min_stop_pb_for_costR_0.10": 40.0
+  },
+  {
+   "scenario": "binance_usdm_mixed_maker_in_taker_out",
+   "round_trip_pb": 9.0,
+   "min_stop_pb_for_costR_0.10": 90.0
+  },
+  {
+   "scenario": "binance_usdm_taker_taker",
+   "round_trip_pb": 14.0,
+   "min_stop_pb_for_costR_0.10": 140.0
+  },
+  {
+   "scenario": "binance_spot_bnb_taker",
+   "round_trip_pb": 19.0,
+   "min_stop_pb_for_costR_0.10": 190.0
+  },
+  {
+   "scenario": "binance_spot_taker",
+   "round_trip_pb": 24.0,
+   "min_stop_pb_for_costR_0.10": 240.0
+  },
+  {
+   "scenario": "cfd_us100_low",
+   "round_trip_pb": 0.35,
+   "min_stop_pb_for_costR_0.10": 3.5
+  },
+  {
+   "scenario": "cfd_us100_high",
+   "round_trip_pb": 0.64,
+   "min_stop_pb_for_costR_0.10": 6.4
+  },
+  {
+   "scenario": "cfd_us100_fomc_day",
+   "round_trip_pb": 1.6,
+   "min_stop_pb_for_costR_0.10": 16.0
+  }
+ ],
+ "us100_implied_stop_pb": {
+  "cfd_us100_low": 31.8,
+  "cfd_us100_high": 32.0
+ },
+ "crypto_cost_in_R": [
+  {
+   "setup": "BTCUSDT|NY|DIR",
+   "median_stop_pb": 46.9,
+   "notional_x_equity_at_0.25pct_risk": 0.53,
+   "costR_binance_usdm_maker_maker": 0.085,
+   "costR_binance_usdm_mixed_maker_in_taker_out": 0.192,
+   "costR_binance_usdm_taker_taker": 0.298,
+   "costR_binance_spot_taker": 0.511
+  },
+  {
+   "setup": "ETHUSDT|NY|DIR",
+   "median_stop_pb": 56.5,
+   "notional_x_equity_at_0.25pct_risk": 0.44,
+   "costR_binance_usdm_maker_maker": 0.071,
+   "costR_binance_usdm_mixed_maker_in_taker_out": 0.159,
+   "costR_binance_usdm_taker_taker": 0.248,
+   "costR_binance_spot_taker": 0.425
+  },
+  {
+   "setup": "SOLUSDT|NY|DIR",
+   "median_stop_pb": 73.3,
+   "notional_x_equity_at_0.25pct_risk": 0.34,
+   "costR_binance_usdm_maker_maker": 0.055,
+   "costR_binance_usdm_mixed_maker_in_taker_out": 0.123,
+   "costR_binance_usdm_taker_taker": 0.191,
+   "costR_binance_spot_taker": 0.327
+  },
+  {
+   "setup": "BTCUSDT|NY|BRK",
+   "median_stop_pb": 65.2,
+   "notional_x_equity_at_0.25pct_risk": 0.38,
+   "costR_binance_usdm_maker_maker": 0.061,
+   "costR_binance_usdm_mixed_maker_in_taker_out": 0.138,
+   "costR_binance_usdm_taker_taker": 0.215,
+   "costR_binance_spot_taker": 0.368
+  },
+  {
+   "setup": "ETHUSDT|NY|BRK",
+   "median_stop_pb": 80.9,
+   "notional_x_equity_at_0.25pct_risk": 0.31,
+   "costR_binance_usdm_maker_maker": 0.049,
+   "costR_binance_usdm_mixed_maker_in_taker_out": 0.111,
+   "costR_binance_usdm_taker_taker": 0.173,
+   "costR_binance_spot_taker": 0.297
+  },
+  {
+   "setup": "SOLUSDT|NY|BRK",
+   "median_stop_pb": 106.4,
+   "notional_x_equity_at_0.25pct_risk": 0.23,
+   "costR_binance_usdm_maker_maker": 0.038,
+   "costR_binance_usdm_mixed_maker_in_taker_out": 0.085,
+   "costR_binance_usdm_taker_taker": 0.132,
+   "costR_binance_spot_taker": 0.225
+  }
+ ],
+ "crypto_yearly_edge_vs_cost": [
+  {
+   "setup": "BTCUSDT|NY|DIR",
+   "trades_per_year": 252,
+   "gross_R_per_year": 75.5,
+   "cost_R_per_year_maker": 28.5,
+   "cost_R_per_year_mixed": 64.8,
+   "cost_R_per_year_taker": 101.0,
+   "gross_pct_equity_per_year_at_0.25pct": 18.9,
+   "taker_cost_pct_equity_per_year_at_0.25pct": 25.3
+  },
+  {
+   "setup": "ETHUSDT|NY|DIR",
+   "trades_per_year": 252,
+   "gross_R_per_year": 89.9,
+   "cost_R_per_year_maker": 24.1,
+   "cost_R_per_year_mixed": 54.3,
+   "cost_R_per_year_taker": 84.6,
+   "gross_pct_equity_per_year_at_0.25pct": 22.5,
+   "taker_cost_pct_equity_per_year_at_0.25pct": 21.2
+  },
+  {
+   "setup": "BTCUSDT|NY|BRK",
+   "trades_per_year": 252,
+   "gross_R_per_year": 58.1,
+   "cost_R_per_year_maker": 17.5,
+   "cost_R_per_year_mixed": 39.7,
+   "cost_R_per_year_taker": 62.0,
+   "gross_pct_equity_per_year_at_0.25pct": 14.5,
+   "taker_cost_pct_equity_per_year_at_0.25pct": 15.5
+  },
+  {
+   "setup": "ETHUSDT|NY|BRK",
+   "trades_per_year": 252,
+   "gross_R_per_year": 62.4,
+   "cost_R_per_year_maker": 14.7,
+   "cost_R_per_year_mixed": 33.0,
+   "cost_R_per_year_taker": 51.3,
+   "gross_pct_equity_per_year_at_0.25pct": 15.6,
+   "taker_cost_pct_equity_per_year_at_0.25pct": 12.8
+  }
+ ],
+ "us100_yearly_edge_vs_cost": {
+  "trades_per_year": 123.5,
+  "gross_R_per_year_spy_proxy": 21.2,
+  "cost_R_per_year_low": 1.4,
+  "cost_R_per_year_high": 2.5,
+  "notional_x_equity_at_0.20pct_risk_implied_stop": 0.63
+ },
+ "spy_context_share_pct_of_sessions": {
+  "SPY ORB-5 |gap|>=0.25 ATR": 49.0,
+  "SPY ORB-5 inside day": 10.1,
+  "SPY Open Drive 10:00": 16.0
+ },
+ "power": [
+  {
+   "setup": "BTCUSDT|NY|DIR gross",
+   "mean_R": 0.3,
+   "sd_R": 3.17,
+   "t_after_4w_demo": 0.42,
+   "trades_for_t2": 448,
+   "trades_for_t3": 1007,
+   "trades_per_year": 252,
+   "years_for_t3": 4.0
+  },
+  {
+   "setup": "BTCUSDT|NY|DIR net mixed 9 pb (same sd)",
+   "mean_R": 0.043,
+   "sd_R": 3.17,
+   "t_after_4w_demo": 0.06,
+   "trades_for_t2": 22111,
+   "trades_for_t3": 49749,
+   "trades_per_year": 252,
+   "years_for_t3": 197.4
+  },
+  {
+   "setup": "ETHUSDT|NY|DIR gross",
+   "mean_R": 0.357,
+   "sd_R": 3.53,
+   "t_after_4w_demo": 0.45,
+   "trades_for_t2": 390,
+   "trades_for_t3": 878,
+   "trades_per_year": 252,
+   "years_for_t3": 3.5
+  },
+  {
+   "setup": "ETHUSDT|NY|DIR net mixed 9 pb (same sd)",
+   "mean_R": 0.141,
+   "sd_R": 3.53,
+   "t_after_4w_demo": 0.18,
+   "trades_for_t2": 2492,
+   "trades_for_t3": 5606,
+   "trades_per_year": 252,
+   "years_for_t3": 22.2
+  },
+  {
+   "setup": "BTCUSDT|NY|BRK gross",
+   "mean_R": 0.231,
+   "sd_R": 2.36,
+   "t_after_4w_demo": 0.44,
+   "trades_for_t2": 418,
+   "trades_for_t3": 940,
+   "trades_per_year": 252,
+   "years_for_t3": 3.7
+  },
+  {
+   "setup": "BTCUSDT|NY|BRK net mixed 9 pb (same sd)",
+   "mean_R": 0.073,
+   "sd_R": 2.36,
+   "t_after_4w_demo": 0.14,
+   "trades_for_t2": 4186,
+   "trades_for_t3": 9418,
+   "trades_per_year": 252,
+   "years_for_t3": 37.4
+  },
+  {
+   "setup": "ETHUSDT|NY|BRK gross",
+   "mean_R": 0.248,
+   "sd_R": 2.37,
+   "t_after_4w_demo": 0.47,
+   "trades_for_t2": 367,
+   "trades_for_t3": 825,
+   "trades_per_year": 252,
+   "years_for_t3": 3.3
+  },
+  {
+   "setup": "ETHUSDT|NY|BRK net mixed 9 pb (same sd)",
+   "mean_R": 0.117,
+   "sd_R": 2.37,
+   "t_after_4w_demo": 0.22,
+   "trades_for_t2": 1648,
+   "trades_for_t3": 3708,
+   "trades_per_year": 252,
+   "years_for_t3": 14.7
+  },
+  {
+   "setup": "SPY ORB-5 |gap|>=0.25 ATR",
+   "mean_R": 0.172,
+   "sd_R": 2.43,
+   "t_after_4w_demo": 0.22,
+   "trades_for_t2": 798,
+   "trades_for_t3": 1795,
+   "trades_per_year": 123.5,
+   "years_for_t3": 14.5
+  },
+  {
+   "setup": "SPY ORB-5 inside day",
+   "mean_R": 0.361,
+   "sd_R": 2.69,
+   "t_after_4w_demo": 0.19,
+   "trades_for_t2": 222,
+   "trades_for_t3": 500,
+   "trades_per_year": 25.4,
+   "years_for_t3": 19.7
+  },
+  {
+   "setup": "SPY Open Drive 10:00",
+   "mean_R": 0.206,
+   "sd_R": 1.46,
+   "t_after_4w_demo": 0.25,
+   "trades_for_t2": 200,
+   "trades_for_t3": 450,
+   "trades_per_year": 40.2,
+   "years_for_t3": 11.2
+  }
+ ],
+ "sizing_vs_exception": [
+  {
+   "case": "BTCUSDT|NY|DIR min notional 100 USDT, risk 0.20%",
+   "equity_needed_usdt": 235
+  },
+  {
+   "case": "BTCUSDT|NY|DIR min notional 100 USDT, risk 0.25%",
+   "equity_needed_usdt": 188
+  },
+  {
+   "case": "BTCUSDT|NY|DIR with 100 USDT equity at min notional",
+   "risk_pct_of_equity": 0.47,
+   "exceeds_code_ceiling_0.5pct": false
+  },
+  {
+   "case": "BTCUSDT|NY|BRK min notional 100 USDT, risk 0.20%",
+   "equity_needed_usdt": 326
+  },
+  {
+   "case": "BTCUSDT|NY|BRK min notional 100 USDT, risk 0.25%",
+   "equity_needed_usdt": 261
+  },
+  {
+   "case": "BTCUSDT|NY|BRK with 100 USDT equity at min notional",
+   "risk_pct_of_equity": 0.65,
+   "exceeds_code_ceiling_0.5pct": true
+  },
+  {
+   "case": "US100 0.01 lot (~282 USD notional) on 100 USD equity",
+   "effective_leverage_x": 2.82,
+   "fits_no_leverage_exception": false
+  }
+ ]
+}
