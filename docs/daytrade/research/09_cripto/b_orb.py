@@ -255,6 +255,10 @@ def analyse(trades: pd.DataFrame, placebo: dict) -> dict:
             dt["weekend"] = t.weekday >= 5
             dt["weekday"] = t.weekday < 5
         r["daytypes"] = {k: summarize_group(t[v.to_numpy()]) for k, v in dt.items()}
+        # descriptive: the MT5 playbook cost gate (cost/R <= 0.10) applied with each fee level
+        r["cost_gate"] = {lvl: {"share": float((COSTS_RT_BP[lvl] / t.risk_bp <= 0.10).mean()),
+                                **summarize_group(t[(COSTS_RT_BP[lvl] / t.risk_bp <= 0.10).to_numpy()])}
+                          for lvl in ("maker", "taker")}
         out[key] = r
     return out
 
