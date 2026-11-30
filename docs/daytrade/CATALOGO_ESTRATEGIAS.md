@@ -47,8 +47,8 @@
    - la **tendencia diaria en cripto**: reduce el drawdown (16-19 % frente al 67 % de BTC), pero sin ventaja
      ajustada por riesgo.
 3. **El coste decide la plataforma.** Ida y vuelta: US100 0.35-0.64 pb; futuros USDT-M de 4 pb (maker) a 14 pb
-   (taker con slippage); spot de 19 a 24 pb (comisión, con o sin BNB, más slippage). El mismo setup de apertura cuesta 0.011-0.020 R en US100 y 0.30 R
-   en BTC con órdenes taker.
+   (taker con slippage); spot de 19 a 24 pb (comisión, con o sin BNB, más slippage). El mismo setup de apertura
+   cuesta 0.011-0.020 R en US100 y 0.30 R en BTC con órdenes taker.
 4. **En cripto, con órdenes a mercado, el coste de un año supera al edge.** En el ORB-DIR de BTC el bruto suma
    ≈76 R al año y el coste taker ≈101 R [CÁLCULO]. Solo con entradas maker queda margen, y su tasa de llenado
    todavía no se ha medido.
@@ -561,6 +561,9 @@ Cada filtro tapa un riesgo concreto. Son reglas deterministas en código, no avi
 | F15 | **tamaño por debajo del mínimo** (`volume_min`, `MIN_NOTIONAL`): nunca se redondea hacia arriba | Riesgo mayor del previsto | `03_metatrader5.md` R6 | Ambas | ✅ |
 | F16 | **kill-switch activo**: −2 % en el día, drawdown ≥ 20 %, ya hay posición o se llegó al máximo de operaciones | Racha de pérdidas, bug | Decisión del usuario | Ambas | ✅ |
 
+**Automatizables:** todos. Son reglas deterministas que se evalúan antes de enviar la orden y quedan en el journal
+con su motivo. **Costes:** no añaden coste; solo reducen el número de operaciones.
+
 ### 4.4 Salidas y gestión de pérdidas (S)
 
 **Cómo se reparte el trabajo.** "Cortar pérdidas" lo hace el stop en el servidor (S1-S2). "Dejar correr" lo hace no
@@ -587,6 +590,11 @@ de varios días (S4). La evidencia de por qué:
 | S10 | **Cierre forzado** | Medias jornadas: cierre − 5 min. Antes de swaps y del gap nocturno | `03_metatrader5.md` §10 | ✅ |
 | S11 | **Nunca promediar a la baja ni piramidar** | Una posición por instrumento | PLAN §7 | ✅ |
 
+**Coste de las salidas.** Toda salida por stop o por tiempo es una orden a mercado (taker). Por eso una entrada maker
+en cripto solo ahorra una parte del coste: 9 pb de ida y vuelta (mixto) frente a 4 pb (maker puro) y 14 pb (taker)
+[CÁLCULO]. En US100 el coste es el spread, que se paga igual al entrar y al salir. **Automatizables:** todas; el
+stop va en la propia orden o se coloca justo después del fill.
+
 ### 4.5 Tamaño de posición (P)
 
 | ID | Pieza | Regla | Ejemplo o evidencia | Nivel |
@@ -598,6 +606,10 @@ de varios días (S4). La evidencia de por qué:
 | P5 | **Mínimos del exchange o broker** | Si la cantidad es menor que el mínimo, no se opera | BTC perpetuo: `MIN_NOTIONAL` ~100 USDT [VERIFICAR] → hace falta un capital ≥ 188-326 USDT para respetar un riesgo de 0.20-0.25 % [CÁLCULO] | ✅ |
 | P6 | **Reducción por régimen o drawdown** | Mitad de riesgo con drawdown ≥ 10 % y en el tercil alto de volatilidad (cripto) | S8 y D5 | ✅ / ⚠️ |
 | P7 | **Presupuesto de riesgo conjunto multiplataforma** | Las aperturas de US100 y de BTC/ETH se tratan como una sola apuesta. Riesgo total en la apertura ≤ 0.5 % del capital consolidado [OPINIÓN] | La correlación entre las dos aperturas no se ha medido [VERIFICAR] | ⚠️ propuesta |
+
+**Automatizables:** todas, y **solo** en código: ningún agente calcula el tamaño (constitución, principio III).
+**Costes:** con riesgo fijo, un stop más estrecho da más nocional y más coste en R; por eso P1 va siempre con la
+puerta F1.
 
 ### 4.6 Noticias y sentimiento (N): solo veto o reductor
 
@@ -614,6 +626,9 @@ de varios días (S4). La evidencia de por qué:
 | N9 | **Sentimiento social como señal** | No se usa | Literatura contradictoria; parte de la causalidad va del precio al sentimiento; Santiment gratis tiene 30 días de retraso [EVIDENCIA] | 🗑️ |
 | N10 | **Long/short ratio** | Solo grabar | No hay ningún estudio independiente y la API solo da 30 días [EVIDENCIA] | 🔒 |
 | N11 | **Open interest** | Contexto; grabar | En 7 cascadas de BTCUSDT ninguna métrica (OI, L/S, flujo taker) avisó en todas (arXiv 2607.27070) [EVIDENCIA] | 🔒 |
+
+**Automatizables:** N1-N3 sí, con un calendario fiable y fallo seguro; N5 y N6 sí; N8 necesita una API de noticias
+sin backtest auditable [VERIFICAR]; N4, N7 y N9-N11 no se usan para operar.
 
 ### 4.7 Lo que no se usa: basura (🗑️) y no comprobable (🔒)
 
@@ -776,6 +791,7 @@ En cada combinación se indica su nivel: hoy todas están en C.
   - renuncia a los inside days (≈10 % de las sesiones), donde SPY daba el mayor efecto;
   - con su edge bruto, llegar a t = 3 exigiría ≈1 800 operaciones, unos 14.5 años [CÁLCULO]: solo se puede juzgar
     con historia, nunca en demo.
+- **Riesgo que cubre cada filtro:** el mismo que en C1.
 - **Cuándo elegirla en lugar de C1:** si se prefiere simplicidad y un presupuesto de ensayos menor.
 - **Nivel:** C.
 
@@ -838,6 +854,10 @@ En cada combinación se indica su nivel: hoy todas están en C.
   - se descubrió mirando los resultados: necesita su propio preregistro y fuera de muestra nuevo (datos posteriores
     a 2026-09);
   - M1 se probó sin stop.
+- **Riesgo que cubre cada pieza:** F4/F5, los días de evento en los que M1 se invierte (BTC −36.0 pb en FOMC; BTC
+  −23.2 y ETH −43.0 pb en IPC); el stop de catástrofe, la cola de una sesión sin stop.
+- **Costes:** los de E4: ETH +12.8 pb neto mixto frente a +21.8 pb bruto [CÁLCULO].
+- **Porcentaje de decisión:** no existe.
 - **Nivel:** C, como hipótesis.
 
 ### C6 · Motor diario de tendencia T3 · validación de la ejecución en Binance
@@ -853,7 +873,11 @@ En cada combinación se indica su nivel: hoy todas están en C.
   - decae en 2024-26 y hay sesgo de supervivencia;
   - con 10 monedas necesita un capital de ≥ ~200 USD para que un paso de 0.25 supere el mínimo de 5 USD, y de
     ~500-1 000 USD en la práctica [VERIFICAR].
+- **Riesgo que cubre cada pieza:** S9, el hueco o el crash entre dos cierres diarios; P2, las colas (escala por
+  volatilidad); P3, la concentración en altcoins, que en estrés se mueven como una sola apuesta; S7/S8, las rachas y
+  los bugs.
 - **Votos del panel:** 0/5 como finalista. Recomendado en testnet solo para validar la ejecución.
+- **Porcentaje de decisión:** no existe; su DSR (0.372) está lejos del 0.95 del nivel A.
 - **Nivel:** C.
 
 ### C7 · T3 + capa de riesgo · overlays por probar
@@ -864,6 +888,8 @@ En cada combinación se indica su nivel: hoy todas están en C.
   - FVETO: sin largos nuevos con crowding de funding;
   - N6: reductor con Fear & Greed > 80.
 - **Por qué:** atacan las debilidades de T3 (caídas y crowding) sin aumentar nunca la exposición.
+- **Riesgo que cubre cada overlay:** REGIME, el mercado bajista de varios meses; FVETO, el exceso de largos
+  apalancados antes de una caída; N6, la euforia.
 - **Evidencia:**
   - REGIME y FVETO quedaron cerrados por el panel (2/5 y 1/5) con su cuota de ensayos conservada [CÁLCULO];
   - en BRK4H, el filtro de funding dio p 0.030, que tras Holm queda en 0.091 [CÁLCULO];
@@ -879,6 +905,8 @@ En cada combinación se indica su nivel: hoy todas están en C.
 - **Requisito previo:** descargar `/fapi/v1/fundingRate` y `/fapi/v1/fundingInfo` desde la máquina del usuario.
 - **Por qué:** es la única estrategia de futuros con respaldo académico serio (BIS; He, Manela, Ross y von Wachter)
   [EVIDENCIA].
+- **Riesgo que cubre cada pieza:** la salida con basis < −0.2 %, el desacople entre las dos patas; los topes de P3 y
+  un margen que aguante una subida del +100 % sin liquidar la pata corta (PLAN §2.7), la liquidación.
 - **Debilidades:** PBO 1.000, alfa que decae y salidas forzadas frecuentes [EVIDENCIA y CÁLCULO].
 - **Nivel:** C, solo paper.
 
