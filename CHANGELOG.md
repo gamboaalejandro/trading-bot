@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.2] - 2026-11-30
+
+### Security
+- `.dockerignore` en lista blanca. La imagen del bot solo recibe `apps/`, `core/`, `config/` y los `requirements`.
+  Antes, `deploy/Dockerfile` hacía `COPY . .` sin `.dockerignore` y metía en la imagen cualquier `.env` local
+  con las claves de Binance, además de `.git`, `data/` y el resto del repo. Se comprobó con un build real.
+- Test `tests/deploy/test_dockerignore.py`. Replica las reglas de Docker y se contrastó archivo por archivo con un
+  build real.
+- **Si ya construiste la imagen con un `.env` presente**, bórrala (`docker image rm`) y reconstrúyela. Si la
+  subiste a algún registro, rota las claves.
+
 ## [2.2.1] - 2026-11-13
 
 ### Security

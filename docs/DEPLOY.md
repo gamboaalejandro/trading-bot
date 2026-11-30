@@ -43,6 +43,9 @@ BOT_SYMBOLS=BTCUSDT,ETHUSDT          # vacío = universo de 10 monedas
 
 Claves siempre **sin permiso de retiro** y con **whitelist de IP** de la VPS.
 
+La imagen Docker **no** incluye el `.env`. `.dockerignore` es una lista blanca: la imagen solo recibe `apps/`,
+`core/`, `config/` y los `requirements`. Las claves llegan al contenedor únicamente al arrancar, por `env_file`.
+
 ## 3. Comprobar conexión (solo lectura)
 
 ```bash
