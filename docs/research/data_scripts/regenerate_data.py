@@ -161,18 +161,32 @@ def crypto(sym: str, raw: Path, out: Path, manifest: dict, qc: dict, expected: d
         "fillers_removed": {"volume_zero": int((d.volume == 0).sum()),
                             "trade_count_zero_volume_pos": int(((d.trade_count == 0) & (d.volume > 0)).sum()),
                             "filler_all_flat": bool(((d.open == d.high) & (d.high == d.low) & (d.low == d.close))[filler].all()),
-                            "times_utc": sorted({iso(x)[:16] for x in d.timestamp[filler]})},
+                            "times_utc": sorted({iso(x)[:16] for x in d.timestamp[filler]}),
+                            "spot_close_distinct_in_fillers": int(d.spot_close[filler].nunique()),
+                            "max_volume_filler": [iso(d.timestamp[filler & (d.volume == d.volume[filler].max())].iloc[0]),
+                                                  float(d.volume[filler].max())]},
         "ohlc": {tf: ohlc_qc(f, tf) for tf, f in [("15m", real[COLS])] + list(agg.items())},
         "aggregates_dropped_vs_legacy": {tf: int(len(legacy[tf]) - len(agg[tf])) for tf in agg},
         "basis_vs_spot_close": {"median_bps": round(float(basis.median()) * 1e4, 2),
-                                "p99_abs_bps": round(float(basis.abs().quantile(0.99)) * 1e4, 2)},
+                                "p99_abs_bps": round(float(basis.abs().quantile(0.99)) * 1e4, 2),
+                                "close_eq_spot_close_share_by_year": {
+                                    int(y): round(float(g.mean()), 4) for y, g in
+                                    (real.close == real.spot_close).groupby(pd.to_datetime(real.timestamp, unit="ms").dt.year)}},
         "close_by_year_1d": {int(y): [float(g.close.min()), float(g.close.max())] for y, g in daily.groupby("y")},
         "funding": {"rows": int(len(fu)), "first": fts.iloc[0].isoformat(), "last": fts.iloc[-1].isoformat(),
                     "min": float(fu.funding_rate.min()), "max": float(fu.funding_rate.max()),
+                    "min_at": iso(fu.timestamp.loc[fu.funding_rate.idxmin()]),
+                    "max_at": iso(fu.timestamp.loc[fu.funding_rate.idxmax()]),
                     "median_bps": round(float(fu.funding_rate.median()) * 1e4, 3),
                     "share_exact_zero": round(float((fu.funding_rate == 0).mean()), 4),
                     "share_0.0001": round(float((np.isclose(fu.funding_rate, 1e-4, rtol=0, atol=1e-12)).mean()), 4),
                     "changes_off_8h_grid": int(off8.sum()),
+                    "changes_off_8h_first_last": [iso(d.timestamp[off8].iloc[0]), iso(d.timestamp[off8].iloc[-1])]
+                    if off8.any() else None,
+                    "share_exact_zero_by_year": {int(y): round(float(g.mean()), 3)
+                                                 for y, g in (fu.funding_rate == 0).groupby(fts.dt.year)},
+                    "share_0.0001_by_year": {int(y): round(float(g.mean()), 3) for y, g in pd.Series(
+                        np.isclose(fu.funding_rate, 1e-4, rtol=0, atol=1e-12), index=fu.index).groupby(fts.dt.year)},
                     "annual_sum_pct": {int(y): round(float(g.sum()) * 100, 3)
                                        for y, g in fu.funding_rate.groupby(fts.dt.year)}},
         "compat_with_E0": compat,
