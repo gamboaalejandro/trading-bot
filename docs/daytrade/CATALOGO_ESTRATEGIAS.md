@@ -1176,3 +1176,282 @@ decisión (§2.1). Las filas marcadas con ⚠️ solo se aplican si se preregist
 
 Cuando el broker cambia de hora en otra fecha que EE. UU., el desfase del servidor varía: el bot lo mide y lo compara
 con su modelo (`03_metatrader5.md`, R1).
+
+---
+
+## 7. Del papel a operar
+
+### 7.1 El camino completo
+
+1. **Ficha** de este catálogo y **plantilla** llena (`catalogo/combination.schema.json`), validada con
+   `validar_combinaciones.py`.
+2. **Preregistro** de una sola especificación (§7.2).
+3. **Backtest walk-forward con costes** ×1 y ×2 (§7.3).
+4. **Porcentaje de decisión**, solo cuando exista un método calibrado (§7.4).
+5. **Gate de la constitución** (§7.5).
+6. **Demo automática** de al menos 4 semanas con límites duros (§7.6).
+7. Opcional: **100 USD reales** solo para validar la ejecución (§7.7).
+8. **Dinero real escalado.** La constitución exige como mínimo 4 semanas de demo o paper. El PLAN pide además nivel A
+   tras la demo, o nivel B más ≥ 3 meses de paper con un tracking error dentro de 2σ.
+
+"Ninguna pasa" es un final válido en cualquier paso.
+
+### 7.2 Preregistro
+
+Antes de mirar ningún resultado fuera de muestra se fija y se commitea, en la propia plantilla (`status:
+preregistrada` y bloque `preregistro`):
+- la hipótesis y su mecanismo (por qué debería funcionar);
+- el universo e instrumento. Cada moneda o símbolo extra es un ensayo;
+- las reglas exactas: tipo de día, entrada, stop, salida y tamaño, con todos los parámetros;
+- los costes por escenario: mixto y taker en futuros; spread medido en la demo para US100;
+- la métrica principal y la regla de decisión;
+- los datos: fuente, commit, hash y tramos (desarrollo, walk-forward y holdout);
+- el número acumulado de ensayos, según el log append-only (`data/trials/trials.jsonl` en cripto diario; 78 pruebas
+  principales en cripto intradía, con una multiplicidad real mayor; el recuento de la investigación de acciones se
+  perdió);
+- qué resultado la refutaría.
+
+Ubicación propuesta: `docs/daytrade/preregistro/` [OPINIÓN].
+
+### 7.3 Backtest walk-forward con costes
+
+**Reglas de simulación** [CÁLCULO; constitución II]:
+- velas cerradas, y entrada en la apertura siguiente;
+- stops con gap llenados al peor precio;
+- si en una misma vela caen el stop y el objetivo, cuenta el stop;
+- si una vela toca los dos lados del rango antes de saber en cuál se entró, cuenta −1 R. Pasa en el 5-7 % de los
+  ORB-BRK de cripto en la apertura de NY, en el 9-12 % de los de las 00:00 UTC y en el 5.3 % de los días del CFD de
+  US100 con velas de 15 min [CÁLCULO]. Con velas de 5 min y stop ajustado, la investigación de acciones lo situaba en
+  el 5-9 % [CÁLCULO†];
+- las órdenes límite solo se llenan si el precio atraviesa el nivel (modelo de llenado del verif. B), y las no
+  llenadas se registran;
+- las barras de MT5 son de Bid, así que en los cortos se suma el spread. El probador de MT5 en modo OHLC llena SL y TP
+  exactos, lo que es optimista;
+- el funding se cobra en cada liquidación que se atraviesa.
+
+**Robustez** (no cuenta como ensayo nuevo): costes ×2; retraso de 1 vela; stop al peor precio de la vela; funding
+×0.5 y ×2; sin el 1 % mejor de las operaciones (dependencia de la cola).
+
+**Estadística:** IC95 bootstrap; corrección por el número total de pruebas (Holm o DSR con el N del log); placebos de
+hora, dirección y filtro; signo por subperiodo; benchmarks nulos (entradas aleatorias, B&H y B&H con volatilidad
+igualada).
+
+**Fuera de muestra genuino:**
+- cripto: datos posteriores a 2026-09-09, que hoy no se pueden descargar desde el contenedor (las APIs están
+  bloqueadas): hay que bajarlos desde la máquina del usuario;
+- US100: velas del CFD del broker exportadas desde la demo. Los datos de Dukascopy terminan en 2023-09.
+
+### 7.4 Porcentaje de decisión
+
+- **Qué era:** P(EV neto > 0) con encogimiento empírico-bayesiano y una regla de decisión (D1-D9) basada en la
+  esperanza neta. Las cifras del borrador (80.5 % en el ORB-5 de índice con gap; 37-41 % en acciones) **no son
+  comprobables**: se perdieron los scripts, la regla y la calibración [CÁLCULO†]. Además, un 80.5 % implicaba un
+  ~20 % de probabilidad de esperanza ≤ 0.
+- **Cómo se presenta:** por la constitución (principio VIII), solo como probabilidad si está calibrado fuera de
+  muestra (Brier y diagrama de fiabilidad). Si no, como **puntuación**, sin el símbolo "%".
+- **Hoy no hay ninguna puntuación utilizable.** Hasta reconstruir el método, la decisión la toma el gate (§7.5).
+
+### 7.5 Gate de la constitución
+
+| Nivel | Qué exige (PLAN §5.6) | Qué permite |
+|---|---|---|
+| **A, aceptada** | Todo a la vez: DSR ≥ 0.95 con el N del log; PBO ≤ 0.30; Sharpe por encima del percentil 95 de las entradas aleatorias; batir al B&H con volatilidad igualada (p < 0.05); sin catástrofe en ningún subperiodo; costes ×2 con Sharpe > 0 y ≥ 50 % del base; spot 2017-2020 congelado sin catástrofe; MaxDD ≤ 20 % (tolerancia del usuario); holdout dentro de lo esperado; t ≥ 3, o n suficiente en estrategias de operaciones discretas | Dinero real tras ≥ 4 semanas de demo sin incidencias |
+| **B, candidata a paper** | PSR(0) ≥ 0.90; por encima del percentil 95 aleatorio; PBO ≤ 0.30; A_k > 0; costes ×2 con Sharpe > 0; spot 2017-2020 sin catástrofe | Paper ≥ 3 meses con tracking error dentro de 2σ, y después dinero real |
+| **C** | Lo demás | Nada con dinero. Si nada llega a A o B: efectivo o exposición acotada (C0) |
+
+Situación de hoy [CÁLCULO]:
+- el mejor DSR de cripto diario es 0.372 con N = 21, frente al 0.95 que exige el nivel A;
+- todos los IC95 del Sharpe incluyen el 0;
+- en cripto intradía, **ningún neto taker positivo** excluye el 0 (sí hay netos taker negativos que lo excluyen, como
+  SOL NY DIR [−0.313; −0.022] y los ORB de las 00:00 UTC).
+
+El gate **no se relaja** a posteriori.
+
+### 7.6 Demo automática con límites duros
+
+**Entornos**
+- **Binance Demo Trading** (precios reales, fondos virtuales):
+  - spot en `demo-api.binance.com`, que es el valor por defecto del código;
+  - futuros USDT-M: la documentación oficial da `https://demo-fapi.binance.com` [EVIDENCIA]. El código usa
+    `testnet.binancefuture.com` (`scripts/check_connection.py`, `tests/live/test_futures_client.py`), y no hay
+    confirmación oficial de ese host [VERIFICAR];
+  - solo está disponible en algunos países y regiones. La demo de futuros no tiene TWAP, grid ni exportaciones; la de
+    spot no tiene bots ni copy trading [EVIDENCIA].
+- **MT5 demo**, en el PC Windows del usuario:
+  - paquete oficial `MetaTrader5` ≥ 5.0.4682, la primera versión con wheel para Python 3.13 y compatible con NumPy 2.
+    La última es la 5.0.6231 (2026-09-27), y todos los wheels son `win_amd64` [EVIDENCIA; verif. A con PyPI];
+  - el gate de entorno comprueba `trade_mode == 0` (DEMO); con Algo Trading apagado, las órdenes devuelven el retcode
+    10027. Las dos cosas salen de la documentación de MQL5 y no se han probado en un terminal [EVIDENCIA];
+  - el botón **Algo Trading** del terminal es el kill-switch humano;
+  - el usuario inicia sesión a mano y el bot se adjunta sin contraseña.
+
+**Límites en código**
+- `config/risk_limits.yml`: riesgo por operación (0.5 % en BTC/ETH y 0.25 % en altcoins y motores tácticos),
+  −2 %/−5 % diario, 10 %/20 % de drawdown, apalancamiento efectivo de 1.5x en BTC/ETH y 1x en altcoins, y 3x como
+  techo de la cuenta en margen aislado. MT5 necesita su equivalente de day trading (constitución III).
+- Modos: `dry_run` por defecto → demo → real. El modo real exige una confirmación explícita por variable de entorno
+  (`LIVE_TRADING_CONFIRM` en Binance, `MT5_ALLOW_REAL` en MT5) y verificar el tipo de cuenta.
+
+**Qué se mide** (journal JSONL):
+- **coste de ida y vuelta de US100 por minuto entre las 09:30 y las 09:50 ET**: decide entre C11 y C2/C12;
+- fills frente al precio del modelo: slippage real en pb, también el de las órdenes stop de entrada;
+- comisiones reales (`/fapi/v1/commissionRate`);
+- **tasa de llenado maker** y **selección adversa**: retorno a 15 y 60 minutos de las entradas llenadas frente a las
+  perdidas (el modelo del verif. B predice 97-98 % en dirección y 27 % en ruptura);
+- latencia entre el cierre de la vela y el envío de la orden (el ORB de dirección de cripto no aguanta una vela de
+  retraso);
+- stop presente en el exchange o servidor tras cada fill. Una posición sin stop es una incidencia grave;
+- reconciliación al arrancar y cada 5 minutos; kill-switch forzado una vez en demo; número de vetos.
+
+**Criterio de éxito:** 4 semanas sin incidencias de ejecución y fills dentro de 2σ del modelo. **El P&L de la demo no
+es criterio**, por pura aritmética (cuatro semanas son unas 20 sesiones; en US100 solo opera la mitad con gap)
+[CÁLCULO, `catalog_arithmetic.py` y `arith_post_verificacion.py`]:
+
+| Setup | Edge por operación | t esperado tras 4 semanas | Operaciones para t = 3 | Años a su frecuencia |
+|---|---|---|---|---|
+| C11 · US100 ORB-15 de ruptura con gap, bruto | +0.153 R (desviación 1.59 R) | 0.30 | 980 | 7.8 |
+| C2 · SPY ORB-5 de ruptura con gap, bruto | +0.127 R (desviación 2.33 R) | 0.17 | 3 051 | 24.8 |
+| C12 · SPY ORB-5 de dirección con gap, bruto | +0.191 R (desviación 3.01 R) | 0.20 | 2 234 | 18.2 |
+| C13 · M1 ETH, bruto | +21.8 pb (desviación 224 pb) | 0.43 | 952 | 3.8 |
+| C13 · M1 ETH, neto mixto | +12.8 pb | 0.26 | 2 765 | 11.0 |
+| C4b · ORB-DIR ETH con límite, neto mixto | +0.121 R por operación llenada (desviación 3.49 R) | 0.16 | 7 464 | 29.6 |
+| ORB-DIR BTC, bruto | +0.300 R (desviación 3.17 R) | 0.42 | 1 007 | 4.0 |
+| ORB-BRK ETH, bruto | +0.248 R (desviación 2.37 R) | 0.47 | 825 | 3.3 |
+
+t = 3 es el listón de descubrimiento. Para una prueba preregistrada basta t ≈ 2, que exige unas 4/9 partes de esas
+operaciones. La conclusión no cambia: el edge se valida con historia, y la demo valida la ejecución.
+
+### 7.7 Excepción de 100 USD
+
+**Qué permite la constitución** (principio I, versión 1.1.0): tras 4 semanas de demo, hasta 100 USD reales por
+mercado y sin apalancamiento; solo para validar fills, slippage, stops en el broker, kill-switch y reconciliación; se
+audita como cualquier operación; nunca cuenta como evidencia ni justifica ampliar el capital.
+
+**Aritmética de los mínimos** [CÁLCULO, `catalog_arithmetic.py`, verif. C y `arith_post_verificacion.py`]:
+
+| Caso | Resultado | ¿Cabe? |
+|---|---|---|
+| Perpetuo BTC (mínimo 100 USDT) con riesgo de 0.20-0.25 % | Capital necesario: 188-235 USDT (DIR) o 261-326 USDT (BRK) | No con 100 USD |
+| Perpetuo BTC con 100 USD al nocional mínimo | Riesgo = distancia al stop: 0.47 % (DIR) o 0.65 % (BRK, por encima del techo de 0.5 %) | Rompe el tope de 0.25 % |
+| Perpetuo ETH (mínimo 20 USDT) con 100 USD y 0.25 % de riesgo | Nocional de 44 USDT (DIR) o 31 USDT (BRK) al stop mediano. Con stops > 125 pb baja de 20 USDT y no se opera; con stops < 25 pb pasa de 100 USD | Solo algunos días, y con apalancamiento en los de rango estrecho |
+| C13 (M1 ETH) con 100 USD | Con 0.10 % de riesgo y un stop del 4 %, el nocional es de 2.5 USDT | No |
+| US100 con 0.01 lotes (≈282 USD de nocional) y 100 USD | 2.82x. Muchos brokers tienen un lote mínimo de 0.1 en índices (≈28x). Con un stop de ~32 pb, 0.01 lotes arriesgan ≈0.9 USD, el 0.9 % del capital | **No**: exige apalancamiento y supera el techo de 0.5 %. Tampoco hay broker |
+| Spot BTC/ETH (mínimo de ~5 USD [VERIFICAR]) | Cabe | Sí, pero el day trading en spot es 🗑️ por coste: se usa C10 |
+
+### 7.8 Lo que nunca se hace
+
+- Cambiar parámetros por el P&L del mes. Una variante nueva es una familia preregistrada nueva.
+- Elegir entre versiones (C11, C2, C12; C13, C4b) por su resultado. Se elige antes, con datos de ejecución.
+- Relajar el gate o abrir el holdout más de una vez.
+- Dejar que un agente o LLM calcule el tamaño, o que reintente una orden bloqueada con otros parámetros
+  (constitución, principio III).
+- Usar puertas de riesgo "consultivas". La auditoría de `day-trader-skill` (commit 3d0f4ef) encontró que el PASS de
+  riesgo no estaba en el camino de la orden, que el LLM enviaba la orden por su cuenta y que el tamaño lo decidían
+  argumentos escritos por el LLM [EVIDENCIA: auditoría del repo original].
+- Operar sin stop en el servidor, o tomar los niveles del CFD de una fuente que no es el broker (Yahoo).
+- Usar el apalancamiento del broker como freno: con margen 1:20 se pueden abrir 20x.
+- Poner un objetivo cercano o un breakeven "por si acaso": los dos bajan el bruto medido (S5, S6).
+- Promediar a la baja.
+
+---
+
+## 8. Glosario
+
+- **ADX**: índice de fuerza de tendencia de Wilder. Sus umbrales (20/25) son convención, no evidencia.
+- **Apalancamiento efectivo**: nocional abierto / capital. Es distinto del margen que muestra el broker.
+- **ATR14**: media de Wilder de 14 periodos del rango verdadero, max(H−L, |H−C₋₁|, |L−C₋₁|).
+- **B&H**: *buy and hold*, comprar y mantener.
+- **Basis**: diferencia relativa entre el precio del futuro y el del contado.
+- **Bootstrap**: remuestreo de los datos para estimar un IC sin suponer normalidad.
+- **Brier score**: error cuadrático medio de una probabilidad. Sirve para comprobar si está calibrada.
+- **Carry**: rendimiento por mantener una posición (aquí, cobrar el funding con spot largo y perpetuo corto).
+- **Coste de equilibrio**: coste de ida y vuelta con el que el neto medio se queda en 0.
+- **CVaR95**: pérdida media del 5 % de los peores días.
+- **Data snooping**: encontrar patrones por haber probado muchas cosas sobre los mismos datos.
+- **DCA**: comprar una cantidad fija a intervalos regulares.
+- **Donchian**: canal formado por el máximo y el mínimo de n periodos (aquí, de cierres).
+- **Drawdown (DD), MaxDD**: caída desde el máximo previo del capital; MaxDD es la mayor.
+- **DSR (Deflated Sharpe Ratio)**: probabilidad de que el Sharpe sea real tras descontar el número de pruebas y la
+  no normalidad.
+- **Ensayo**: cada configuración distinta que llega a calcular métricas. Consume presupuesto (N ≤ 40 en cripto
+  diario).
+- **Fade**: operar en contra de un movimiento.
+- **FOMC / IPC / NFP**: decisión de tipos de la Fed / índice de precios al consumo / informe de empleo de EE. UU.
+- **Funding**: pago periódico entre largos y cortos de un perpetuo. Si es positivo, pagan los largos.
+- **Gap**: diferencia entre la apertura y el cierre anterior, medida aquí en ATR.
+- **Holdout**: tramo final de datos que se abre una sola vez, al final.
+- **Holm**: corrección de p por pruebas múltiples, menos conservadora que la de Bonferroni.
+- **IC95**: intervalo de confianza del 95 %.
+- **Inside day**: día cuyo rango cabe dentro del día anterior.
+- **Kelly**: fracción de apuesta que maximiza el crecimiento. Con un edge incierto sobredimensiona, así que solo se
+  usa como techo.
+- **Kill-switch**: corte automático de la operativa al llegar a un límite de pérdida.
+- **Maker / taker**: orden que añade liquidez al libro (comisión baja) / orden que la consume (comisión alta).
+- **Margen aislado**: el margen de una posición no se comparte con el resto de la cuenta.
+- **M1**: momentum de la primera hora de la sesión de EE. UU. hacia el resto de la sesión.
+- **MIN_NOTIONAL / volume_min**: tamaño mínimo de orden del exchange o broker.
+- **Modelo de llenado**: regla del backtest que decide si una orden límite se habría ejecutado (aquí, solo si el
+  precio atraviesa el nivel).
+- **Nivel A/B/C**: niveles del gate (§7.5).
+- **Open drive**: apertura que avanza en una dirección sin retroceder.
+- **OI (open interest)**: número de contratos abiertos.
+- **ORB**: *opening range breakout*, ruptura del rango de apertura. **ORB-5 / ORB-15**: rango de 5 o 15 minutos.
+  **ORB-DIR**: entra en la dirección de la primera vela. **ORB-BRK**: entra cuando el precio rompe el máximo o el mínimo
+  del rango.
+- **Paper / demo**: operar con dinero ficticio y precios reales.
+- **pb**: punto básico, 0.01 %.
+- **PBO**: probabilidad de que la configuración elegida dentro de muestra quede por debajo de la mediana fuera de
+  muestra (método CSCV).
+- **Placebo**: la misma prueba en condiciones donde no debería haber efecto (otra hora, dirección o subconjunto al
+  azar). Si el placebo da lo mismo, el efecto no es real.
+- **Post hoc**: descubierto después de mirar los resultados. Necesita una prueba nueva.
+- **Post-only (GTX)**: orden límite que se cancela si fuera a ejecutarse como taker.
+- **Preregistro**: dejar escritas y commiteadas las reglas antes de ver el resultado fuera de muestra.
+- **PSR**: probabilidad de que el Sharpe real sea mayor que un umbral.
+- **Puntuación de decisión**: número entre 0 y 1 que resume la evidencia; solo se llama probabilidad si está
+  calibrado fuera de muestra.
+- **R**: unidad de riesgo inicial de una operación.
+- **reduceOnly**: orden que solo puede reducir una posición, nunca abrir otra.
+- **RTH**: horario regular de la bolsa de EE. UU. (09:30-16:00 ET).
+- **Selección adversa**: las órdenes límite se llenan sobre todo cuando el precio va en tu contra.
+- **Sesgo de supervivencia**: estudiar solo los activos que siguen existiendo.
+- **Sharpe**: retorno medio / volatilidad, anualizado.
+- **Slippage**: diferencia entre el precio esperado y el de ejecución.
+- **Spread**: diferencia entre el precio de compra y el de venta.
+- **Tercil de volatilidad**: en cuál de los tres tercios de su historia está la volatilidad de hoy.
+- **Trailing stop**: stop que se mueve a favor y nunca en contra.
+- **TSMOM**: momentum de serie temporal; comprar lo que ha subido en los últimos n días.
+- **Vela cerrada**: vela cuyo periodo ya terminó. Las señales solo usan velas cerradas.
+- **Volatilidad objetivo**: tamaño ajustado para que la volatilidad de la posición o cartera sea constante.
+- **Walk-forward**: optimizar con el pasado, probar en el tramo siguiente y avanzar.
+- **XNYS**: código del calendario de la Bolsa de Nueva York en `exchange_calendars`.
+
+---
+
+## 9. Pendientes de verificar
+
+1. **Coste real de US100 en la apertura** (spread por minuto de 09:30 a 09:50 ET y slippage de las órdenes stop),
+   medido en la demo. Decide la versión (C11 frente a C2/C12) y calibra F2. Hasta entonces, 0.35-0.64 pb es una cota
+   optimista.
+2. **Datos de US100 fuera de muestra:** exportar las velas M1 del CFD del broker desde la demo. Los de Dukascopy
+   terminan en 2023-09 y el archivo parece truncado en 200 000 filas.
+3. **M1 con stop de catástrofe** (C13): es la prueba pendiente más importante de cripto, porque M1 solo se probó sin
+   stop.
+4. **Efecto en US100** del tercil de volatilidad, de la tendencia diaria y de los días de IPC. Cada uno cuesta un
+   ensayo y se preregistra antes de mirarlo.
+5. **Calendarios:** fechas de FOMC e IPC de 2026 (hace falta permitir www.bls.gov y federalreserve.gov en la red de la
+   sesión), y una fuente automatizable para los datos de las 10:00, los discursos de la Fed y los resultados (hoy 🔒).
+6. **Binance:** comisiones reales (`/fapi/v1/commissionRate`), descuento de BNB en futuros (≈10 %), `MIN_NOTIONAL`
+   vigentes de BTCUSDT (100) y ETHUSDT (20), mínimo de spot (~5 USD), soporte de `STOP_LOSS` por símbolo en spot,
+   funding (`/fapi/v1/fundingRate`, `/fapi/v1/fundingInfo`) y el host vigente de la demo de futuros
+   (`demo-fapi.binance.com` frente a `testnet.binancefuture.com`).
+7. **Datos de cripto:** contrastar los perpetuos de 15 min con data.binance.vision, porque la fuente de terceros no
+   coincide con su propio manifiesto, y descargar los datos posteriores a 2026-09-09 desde la máquina del usuario.
+8. **MT5:** especificación del contrato US100 del broker (USD por punto, lote mínimo), desfase del servidor (NY+7 es
+   evidencia secundaria), `trade_mode` y retcode 10027 en un terminal real.
+9. **Tasa de llenado maker y selección adversa** reales en la demo de Binance, frente al modelo del verif. B.
+10. **Réplicas citadas sin fuente localizada:** el ORB de QQQ con 2.2 centavos, el ORB-15 de NQ con −0.014 R, el
+    Sharpe 0.39 del noise area, la ausencia de Gao en 2015-26, los "avisos de 2026" de ESMA y SSRN 6701738.
+11. **Porcentaje de decisión:** reconstruir el método y calibrarlo fuera de muestra antes de usar ninguna cifra.
+12. **Recuento de ensayos** de la investigación de acciones, que se perdió con el contenedor, y registro de los
+    ensayos nuevos que consuman las verificaciones y los preregistros.

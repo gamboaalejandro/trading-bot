@@ -56,6 +56,7 @@ def derive(v: dict) -> dict:
         res[f"net_R_{c}pb"] = round(net, 4)
         res[f"t_net_{c}pb"] = round(net / (sd / n ** 0.5), 2)
         res[f"cost_R_per_year_{c}pb"] = round(cost_r_064 * c / 0.64 * per_year, 1)
+    res["t_after_4_weeks_gross"] = round(mu / (sd / (20 * v["share"]) ** 0.5), 2)  # ~20 sessions
     for z in (2, 3):
         for label, m in (("gross", mu), ("net_0.64pb", n64["mean"])):
             need = (z * sd / m) ** 2 if m > 0 else float("inf")
@@ -78,18 +79,39 @@ def m1_eth() -> dict:
             f_star = (m / 1e4) / sd ** 2                       # Kelly notional / equity
             out[f"P4_notional_x_{scen}_{label}"] = round(0.25 * 0.5 * f_star, 3)
         out[f"sd_per_session_bp_{scen}"] = round(sd * 1e4, 1)
+    for scen in ("gross", "mixed"):
+        x = b["base"][scen]
+        sd_bp = x["mean"] / x["t"] * x["n"] ** 0.5
+        out[f"t_after_4_weeks_{scen}"] = round(x["mean"] / (sd_bp / 20 ** 0.5), 2)
+        need = (3 * sd_bp / x["mean"]) ** 2
+        out[f"trades_for_t3_{scen}"] = round(need)
+        out[f"years_for_t3_{scen}"] = round(need / SESSIONS_PER_YEAR, 1)
     for stop_pct in (2, 3, 4, 5):
         for risk_pct in (0.10, 0.20):
             out[f"capital_for_20usdt_min_stop{stop_pct}pct_risk{risk_pct}pct"] = round(20 * stop_pct / risk_pct)
     return out
 
 
+def orbdir_eth_maker() -> dict:
+    """Power of C4b: ETH ORB-DIR with a post-only limit at the range close (verifier B fill model)."""
+    b = json.loads((HERE / "verificacion/B/results/verify_b_crypto.json").read_text())
+    x = b["orb"]["ETHUSDT"]["DIR"]["maker_limit_at_OR_close_strict"]
+    f = x["filled_mixed_R"]
+    sd = f["mean"] / f["t"] * f["n"] ** 0.5
+    need = (3 * sd / f["mean"]) ** 2
+    return {"fill_rate": x["fill_rate"], "filled_mixed_R": f["mean"], "t": f["t"], "sd_R": round(sd, 2),
+            "expected_mixed_R_per_session": x["expected_mixed_R_per_session"],
+            "t_after_4_weeks": round(f["mean"] / (sd / 20 ** 0.5), 2),
+            "trades_for_t3": round(need), "years_for_t3": round(need / SESSIONS_PER_YEAR, 1)}
+
+
 def main() -> None:
     results = {k: derive(v) for k, v in versions().items()}
     results["M1 ETH (sizing)"] = m1_eth()
+    results["C4b ETH ORB-DIR maker (power)"] = orbdir_eth_maker()
     path = HERE / "results/arith_post_verificacion.json"
     path.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
-    cols = ["gross_R", "t_gross", "median_stop_pb", "breakeven_round_trip_pb", "net_R_0.64pb",
+    cols = ["gross_R", "t_gross", "t_after_4_weeks_gross", "median_stop_pb", "breakeven_round_trip_pb", "net_R_0.64pb",
             "t_net_0.64pb", "net_R_1.6pb", "t_net_1.6pb", "trades_per_year", "gross_R_per_year",
             "cost_R_per_year_0.64pb", "cost_R_per_year_1.6pb", "trades_for_t3_gross",
             "years_for_t3_gross", "trades_for_t2_net_0.64pb", "years_for_t2_net_0.64pb",
@@ -97,10 +119,11 @@ def main() -> None:
     print("| version | " + " | ".join(cols) + " |")
     print("|---" * (len(cols) + 1) + "|")
     for k, r in results.items():
-        if k.startswith("M1"):
+        if k.startswith(("M1", "C4b")):
             continue
         print(f"| {k} | " + " | ".join(str(r[c]) for c in cols) + " |")
     print("\nM1 ETH sizing:", json.dumps(results["M1 ETH (sizing)"], indent=1))
+    print("C4b power:", json.dumps(results["C4b ETH ORB-DIR maker (power)"]))
     print(f"\nwritten: {path.relative_to(HERE.parents[2])}")
 
 
