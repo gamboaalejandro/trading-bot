@@ -121,7 +121,7 @@ el mismo signo en los tres subperiodos de SPY y en CFD:
 
 **Calendario y horarios:**
 - Calendario XNYS 2026-2027 sin escribir horas a mano. Cierres a las 13:00 ET: 2026-11-27,
-  2026-12-24 y 2026-11-26.
+  2026-12-24 y 2027-11-26.
 - Hay cierres no programados, como el 2025-01-09.
 - Servidor MT5 NY+7: las 09:30 ET son siempre las 16:30 de servidor. Con reglas de horario de la
   UE hay 34 sesiones con desfase en 2026-27.
