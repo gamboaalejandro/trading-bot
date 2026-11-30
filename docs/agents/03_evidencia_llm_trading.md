@@ -1,8 +1,8 @@
 # Evidencia sobre LLM y multiagentes para trading
 
 Fecha: 2026-11-30. Rama: `feature/eval-tradingagents-tradfi`. Es la tarea C de la evaluación de
-TradingAgents. Completa `02_versiones_tradingagents.md` (§7.2) y sirve de base para la spec de
-integración.
+TradingAgents. Completa `01_auditoria_tradingagents_v071.md` (auditoría del código) y
+`02_versiones_tradingagents.md` (§7.2), y sirve de base para la spec de integración.
 
 **Preguntas.**
 1. ¿Qué demuestra el paper de TradingAgents y qué dicen las réplicas, los benchmarks y las
@@ -104,7 +104,8 @@ integración.
      - "One model sampling per cell, and text feeds are not archived, so these figures are
        indicative rather than repeatable" (backtest.py:124-125).
    - "no setting makes LLM output bit-identical across runs" (v0.7.1:tradingagents/default_config.py:112-116).
-6. **El backtest del fork no sirve como evidencia del gate** [CÁLCULO + OPINIÓN]. Le falta:
+6. **El backtest del fork no sirve como evidencia del gate** [CÁLCULO + OPINIÓN]. Coincide con el
+   doc 01 (§0.4 y §4). Le falta:
    - **costes**: 0 coincidencias de `cost|commission|slippage|fee` en `backtest.py` y
      `memory/settlement.py`;
    - **control del corte de entrenamiento**: 0 coincidencias de `knowledge cutoff`/`training cutoff`
@@ -251,7 +252,7 @@ Y ese valor también hay que medirlo.
 | D5 | El LLM **solo puede restar riesgo**: en el peor caso, no se opera. Entradas en lista blanca, saneadas y archivadas; salida validada contra un enum cerrado. | III |
 | D6 | Tamaño, apalancamiento (≤ 3x aislado), stops y kill-switch siguen en código determinista. El proceso del LLM **no recibe herramientas** de órdenes ni de configuración. | III, VI |
 | D7 | La causalidad se garantiza por construcción: velas cerradas de Binance, inputs con marca de tiempo y hash, y test de truncado. | II |
-| Variabilidad (default_config.py:112-116) | Se fija la temperatura mínima admitida, se guardan k muestras y se mide la autoconsistencia. | IV |
+| Variabilidad (default_config.py:112-116) | Temperatura `None` (doc 01, §9.4), salvo que el modelo admita fijarla; los de razonamiento la ignoran. La variabilidad se mide guardando k muestras y su autoconsistencia. | IV |
 | N4 | La calificación es una **puntuación**, no una probabilidad. | VIII |
 
 ### 6.2 Papel A: comité previo a la sesión, solo veto
@@ -273,7 +274,7 @@ Y ese valor también hay que medirlo.
   | Calificación | Acción |
   |---|---|
   | Sell, Underweight | `VETO_LONG` ese día (doc 02, §7.2) |
-  | Hold | ninguna |
+  | Hold | ninguna; vetar largos con `Hold` sería otra variante (doc 01, §9) |
   | Buy, Overweight | ninguna; `VETO_SHORT` solo como variante (ensayo aparte, solo en futuros) |
   | `REVIEW`, error, timeout o salida inválida | ninguna, con alerta |
 
@@ -295,17 +296,22 @@ Y ese valor también hay que medirlo.
   - Si el veto **forma parte** de lo validado, la caída bloquea las entradas nuevas, igual que un
     calendario desactualizado.
 - **Coste:**
-  - **Llamadas** [CÁLCULO]: 10 monedas × 12 roles por decisión (doc 02, §4) = **al menos 120
-    llamadas de rol al día**, más las rondas de herramientas.
-  - **Tokens y USD:** [VERIFICAR] en sombra.
+  - **Llamadas** [CÁLCULO]:
+    - unas 17 por decisión cripto (mínimo 14, máximo ≈ 55, más las reflexiones; doc 01, §3.2);
+    - con 10 monedas, **≈ 170 llamadas al día**.
+  - **USD:**
+    - el doc 01 (§3.4) estima ≈ 0.05-0.36 USD por decisión, es decir ≈ 15-107 USD al mes, según los
+      modelos;
+    - k muestras multiplican el coste por k;
+    - [VERIFICAR] midiéndolo en sombra.
   - **Techo:** se preregistra un techo mensual. Si se supera, ese día no se ejecuta: no hay efecto,
     y la ausencia queda en el journal.
 - **Memoria del fork:**
   - El log de decisiones inyecta en los prompts futuros "lecciones" de decisiones ya liquidadas
     (v0.7.1:tradingagents/graph/trading_graph.py:130-138 y default_config.py:86-90). Eso hace que
     el sistema evaluado cambie con el tiempo.
-  - **Fase 1: memoria desactivada**, o un log propio del comité con su hash registrado en cada
-    ejecución. Lo que se elija va al preregistro.
+  - **Fase 1: memoria efímera** (doc 01, §9.4), o un log propio del comité, sin "cross-ticker
+    lessons" y con su hash registrado en cada ejecución. Lo que se elija va al preregistro.
 - **Horizonte:**
   - La calificación mira 5 sesiones (`holding_period_days`, default_config.py:180), pero el veto
     afecta a operaciones intradía.
@@ -453,6 +459,10 @@ Y ese valor también hay que medirlo.
    - cambio de modelo, de prompt o de fuentes: **ensayo nuevo y vuelta a la fase 1**.
 
 ### 6.7 Seguridad de las entradas (D5)
+
+Las vías concretas de inyección del fork y sus mitigaciones mínimas están en el doc 01 (§6.5). Por
+ejemplo, Reddit y StockTwits se interpolan sin escapar en el mensaje de sistema. Aquí solo se añade
+lo que pide la evidencia externa:
 
 - **Texto externo:** noticias, posts y la respuesta de cualquier API se tratan como **datos no
   confiables**:
