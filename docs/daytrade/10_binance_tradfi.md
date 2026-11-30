@@ -93,7 +93,7 @@ TradingAgents y TradFi.
 | Índice fuera de horario (materias primas) | desde 2026-05-08, una EWMA ponderada por el libro de órdenes sustituye al precio fijo. Cubre oro, plata, platino, paladio, cobre, WTI, Brent y gas natural | [F12] |
 | Índice fuera de horario (acciones) | [VERIFICAR] Hay señales contradictorias. Una fuente dice que METAUSDT pasó a precio de libro de 20:00 a 08:00 UTC desde 2026-05-15 [F19]; Cointelegraph (2026-05-05) decía que las acciones seguían con el método fijo [F12]. En el episodio de SOXL el índice se movió en fin de semana [F20] | [F12, F19, F20] |
 | Funding (acciones y ETF) | cada **8 h**, componente de interés **0 %**, tope **±2.00 %** por intervalo. **No** pasa a 1 h aunque toque el tope | [F16] |
-| Funding (metales) | XAU, XAG y TSLA pasaron de 4 h a 8 h el 2026-01-30. Tope de XAU/XAG: ±0.05 % (antes ±0.375 % o ±2 %, según la fuente) [VERIFICAR] | [F4] |
+| Funding (metales) | XAU y XAG (y también TSLA) pasaron de 4 h a 8 h el 2026-01-30. Tope de XAU/XAG: ±0.05 % (antes ±0.375 % o ±2 %, según la fuente) [VERIFICAR] | [F4] |
 | Apalancamiento máximo | acciones: 5x (TSLA al lanzar), 10x en la mayoría, hasta 20x en algunos listados de agosto. Metales: 50x (XAU, XAG). XPT, XPD y energía: 100x. FX: 100x | [F1, F3, F5, F11, F14, F15, F16] |
 | Mínimos | nocional mínimo 5 USDT en los listados de acciones de agosto. Paso de precio 0.01 y cantidad mínima 0.01 acciones según un post de Binance sobre MSTR y AMZN [VERIFICAR] | [F15] |
 | Comisiones | tabla propia de TradFi Perps. Con la promoción vigente "hasta nuevo aviso" desde 2026-03-31: **usuario regular 0.0000 % maker y 0.0400 % taker**. Descuento taker del 20 % de Regular a VIP3 y del 50 % de VIP4 a VIP9 (taker VIP9: 0.0085 %). El recorte al 40 % anunciado el 2026-10-28 se canceló el 2026-11-04. Referencia cripto USDⓈ-M regular: 0.02 % / 0.05 % | [F21] |
@@ -149,9 +149,10 @@ otra cosa.
 - **Otras acciones de EE. UU.:**
   - SanDisk (SNDK): 6.87 bn USD en 24 h el 2026-08-19, el contrato con más volumen de Binance ese
     día, en torno al 22 % del volumen de SanDisk en Nasdaq [F28];
-  - TEM, MRK, IONQ, MARA y PDD (agosto);
+  - TEM, MRK, IONQ, MARA y PDD (agosto) [F50];
   - CEG y BAC (octubre) [F34].
-- **ETF de otros países:** EWY y EWJ desde abril [F8]; un ETF del STAR 50 chino desde julio [F34].
+- **ETF de otros países:** EWY y EWJ desde abril [F8]; un ETF del STAR 50 chino en la tanda de ocho
+  contratos del 2026-07-02 [F49].
 
 ## 4. Liquidez, volumen y spread
 
@@ -253,7 +254,7 @@ abierta de ~09:35 a 15:55 ET paga o cobra un funding. El RTH va de 13:30 a 20:00
 
 - **Tamaño de R.** `RESUMEN_INVESTIGACION.md` §3 da para el CFD US100 un coste de 0.35-0.64 pb, que
   equivale a 0.011-0.020 R. De ahí sale **1 R ≈ 32 pb** (0.35/0.011 = 31.8; 0.64/0.020 = 32.0).
-- **Coste de comisiones** con el R del QQQ:
+- **Coste de comisiones** con ese R (US100 y QQQ siguen el mismo índice):
 
   | escenario (solo comisiones) | ida y vuelta | coste/R |
   |---|---|---|
@@ -265,9 +266,9 @@ abierta de ~09:35 a 15:55 ET paga o cobra un funding. El RTH va de 13:30 a 20:00
 - **El gate del debate** (`RESUMEN_INVESTIGACION.md` §6) exige coste/R ≤ 0.10 e ida y vuelta en
   US100 ≤ 1.5 pb. **QQQUSDT lo incumple solo con las comisiones**, antes de sumar spread,
   slippage y funding.
-- **El edge bruto es menor que la comisión.** Las estrategias intradía publicadas tienen un edge
-  bruto de 2-3 pb por trade; el ORB-5 de SPY con filtro de gap da +4.4 pb (§1-§2 del mismo
-  documento). Ambos son del orden de la comisión de Binance o menores.
+- **El edge bruto no cubre el coste.** Las estrategias intradía publicadas tienen un edge bruto de
+  2-3 pb por trade; el ORB-5 de SPY con filtro de gap da +4.4 pb (§1-§2 del mismo documento).
+  En el escenario realista (taker-taker) la comisión sola es de 8 pb.
 - **Acciones individuales.** El CFD cuesta 4-12 pb, en el mismo rango que Binance. Pero el ORB-5
   por acción no fue significativo en ninguna de las 9, así que no hay nada que trasladar.
 
@@ -275,7 +276,7 @@ abierta de ~09:35 a 15:55 ET paga o cobra un funding. El RTH va de 13:30 a 20:00
 
 1. **Medir la base entre perpetuo y CFD.**
    - Con MT5 demo en paralelo, comparar QQQUSDT con US100 y XAUUSDT con XAUUSD en la apertura
-     (09:30-09:35 ET), cuando el índice pasa de `OVERNIGHT` a `REGULAR`.
+     (09:30-09:35 ET), cuando el índice pasa de `PRE_MARKET` a `REGULAR`.
    - No es una estrategia: sirve para saber si un precio vale como dato del otro.
 2. **Contexto de fin de semana para el lunes.**
    - Binance Research dice que los perpetuos de fin de semana acertaron la dirección del gap del
@@ -413,8 +414,8 @@ Con eso no se elige el universo mirando resultados.
   nocional), tramos y si hay un campo que marque la categoría TradFi. Hay que hacerlo en producción
   y en Demo Trading (`demo-fapi.binance.com` [VERIFICAR host]) o en el testnet
   (`testnet.binancefuture.com`, ver `FINAL_REPORT.md` §7(d)).
-- `GET /fapi/v1/tradingSchedule` en una semana con festivo NYSE: comprobar que el festivo y los
-  cierres a las 13:00 ET salen como `NO_TRADING`.
+- `GET /fapi/v1/tradingSchedule` en una semana con festivo NYSE: comprobar que el festivo sale como
+  `NO_TRADING` y que los cierres a las 13:00 ET acortan la sesión `REGULAR`.
 - `GET /fapi/v1/fundingInfo` y `fundingRate`: intervalos y topes vigentes de QQQUSDT, XAUUSDT y
   CLUSDT, y distribución histórica del funding de las 16:00 UTC.
 - `GET /fapi/v1/commissionRate` (firmado, con la clave en variables de entorno): comisión real
@@ -473,7 +474,9 @@ son reproducciones de terceros o material del propio exchange.
 - **F14** FX (USDBRLUSDT):
   https://cointelegraph.com/news/binance-expands-tradfi-push-with-247-foreign-exchange-perpetuals ;
   https://www.financemagnates.com/cryptocurrency/exchange/binance-follows-bybit-into-247-fx-perpetuals-with-100x-usdbrl-contract/ ;
-  https://cryptobriefing.com/binance-fx-perpetuals-weekend-pricing/
+  https://cryptobriefing.com/binance-fx-perpetuals-weekend-pricing/ ;
+  https://coingape.com/binance-launches-24-7-foreign-exchange-perpetual-futures-with-100x-leverage/ ;
+  https://www.gncrypto.news/news/binance-24-7-usdbrlusdt-fx-perpetual-100x/
 - **F15** Perpetuos con 20x (2026-08-25):
   https://crypto.news/binance-launches-5-stock-perpetuals-with-20x-leverage/
 - **F16** Funding de los perpetuos de acciones (Binance Square; Bitrue):
@@ -490,7 +493,8 @@ son reproducciones de terceros o material del propio exchange.
 - **F20** SOXL (2026-10-17):
   https://cryptoslate.com/binances-soxl-selloff-shows-how-a-3-price-band-can-allow-larger-losses/ ;
   https://cryptobriefing.com/soxl-liquidations-52m-chip-perpetuals/ ;
-  https://blockonomi.com/semiconductor-flash-crash-wipes-out-52m-in-weekend-crypto-bets/
+  https://blockonomi.com/semiconductor-flash-crash-wipes-out-52m-in-weekend-crypto-bets/ ;
+  https://en.coinotag.com/soxl-linked-futures-51-6m-weekend-liquidations-binance
 - **F21** Comisiones de TradFi Perps (copia del aviso del 2026-11-04; resumen de terceros) y
   estructura general de comisiones: https://www.treeofalpha.com/preview_article?id=1793772000784 ;
   https://cryptoexchange.discount/blog/binance-tradfi-perps-fee-discount ;
@@ -563,3 +567,7 @@ son reproducciones de terceros o material del propio exchange.
   https://www.binance.com/es/support/faq/9be58f73e5e14338809e3b705b9687dd
 - **F47** MUUSDT (agregador) [VERIFICAR]: https://www.chaincatcher.com/en/article/2256640
 - **F48** NFLXUSDT y otros (agregador, sin fecha) [VERIFICAR]: https://en.bitcoinsistemi.com/?p=191969
+- **F49** Ocho perpetuos TradFi del 2026-07-02, con un ETF del STAR 50 (agregador):
+  https://onekey.so/blog/ecosystem/binance-lists-8-new-tradfi-perpetual-contracts-us-equities-meet-the-50-etf-in-crypto-style-futures-20260702170519/
+- **F50** TEM, MRK, IONQ, MARA y PDD (agregador):
+  https://onekey.so/blog/ecosystem/binance-lists-five-us-stock-related-perpetual-contracts-covering-tem-mrk-ionq-mara-and-pdd-20260828171920/
