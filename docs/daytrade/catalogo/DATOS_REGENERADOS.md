@@ -28,15 +28,15 @@ Etiquetas: [EVIDENCIA] = dato de la fuente o de un documento citado. [CÁLCULO] 
 | BTCUSDT | `be16cc0a64ab` | `be93df1c0ed2a12e5201f4ec9422b7a7fbbe1f27fb590d866fd2ddb266cc6b8d` | 211 189 | filas y rango sí; sha256 no (*) |
 | ETHUSDT | `8fde6bb14c06` | `eeb379ad1341dc9ff4d327c22e5d30d7c9e9f7a2141935222e4ba3aaf2d16d2c` | 211 195 | filas y rango sí; sha256 no (*) |
 | SOLUSDT | `0ae40c995d9b` | `efb8bb7861de6186ae93ba057633e5d60760a001bc755b37a97994c96cfd7bd7` | 209 927 | filas y rango sí; sha256 no (*) |
-| BNBUSDT | `84723b136677` | `a02628507004006af44a88d3ce12c2a67a31401eb01e83a65f49b8581fd41409` | 211 206 | filas y rango sí; sha256 no (*) |
-| XRPUSDT | `643e24a60b7b` | `5690ebf715e32d1a3ef2bc807d0f7c57ed2479bd9da23e1b045c80738ad91a19` | 211 201 | filas y rango sí; sha256 no (*) |
+| BNBUSDT | `84723b1366b1` | `a02628507004006af44a88d3ce12c2a67a31401eb01e83a65f49b8581fd41409` | 211 206 | filas y rango sí; sha256 no (*) |
+| XRPUSDT | `643e24a607b7` | `5690ebf715e32d1a3ef2bc807d0f7c57ed2479bd9da23e1b045c80738ad91a19` | 211 201 | filas y rango sí; sha256 no (*) |
 | QQQ | `d5b0e2d70098` | `65058e81…f8a96` | 446 948 | **sí**: sha256 y filas idénticos a `mega_cap_sip_manifest.json` [EVIDENCIA] |
 
 (*) [EVIDENCIA] El `master_sha256` y el `master_size_mb` del manifiesto de la fuente no coinciden con el parquet
 publicado en ese commit. Por ejemplo, para BTC el manifiesto dice 86.22 MB y el archivo pesa 83.4 MB. Lo más
 probable es que el manifiesto describa un export anterior del mismo dataset. Lo que fija la procedencia es el commit
-y el blob de git. Además, el contenido es **idéntico byte a byte al usado en la investigación de cripto de 2026-10**
-(ver §4.1).
+y el blob de git. Además, lo que se deriva del crudo con la regla original es **idéntico byte a byte a lo que usó la
+investigación de cripto de 2026-10** (ver §4.1).
 
 ## 2. Formato y reglas
 
@@ -127,7 +127,8 @@ Filas de 1m por hora de Nueva York:
   - tienen OHLC plano;
   - tienen `trade_count = 0` y `volume_quote = 0`;
   - aun así tienen `volume_base > 0`, por ejemplo 11 704.9 BTC en la vela de 2023-11-10 16:00 UTC;
-  - mientras tanto, el `spot_close` de la misma fuente se mueve: hay 9 valores distintos en las 9 velas de BTC.
+  - mientras tanto, el `spot_close` de la misma fuente se mueve: en BTC hay 15 valores distintos en sus 15 velas de
+    relleno, y en los demás entre 8 y 10 de 10.
 
   Son relleno con volumen ficticio. Antes no se enmascaraban: el loader solo enmascara `volume == 0`.
 - **Plausibilidad.** Cierres diarios mínimo y máximo de BTC por año, coherentes con `docs/research/DATA.md`:
@@ -159,10 +160,11 @@ Filas de 1m por hora de Nueva York:
     |---|---|---|
     | BTC | −0.119 % | +0.249 % |
     | ETH | −0.356 % | +0.375 % |
-    | SOL | −2.0 % (FTX, nov-2022) | +0.332 % |
+    | SOL | −2.0 % (2022-11-09 20:00 UTC, FTX) | +0.332 % |
     | XRP | −0.5025 % | +0.323 % |
 
-  - Solo SOL tiene cambios fuera de la rejilla de 8h: 69 velas, en el periodo de FTX con intervalos de 4h.
+  - Solo SOL tiene cambios fuera de la rejilla de 8h: 69 velas, todas entre 2022-11-09 20:00 y 2022-11-18 06:00 UTC
+    (FTX), con intervalos de 4h.
   - **Liquidaciones perdidas** [VERIFICAR]. Una liquidación cada 4h (o 1h) con el mismo valor que la anterior no deja
     rastro en la serie propagada. Por eso esos periodos quedan infracontados. Binance cambia la frecuencia de
     liquidación de algunos contratos: ver el anuncio [Funding Rate Settlement Frequency (2025-05-02)](https://www.binance.com/en/support/announcement/3243c81a35bd4f0c86a37315c3dc96cc).
@@ -175,8 +177,9 @@ Filas de 1m por hora de Nueva York:
       dice que el interés es 0 % para **BNBUSDT** y ETHBTC. La página no se abrió desde el contenedor.
     - El funding de BNB podría ser **correcto** y no una anomalía.
     - Sigue sin verificarse contra `/fapi/v1/fundingRate`. `load_funding('BNBUSDT')` sigue excluyéndolo; no se cambió código.
-  - En BTC la fracción de valores exactamente iguales a 0.01 % baja de 31-57 % en 2020-2024 a 17 % en 2025 y 7 % en
-    2026. Podría ser el régimen de mercado o el cambio de fórmula de 2025-09. [VERIFICAR]
+  - En BTC, ETH, SOL y XRP la fracción de valores exactamente iguales a 0.01 % cae en 2025-2026. En BTC pasa de
+    31-57 % en 2020-2024 a 17 % en 2025 y 7 % en 2026; en ETH, a 19 % y 5 %. Podría ser el régimen de mercado o el
+    cambio de fórmula de 2025-09. [VERIFICAR]
 
 ### 4.2 QQQ [CÁLCULO salvo que se indique]
 
@@ -203,7 +206,7 @@ Filas de 1m por hora de Nueva York:
   "movimientos" de 1 minuto (−3.85 % y +3.98 %). **Las señales de pre-market deben usar vwap o filtros robustos.** [OPINIÓN]
 - **Movimientos grandes con volumen alto, probablemente reales:**
   - 2025-04-09 13:19 ET, +2.75 %. Coincide con la pausa arancelaria [VERIFICAR la atribución].
-  - 2026-03-23 07:05 ET, +1.78 %, con 160 623 acciones en ese minuto frente a unas 5 000-7 000 en los anteriores.
+  - 2026-03-23 07:05 ET, +1.78 %, con 160 623 acciones en ese minuto frente a 4 657 y 6 903 en los dos anteriores.
 
 ## 5. Qué cambia respecto a los datos de la investigación de 2026-10
 
@@ -240,6 +243,10 @@ rm -rf /home/user/harness/data/raw
 ```
 
 En el clon parcial **no hay que** ejecutar `git ls-tree --long`: descarga los blobs uno a uno y llega a unos 2 GB.
+
+[CÁLCULO] Se hicieron dos ejecuciones completas (descarga y normalización) y las dos dieron los mismos 27 sha256 del
+anexo. El loader del harness (`load_ohlcv` y `load_funding`) lee todos los archivos sin error. Las velas quitadas
+aparecen como filas NaN; en BTC son 15 en 15m, 7 en 1h, 6 en 4h y 5 en 1d.
 
 ## Anexo: sha256 de las salidas (2026-11-30, pandas 3.0.5)
 
