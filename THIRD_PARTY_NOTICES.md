@@ -31,3 +31,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## TradingAgents (TauricResearch) — submódulo `vendor/TradingAgents`
+
+- Origen: fork del usuario https://github.com/gamboaalejandro/TradingAgents (del original https://github.com/TauricResearch/TradingAgents), fijado en el commit `c4544913a14ed3df5f1ed7b9e8483270ce20682a` (tag v0.7.1, la última versión en Python; desde v1.0.0 el proyecto es una aplicación TypeScript distinta).
+- Se incluye como **submódulo de git**: su código no se copia en este repositorio y conserva su propia licencia en `vendor/TradingAgents/LICENSE`.
+- Licencia: **Apache License 2.0** (https://www.apache.org/licenses/LICENSE-2.0). El repositorio no incluye archivo NOTICE.
+- Estado: **pendiente de auditoría**. No se ejecuta ni se importa desde el código del bot hasta que su integración pase por una spec (`specs/`) y la auditoría de seguridad (constitución, principios III y VI).
