@@ -41,7 +41,8 @@ no resuelve: lo que viene de búsqueda web lleva su URL y, si no se pudo abrir l
      información (IC, Brier) y permite **apagarlo por futilidad** hacia el día 180;
    - **por operación**, sobre las entradas de la estrategia consumidora: es lo único que puede
      activar el veto. [CÁLCULO] Con los motores actuales, reunir la muestra lleva de 1.3 a 2.1
-     años para un efecto de 0.2 R, y de 5 a 8 años para uno de 0.1 R.
+     años para un efecto de 0.2 R, y de 5 a 8 años para uno de 0.1 R. Son cotas optimistas,
+     porque esas frecuencias cuentan cada orden (§4.5).
 5. **Coste frente a beneficio** [CÁLCULO, §2.6]. Con un beneficio plausible (vetar el 20 % de las
    entradas y que cada veto evite 0.2 R), el comité solo se paga a sí mismo con el nivel de modelos
    barato y una cuenta de al menos ≈1 200-2 500 USD arriesgando el 0.5 % por operación. Con los
@@ -95,10 +96,22 @@ La constitución prohíbe que un agente dimensione o salte límites (principio I
 | papel | qué hace | efecto máximo | fase | dónde |
 |---|---|---|---|---|
 | **A. Comité pre-sesión por activo** (TradingAgents v0.7.1) | Tras el cierre diario UTC analiza cada moneda del universo. Produce un **informe estructurado** (§2.4) y un veredicto enum: `NO_ACTION` o `VETO_LONG` | fase 1: **ninguno** (sombra). Tras pasar el gate: bloquear **entradas largas nuevas** de ese activo durante ese día UTC | 009 (sombra); spec futura (activo) | `apps/agents/` + proceso aislado |
-| A'. Variantes reservadas del comité | `VETO_SHORT`, solo en futuros. `REDUCE`, un enum que el motor de riesgo traduce al multiplicador **fijo** `reduced_risk_multiplier: 0.5` de `config/risk_limits.yml:26`; el número nunca lo da el LLM | igual que A | **cada una es un ensayo aparte**; no entran en la fase 1 (YAGNI) | — |
+| A'. Variantes reservadas del comité | `VETO_SHORT`, solo en futuros. `REDUCE`, un enum que el motor de riesgo traduce al multiplicador **fijo** `reduced_risk_multiplier: 0.5` de `config/risk_limits.yml:26`; el número nunca lo da el LLM. [OPINIÓN] `REDUCE` es limítrofe con el principio III: el LLM, y el texto que lee, cambiaría el tamaño (solo a la baja), y ese multiplicador es el del drawdown, que se aplica a toda la cartera a través del kill-switch (`apps/live/kill_switch.py:498`; `portfolio_executor.py:236`). Necesita diseño propio | igual que A | **cada una es un ensayo aparte**; no entran en la fase 1 (YAGNI) | — |
 | **B. Asistente de hipótesis** | Ayuda a argumentar y criticar las combinaciones que diseña el usuario (`DECISIONES_USUARIO.md:20`). Redacta un **borrador de preregistro** y lo critica desde las 5 perspectivas del principio VII | ninguno: no lanza ensayos y no ve resultados fuera de muestra ni el holdout | spec 010 propuesta | skill de Claude Code `thesis-review`, que reutiliza como referencia el patrón alcista/bajista del fork (Apache-2.0); **no** el grafo, que trabaja con pares ticker-fecha (doc 03 §6.3) |
 | **C. Explicaciones y briefing** | Briefing diario en español: veredictos, datos deterministas de contexto y el resumen del comité marcado "texto de LLM". Explica por qué el motor entró o no, **copiando** cifras del journal | ninguno | 009 (P3) | `apps/agents/briefing.py` |
 | D. Uso manual exploratorio | El usuario lanza el comité a mano sobre un activo para leer su análisis | ninguno; **no es evidencia** ni entra en el gate ni en el TrialsLog | — | el mismo entorno aislado |
+
+**Cómo se implementaría el veto activo** [EVIDENCIA + OPINIÓN]. Que "solo reste riesgo" depende de
+dónde se aplique, y la spec activa tiene que fijarlo:
+- **No** como el bloqueo tras un stop, que pone `e[s] = 0` **antes** de dimensionar
+  (`apps/live/portfolio_executor.py:381-389`): `target_weights` reescala las monedas activas al
+  objetivo de volatilidad (`apps/research/portfolio/sizing.py:204-213`), así que un texto inyectado
+  **agrandaría las posiciones de otras monedas**.
+- **No** como el overlay FVETO con multiplicador 0 (`portfolio_executor.py:405-412, 440`): fija el
+  tope en 0 y probablemente cerraría la posición abierta [VERIFICAR `apply_band`], algo que §1.3
+  prohíbe.
+- **Sí** como una máscara **posterior** al dimensionado, que solo impide aumentar la exposición
+  larga del símbolo vetado y deja intactas las demás. Lo comprueba el test I4 (§3.3).
 
 ### 1.3 Prohibido (lista cerrada, cubierta por tests)
 
@@ -187,21 +200,31 @@ Añadirlo exige un *vendor* nuevo, registrarlo en el router y sumar herramientas
 
 | opción | qué es | a favor | en contra |
 |---|---|---|---|
-| **A (recomendada)** [OPINIÓN] | Rama `bot/0.7.x` en `gamboaalejandro/TradingAgents` (doc 02 §7.3) con un vendor `local_snapshot` **sin red**. Lee solo `ADVISOR_SNAPSHOT_DIR` y expone `get_stock_data`, `get_indicators`, `get_news`, `get_global_news` y dos herramientas nuevas: `get_derivatives_context` y `get_fear_greed`. Amplía el mapa de símbolos (BNB y TRX faltan, `TA/tradingagents/dataflows/symbols.py:42-45`). El submódulo se mueve al commit parcheado tras revisarlo (`vendor/README.md`, regla 1) | cambio explícito, revisable y testeable con la suite del propio fork | mantenimiento nuestro, que ya era el caso porque la línea Python está congelada (doc 02 §7.1) |
+| **A (recomendada)** [OPINIÓN] | Rama `bot/0.7.x` en `gamboaalejandro/TradingAgents` (doc 02 §7.3) con un vendor `local_snapshot` **sin red**. Lee solo `ADVISOR_SNAPSHOT_DIR` y expone `get_stock_data`, `get_indicators`, `get_news`, `get_global_news` y dos herramientas nuevas: `get_derivatives_context` y `get_fear_greed`. **Además** cubre dos caminos que **no pasan por el router** y van directos a Yahoo: `get_verified_market_snapshot` (`TA/tradingagents/agents/tools.py:72-94` → `dataflows/vendors/yahoo/snapshot.py:40`), que el prompt de Market declara "source of truth" (`market_analyst.py:48`), y la identidad del instrumento (`agents/context.py:61-91` → `yahoo/fundamentals.py`; `graph/trading_graph.py:117-128`). Amplía el mapa de símbolos (BNB y TRX faltan, `TA/tradingagents/dataflows/symbols.py:42-45`). El submódulo se mueve al commit parcheado tras revisarlo (`vendor/README.md`, regla 1) | cambio explícito, revisable y testeable con la suite del propio fork | mantenimiento nuestro, que ya era el caso porque la línea Python está congelada (doc 02 §7.1) |
 | B | Sin tocar el fork: `ta_runner.py` registra el vendor en tiempo de ejecución, modificando los diccionarios del router | el fork queda intacto | depende de estructuras internas. Un cambio de SHA puede romperlo en silencio; exige tests de contrato |
+
+[EVIDENCIA] **Con cualquiera de las dos opciones** hay que interceptar esos dos caminos directos a
+Yahoo. Si no, con la red cerrada devuelven `DATA_UNAVAILABLE` y el análisis de Market se degrada; y
+sin cortafuegos (por ejemplo, con el venv en Windows) traerían Yahoo `BTC-USD`, contra el principio
+II. Un test del runner comprueba que ninguna herramienta abre conexiones de red.
 
 ### 2.3 Aislamiento del proceso y dependencias
 
 **Por qué es obligatorio** [EVIDENCIA]:
 - **Dependencias.** El fork exige `pandas>=3.0.6` y nosotros fijamos `pandas==3.0.5`; además arrastra
   langchain y langgraph (doc 01 §7).
-- **Configuración global.** Al importarse cambia la configuración global de yfinance y crea
-  directorios en `~/.tradingagents` (doc 01 §7).
+- **Configuración global.** Al cargar el grafo y sus herramientas cambia la configuración global de
+  yfinance, y al crear el grafo crea directorios en `~/.tradingagents` (doc 01 §7).
 - **Claves.** Al importarse ejecuta `load_dotenv(find_dotenv(usecwd=True))`
   (`TA/tradingagents/__init__.py:12-13`). Con `usecwd=True` busca un `.env` **desde el directorio de
   trabajo hacia arriba**. Si se lanzara desde dentro del repositorio, cargaría el `.env` del bot, que
   es donde el despliegue guarda las claves de Binance (`deploy/docker-compose.yml:11`;
   `FINAL_REPORT.md` §7(d)).
+- **Imagen del bot.** El repositorio no tiene `.dockerignore`, y `deploy/Dockerfile:10` hace
+  `COPY . .` con la raíz del repositorio como contexto (`deploy/docker-compose.yml:7-9`). Si existe
+  un `.env` al construir, la imagen del bot **ya lo contiene en `/app/.env`**, con las claves
+  `BINANCE_*`: es un problema previo (principio VI). Una imagen `advisor` construida igual dejaría
+  un `.env` alcanzable por `find_dotenv(usecwd=True)` si el `cwd` cuelga de `/app`.
 
 **Diseño** [OPINIÓN]:
 1. **Contenedor `advisor`** en la misma VPS que el bot de Binance (`docs/DEPLOY.md`), con imagen
@@ -211,15 +234,20 @@ Añadirlo exige un *vendor* nuevo, registrarlo en el router y sumar herramientas
    - un archivo propio `.env.advisor`, ignorado por git, que solo lleva la clave del LLM;
    - usuario sin privilegios y sistema de archivos de solo lectura;
    - montajes: `snapshots/` en solo lectura y `runs/<run_id>/` en escritura;
-   - `cwd` propio y vacío.
+   - `cwd` propio y vacío, fuera de cualquier árbol con `.env`;
+   - **la imagen no copia el repositorio**: solo el fork fijado, `ta_runner.py` y el lockfile.
+     Además, un `.dockerignore` en la raíz que excluya `.env*` y `data/`, lo que también corrige la
+     imagen del bot;
+   - `TZ=UTC`, porque el fork toma "hoy" de la fecha local (doc 01 §4.3).
 2. **Sin Docker** (por ejemplo, en el PC Windows): un venv **fuera del árbol del repositorio** y
    un `cwd` por ejecución que contenga un `.env` y un `.env.enterprise` **vacíos**.
-   - [OPINIÓN] `find_dotenv` se detiene en el primero que encuentra, así que los vacíos tapan
-     cualquier `.env` de un directorio superior [VERIFICAR con un test].
+   - [EVIDENCIA] `find_dotenv` sube desde el `cwd` y devuelve el primero que encuentra
+     (python-dotenv, `main.py:377-385`, leído), así que los vacíos tapan cualquier `.env` de un
+     directorio superior. Se cubre igualmente con un test.
    - Además, una comprobación previa niega la ejecución si encuentra otro `.env` alcanzable.
 3. **Entorno en lista blanca.** `runner_client` lanza el proceso con un `env` construido desde
    cero, sin heredar el del bot:
-   - `PATH`, `HOME` (temporal), `LANG` y la variable de la clave del LLM;
+   - `PATH`, `HOME` (temporal), `LANG`, `TZ=UTC` y la variable de la clave del LLM;
    - `TRADINGAGENTS_RESULTS_DIR`, `TRADINGAGENTS_CACHE_DIR` y `TRADINGAGENTS_MEMORY_LOG_PATH`
      apuntando dentro de `runs/<run_id>/` (`TA/tradingagents/default_config.py:84-86`);
    - `TRADINGAGENTS_NO_UPDATE_CHECK=1` (doc 01 §7).
@@ -362,11 +390,19 @@ excepción de validación (R ≈ 0.5 USD), **el nivel barato cuesta ≈ 1 R al d
   - `max_debate_rounds = max_risk_discuss_rounds = 1` (`default_config.py:133-134`);
   - `checkpoint_enabled: false` (`default_config.py:128`).
 - **Muestras.** k = 1. Para medir la variabilidad, una **submuestra de consistencia**: solo BTC,
-  con k = 3, unas 2 llamadas extra al día. **Solo la primera muestra cuenta** para el veredicto, así
-  no se puede escoger la que guste.
+  con k = 3. Son **2 ejecuciones extra al día** (≈ 34 llamadas, +20 % de coste), no 2 llamadas.
+  **Solo la primera muestra cuenta** para el veredicto, así no se puede escoger la que guste.
 - **Presupuesto en `config/agents.yml`:**
   - `monthly_usd`, `daily_usd` y `alert_fraction: 0.8`;
-  - una tabla de precios por modelo con su fuente y la fecha de comprobación.
+  - una tabla de precios por modelo con su fuente y la fecha de comprobación;
+  - [CÁLCULO] con la submuestra son 12 ejecuciones al día. En el nivel barato cuestan
+    ≈ 18 USD/mes en el caso típico (0.050 × 12 × 30) y ≈ 37 USD/mes en el pesimista
+    (0.104 × 12 × 30);
+  - [OPINIÓN] el techo tiene que cubrir el caso pesimista: **≈ 40 USD/mes y ≈ 1.3 USD/día** en el
+    nivel barato. Si no, los días saltados por presupuesto caerían a final de mes: serían ausencias
+    no aleatorias que sesgan la evaluación y ponen en riesgo el SC-001 (≥ 95 %). Si hay que
+    recortar, lo primero que se suspende es la submuestra de consistencia, nunca las 10
+    ejecuciones principales.
 - **Medición.** El coste sale de los tokens reales que devuelven los callbacks
   (`TA/tradingagents/graph/trading_graph.py:54-59` acepta `callbacks`).
 - **Comprobación previa a cada ejecución:**
@@ -392,13 +428,17 @@ varios minutos por moneda. Se mide en el rodaje (§4.1).
 **Relación con el executor diario:**
 - El executor corre a las **00:05 UTC** (`apps/live/portfolio_executor.py:142-143`) con la misma
   vela D (`:13-15`).
-- **En sombra no hay acoplamiento**: el veredicto se evalúa "como si hubiera estado disponible".
-- Para un uso activo, el preregistro de la spec futura tendrá que elegir:
-  - mover la ejecución del consumidor después del plazo, lo que cambia los fills y exige revalidar
-    la ejecución en demo;
-  - o usar el veredicto del día anterior, que llega un día tarde.
+- **En sombra no hay acoplamiento**, pero evaluar el veredicto "como si hubiera estado disponible"
+  a las 00:05 no es desplegable: el veredicto puede llegar hasta las 00:55. No es un look-ahead de
+  información, porque todo es ≤ 00:00 UTC, pero se acumularía evidencia de un sistema que no se
+  puede operar tal cual.
+- [OPINIÓN] Por eso el preregistro **ADVISOR-1** fija ya la temporización desplegable, y la
+  evaluación de nivel 2 usa exactamente esa:
+  - usar el veredicto del día anterior (D−1), que llega un día tarde pero no toca el executor;
+  - o mover la ejecución del consumidor después del plazo, lo que cambia los fills y exige
+    revalidar la ejecución en demo.
 
-  Cada opción es un ensayo distinto.
+  Cada opción es un ensayo distinto. La más simple es la primera, porque no cambia el executor.
 
 **Caché:**
 - **Instantánea direccionada por contenido**: el manifest sha256 la identifica. Si se repite, no
@@ -434,12 +474,17 @@ varios minutos por moneda. Se mide en el rodaje (§4.1).
 
 **Semántica** [OPINIÓN]:
 - **En la spec 009**, siempre `effect = "shadow"`: no se veta nada ni se opera fuera de reglas.
-- **Para una fase activa futura**, la política por defecto es **fallo abierto hacia el sistema
-  validado**: si el comité falla, no hay veto y la estrategia opera con **todas** sus reglas
-  deterministas (kill-switch, stops, exposición).
-  - Solo si el veto forma parte del sistema que pasó el gate, el fallo bloquea las entradas nuevas
-    de ese símbolo y día, igual que un calendario desactualizado (doc 03 §6.2).
-  - Lo que se elija va al preregistro.
+- **Para una fase activa futura**, la política depende de lo que pasó el gate (regla común con el
+  doc 02 §7.2 y el doc 03 §6.2):
+  - **fallo abierto** solo si la estrategia base pasó el gate **sin** el veto: si el comité falla,
+    no hay veto y la estrategia opera con **todas** sus reglas deterministas (kill-switch, stops,
+    exposición);
+  - **fallo cerrado** en cualquier otro caso, incluido que el veto forme parte de lo validado: el
+    fallo bloquea las entradas nuevas de ese símbolo y día, igual que un calendario
+    desactualizado;
+  - hoy todo el cripto diario está en nivel C (`FINAL_REPORT.md` §0). Fallar abierto ejecutaría un
+    sistema no validado (principio I), así que la opción aplicable sería el fallo cerrado;
+  - lo que se elija va al preregistro.
 - **Nunca:**
   - operar fuera de reglas;
   - arrastrar el veto del día anterior;
@@ -559,7 +604,7 @@ append-only) **antes** de que exista el resultado:
   antes de que acabe D+1. Así se puede demostrar que cada veredicto existía antes del resultado.
   - [EVIDENCIA] El despliegue ya tiene un export diario con push desde la VPS: `scripts/export_audit.sh`
     copia `data/live/*.json(l)` a la rama `audit-logs` (`docs/DEPLOY.md:70-75`). Lo natural es
-    reutilizarlo.
+    reutilizarlo, pero solo copia `data/live/`: habría que ampliarlo al ancla del asesor.
   - [EVIDENCIA] **Conflicto que resolver:** ese script se niega a publicar cualquier secuencia de 64
     caracteres alfanuméricos, por si es una clave (`scripts/export_audit.sh:28-29`). Un sha256 en
     hexadecimal mide justo 64 caracteres, así que el journal del asesor o el ancla lo dispararían.
@@ -710,7 +755,7 @@ Todas preregistradas y aplicadas por código:
 
 | categoría | comité | ejecución | datos | motivo |
 |---|---|---|---|---|
-| QQQUSDT y megacaps (NVDA, AAPL, MSFT, GOOGL, AMZN, META, TSLA, AMD) | **excluido** en la fase 1 | **excluido**: la lista de símbolos ejecutables sigue siendo solo cripto (doc 10 §9) | registro de solo lectura y sombra **determinista** del ORB-5 (doc 10 §9, fases 1-2) | ningún edge; coste de 0.125-0.25 R frente al ≤ 0.10 del gate (doc 10 §7.3); unas 165 sesiones de historia; ≥ 8 cambios de reglas |
+| QQQUSDT y megacaps (NVDA, AAPL, MSFT, GOOGL, AMZN, META, TSLA, AMD y AVGO) | **excluido** en la fase 1 | **excluido**: la lista de símbolos ejecutables sigue siendo solo cripto (doc 10 §9) | registro de solo lectura y sombra **determinista** del ORB-5 (doc 10 §9, fases 1-2) | ningún edge; coste de 0.125-0.25 R frente al ≤ 0.10 del gate (doc 10 §7.3); unas 165 sesiones de historia; ≥ 8 cambios de reglas |
 | Metales (XAU, XAG) y energía | excluido | excluido | — | sin hipótesis; reglas 24/5 recién cambiadas; el fork mapea `XAUUSD` y no `XAUUSDT` (doc 01 §2.2) |
 | FX, perpetuos de ETF apalancados, pre-IPO, bStocks y bróker de acciones | excluido | excluido | — | doc 10 §9 |
 
@@ -826,15 +871,18 @@ Así entiendo el contexto sin que ese texto influya en las órdenes.
 
 **Aislamiento**
 - **FR-001**: El sistema DEBE ejecutar TradingAgents solo en un proceso aparte, con su propio
-  entorno (contenedor o venv fuera del repositorio) y con dependencias con hashes. El código del
-  bot NO DEBE importar `tradingagents`, `langchain` ni `langgraph`.
+  entorno (contenedor o venv fuera del repositorio), con dependencias con hashes y con `TZ=UTC`.
+  El código del bot NO DEBE importar `tradingagents`, `langchain` ni `langgraph`. La imagen del
+  asesor NO DEBE contener el árbol del repositorio ni ningún `.env`, y el repositorio DEBE tener un
+  `.dockerignore` que excluya `.env*` y `data/` (§2.3).
 - **FR-002**: El sistema DEBE construir el entorno del proceso aislado desde una lista blanca de
   variables, sin heredar el del bot. DEBE negarse a ejecutar si detecta `BINANCE_*`, `MT5_*` u otro
   secreto ajeno a la clave del LLM, o un `.env`/`.env.enterprise` alcanzable desde el `cwd` hacia
   arriba que no sean los vacíos del runner (`TA/tradingagents/__init__.py:12-13`).
 - **FR-003**: El proceso aislado DEBE leer solo su instantánea y escribir solo en
   `runs/<run_id>/`. Su salida de red DEBE limitarse al host del proveedor del LLM, con una prueba
-  negativa al arrancar.
+  negativa al arrancar. Ninguna herramienta del fork, incluidas `get_verified_market_snapshot` y la
+  resolución de identidad del instrumento, DEBE leer datos de fuera de la instantánea (§2.2).
 - **FR-004**: El runner DEBE verificar la versión y el commit fijados del fork y negarse a ejecutar
   si no coinciden.
 
@@ -996,7 +1044,13 @@ preregistro.
 
 1. **Proveedor y modelos** (quick/deep) **y presupuesto mensual máximo.** Recomendación: el nivel
    barato (`claude-haiku-5-5` / `claude-sonnet-5-5`, o `gpt-6-luna` / `gpt-6-sol`), con k = 1 y
-   un techo de unos 30 USD al mes (§2.6).
+   un techo de unos 40 USD al mes, que cubre el caso pesimista (§2.6).
+   - [VERIFICAR] Con Claude, el nivel deep atiende al Research Manager y al Portfolio Manager, que
+     usan salida estructurada. Si `langchain-anthropic` fuerza `tool_choice`, Sonnet 5.5 da error
+     400 en cada llamada y cae a texto libre: una llamada extra, el rating leído por regex y más
+     `REVIEW` (doc 01 §3.1). Ninguno de los dos modelos está en el catálogo del fork
+     (`model_catalog.py:112-121`), así que salta un aviso. Se mide en el rodaje, antes del
+     preregistro.
 2. **Clave del LLM.** ¿Usamos una cuenta o proyecto dedicado con límite de gasto en el proveedor?
    La clave iría en `.env.advisor` en la VPS, nunca en el `.env` del bot.
 3. **Dónde corre.** ¿VPS Linux con Docker, junto al bot de Binance (recomendado), o el PC Windows?
@@ -1021,8 +1075,9 @@ preregistro.
      llevar años (§4.5)?
    - ¿Aceptas las reglas de apagado: futilidad en los días 180 y 365 y un plazo máximo de 24 meses?
 10. **Variantes.** ¿La fase 1 solo con `VETO_LONG`? `VETO_SHORT` y `REDUCE` serían ensayos futuros.
-11. **Política de fallo si algún día se activa.** Recomendación: fallo abierto hacia el sistema
-    validado. La alternativa es bloquear las entradas.
+11. **Política de fallo si algún día se activa.** Recomendación: la regla de §2.8. Fallo abierto
+    solo si la estrategia base pasó el gate sin el veto; en otro caso, fallo cerrado (bloquear las
+    entradas nuevas). Con todo en nivel C, hoy sería fallo cerrado.
 12. **Universo.** ¿Confirmas la regla top 10 del doc 10 (§10.2) y el "aún no" para TradFi?
 13. **Privacidad y retención.**
     - Al proveedor solo se envían datos de mercado y noticias públicas; nunca la cartera ni datos
@@ -1039,8 +1094,12 @@ preregistro.
   Fuente primaria: developers.binance.com, que no resuelve en esta sesión.
 - [VERIFICAR] Las URL y los términos de uso de los RSS de CoinDesk, Cointelegraph y The Block; los
   planes y precios de CryptoPanic.
-- [VERIFICAR] Que `find_dotenv(usecwd=True)` se detiene en el `.env` vacío del `cwd`, con un test
-  en el entorno aislado.
+- [VERIFICAR] Con un test en el entorno aislado, que `find_dotenv(usecwd=True)` se detiene en el
+  `.env` vacío del `cwd` (ya confirmado leyendo python-dotenv, `main.py:377-385`).
+- [VERIFICAR] Si `langchain-anthropic` fuerza `tool_choice` en `with_structured_output`: con
+  Sonnet 5.5 en el nivel deep afectaría a todas las ejecuciones (§7, P1).
+- [VERIFICAR] Qué hace `apply_band` con `max_abs = 0` sobre una posición abierta, antes de diseñar
+  el veto activo (§1.2).
 - [VERIFICAR] La latencia y los tokens reales por ejecución con el modelo elegido (doc 01 §10).
 - [VERIFICAR] La resolución del lockfile del fork en Python 3.13 (doc 01 §7).
 - [VERIFICAR] Cómo inyectar un LLM falso en la factoría de clientes del fork para el smoke test.
