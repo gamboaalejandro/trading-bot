@@ -64,8 +64,9 @@ Requiere Python ≥ 3.11 (`TA/pyproject.toml:10`). Tamaño: unas 13 600 líneas 
    - Los informes que salen de ahí se copian literalmente en los prompts de los agentes que deciden.
    - Las decisiones y las "lecciones" se guardan y se vuelven a inyectar en ejecuciones futuras (§6.5).
    - No hay defensas contra prompt injection ni tests adversariales.
-6. **Coste.** [CÁLCULO] Con la configuración por defecto, cada decisión sobre una cripto hace unas 14
-   a 17 llamadas al LLM (hasta unas 55 en el peor caso). Consume unos 94 000 tokens de entrada y unos
+6. **Coste.** [CÁLCULO] Con la configuración por defecto y 3 analistas, cada decisión sobre una
+   cripto hace unas 15-17 llamadas al LLM en el caso típico: desde 11 si ningún analista llama a
+   herramientas hasta unas 55 en el peor caso (§3.2). Consume unos 94 000 tokens de entrada y unos
    13 000 de salida. Para 10 monedas a diario:
    - unos 15-30 USD al mes con modelos baratos;
    - unos 110-230 USD al mes con Claude Sonnet 5 y Opus 5.5 (§3.4).
@@ -73,8 +74,8 @@ Requiere Python ≥ 3.11 (`TA/pyproject.toml:10`). Tamaño: unas 13 600 líneas 
    - Exige `pandas>=3.0.6` (`TA/pyproject.toml:21`) y nosotros fijamos `pandas==3.0.5`
      (`requirements-research.txt:3`).
    - Añade todo el stack de langchain y langgraph.
-   - Tiene efectos secundarios al importarse: carga `.env` y cambia la configuración global de
-     yfinance.
+   - Tiene efectos secundarios: al importarse carga `.env`; al cargar el grafo y sus herramientas
+     cambia la configuración global de yfinance, y al crear el grafo crea directorios (§7).
 
    [OPINIÓN] Por eso hay que correrlo en un **venv y un proceso separados**, sin claves del exchange
    en su entorno.
@@ -117,7 +118,9 @@ START ─┬─ Market Analyst      (subgrafo LLM ⇄ herramientas, ≤ 20 ronda
   - Tras `max_tool_rounds` rondas (20 por defecto) se le pide el informe y el subgrafo termina
     (`setup.py:53-90`; `TA/tradingagents/default_config.py:137`).
   - El subgrafo solo devuelve el informe (`setup.py:62-63`). Por tanto, **las llamadas a
-    herramientas y sus resultados no llegan al estado final**.
+    herramientas y sus resultados no llegan al estado final** ni al JSON de estado
+    (`trading_graph.py:438-476`). Sí se pueden capturar con callbacks: los prompts posteriores
+    incluyen los `ToolMessage` (`trading_graph.py:78-80`), como propone el FR-014 del doc 04.
 - **Turnos.**
   - El debate de investigación para cuando `count >= 2 × max_debate_rounds`.
   - El debate de riesgo para cuando `count >= 3 × max_risk_discuss_rounds`
@@ -143,7 +146,7 @@ Las rutas de esta tabla cuelgan de `TA/tradingagents/agents/` salvo que se indiq
 | Sentiment Analyst (`social`) | quick | sin herramientas. Recibe noticias de Yahoo de 7 días, 30 mensajes de StockTwits y posts de Reddit, **precargados dentro del mensaje de sistema** | `sentiment_report` | estructurado `SentimentReport`: banda de 6 niveles, puntuación 0-10, confianza y narrativa. Si falla, texto libre | `analysts/sentiment_analyst.py:55-125, 130-199`; `schemas.py:311-379` |
 | News Analyst | quick | herramientas `get_news`, `get_global_news`, `get_macro_indicators` (FRED) y `get_prediction_markets` (Polymarket) | `news_report` | texto libre | `analysts/news_analyst.py:13-18, 29-61` |
 | Fundamentals Analyst | quick | herramientas de perfil, balance, flujo de caja, resultados e insiders | `fundamentals_report` | texto libre | `analysts/fundamentals_analyst.py:14-31` |
-| Memory Log (nodo, no agente) | quick, para la reflexión | log de decisiones pasadas. Liquida las vencidas y pide al LLM una reflexión por cada una | `past_context` y `memory_note` (solo los lee el PM) | texto | `TA/tradingagents/graph/trading_graph.py:309-336`; `TA/tradingagents/memory/settlement.py:136-182` |
+| Memory Log (nodo, no agente) | quick, para la reflexión | log de decisiones pasadas. Liquida las vencidas y pide al LLM una reflexión por cada una | `past_context`, que solo lee el PM (`managers/portfolio_manager.py:35-40`), y `memory_note`, que no lee ningún agente: va solo a los informes (`state.py:72`; `TA/tradingagents/reporting.py:44-45`; `TA/tradingagents/report_html.py:243-244`) | texto | `TA/tradingagents/graph/trading_graph.py:309-336`; `TA/tradingagents/memory/settlement.py:136-182` |
 | Bull / Bear Researcher | quick | los 4 informes, el historial del debate y el último argumento del rival | `investment_debate_state` | texto libre | `researchers/bull_researcher.py:31-63`; `researchers/bear_researcher.py:31-65` |
 | Research Manager | **deep** | **solo el historial del debate**, sin los informes, y la escala de 5 niveles | `investment_plan` | estructurado `ResearchPlan`: `recommendation` (5 niveles), `rationale` y `strategic_actions` (incluye "sizing guidance") | `managers/research_manager.py:23-59`; `schemas.py:95-138` |
 | Trader | quick | plan de investigación, `market_report` y cartera del llamante | `trader_investment_plan` | estructurado `TraderProposal`: `action` (Buy/Hold/Sell), `reasoning`, `entry_price` y `stop_loss` (números opcionales) y `position_sizing` (texto libre). Termina con la línea `FINAL TRANSACTION PROPOSAL` | `trader/trader.py:32-96`; `schemas.py:146-213` |
@@ -214,7 +217,7 @@ Las rutas de esta tabla cuelgan de `TA/tradingagents/` salvo que se indique otra
 
 | fuente | qué cubre | acceso | punto en el tiempo (backtest) | ¿sirve para cripto/Binance? | cita |
 |---|---|---|---|---|---|
-| Yahoo Finance (`yfinance`, por defecto) | OHLCV diario de 5 años (en caché CSV), indicadores (`stockstats`), snapshot verificado, noticias por ticker (las últimas 20), noticias globales (5 búsquedas fijas de macro de EE. UU.), perfil, estados financieros e insiders | sin clave. Usa endpoints no oficiales a través de `curl_cffi` | las velas se filtran a ≤ fecha. Las noticias se filtran por fecha, pero solo se reciben las más recientes, así que en fechas antiguas casi siempre salen como "no disponible" | **Parcial.** `BTC-USD` es un precio agregado en USD y diario. No es el precio de Binance ni el par USDT. En ejecuciones en vivo entra la vela del día aún abierta | `dataflows/vendors/yahoo/ohlcv.py:161-257`; `.../yahoo/market.py:18-64`; `.../yahoo/news.py:87-201`; `default_config.py:141-167` |
+| Yahoo Finance (`yfinance`, por defecto) | OHLCV diario de 5 años (en caché CSV), indicadores (`stockstats`), snapshot verificado, noticias por ticker (las últimas 20), noticias globales (5 búsquedas fijas de macro global), perfil, estados financieros e insiders | sin clave. Usa endpoints no oficiales a través de `curl_cffi` | las velas se filtran a ≤ fecha. Las noticias se filtran por fecha, pero solo se reciben las más recientes, así que en fechas antiguas casi siempre salen como "no disponible" | **Parcial.** `BTC-USD` es un precio agregado en USD y diario. No es el precio de Binance ni el par USDT. En ejecuciones en vivo entra la vela del día aún abierta | `dataflows/vendors/yahoo/ohlcv.py:161-257`; `.../yahoo/market.py:18-64`; `.../yahoo/news.py:87-201`; `default_config.py:141-167` |
 | Alpha Vantage | OHLCV (`TIME_SERIES_DAILY_ADJUSTED`), indicadores, fundamentales y `NEWS_SENTIMENT` con `time_from`/`time_to` | `ALPHA_VANTAGE_API_KEY` | las noticias tienen ventana histórica real | **No** en este código. El OHLCV es solo de acciones y el ticker se pasa tal cual a noticias; AV usa otra convención para cripto [VERIFICAR] | `.../alpha_vantage/stock.py:40`; `.../alpha_vantage/news.py:27-33`; `.../alpha_vantage/common.py:30-33` |
 | SEC EDGAR | estados financieros de emisores de EE. UU., con su fecha de presentación | sin clave. Exige un User-Agent con contacto (`SEC_EDGAR_USER_AGENT`) | sí ("as filed") | no aplica | `.../vendors/sec_edgar.py:1-13, 96-111` |
 | FRED | tasas, curva, IPC/PCE, empleo, PIB, M2, VIX, dólar y zona euro | `FRED_API_KEY` | **sí**: fija la vintage de ALFRED (`realtime_start = realtime_end = fecha`) | como contexto macro (dólar, tasas, VIX) | `.../vendors/fred.py:44-90, 195-204` |
@@ -249,9 +252,10 @@ Las rutas de esta tabla cuelgan de `TA/tradingagents/` salvo que se indique otra
 - [EVIDENCIA] **Benchmark.** Para cripto el benchmark es `SPY` salvo que se fije `benchmark_ticker`
   (`TA/tradingagents/memory/settlement.py:16-37`; `default_config.py:181-204`). [OPINIÓN] Una "alfa
   de BTC frente al S&P 500" no nos sirve.
-- [EVIDENCIA] **Noticias globales.** Las búsquedas de noticias globales tratan de macro y renta
-  variable de EE. UU. (`default_config.py:146-152`). No hay ninguna fuente de noticias cripto
-  especializada.
+- [EVIDENCIA] **Noticias globales.** Las 5 búsquedas fijas cubren la Fed, el S&P 500 y el PIB, la
+  geopolítica y las sanciones, los bancos centrales BCE, BoE y BoJ, y el petróleo y las materias
+  primas (`default_config.py:146-152`). Solo 2 de las 5 son específicas de EE. UU. No hay ninguna
+  fuente de noticias cripto especializada.
 
 ### 2.3 Qué falta para Binance (spot y futuros USDT-M)
 
@@ -309,7 +313,7 @@ Notas para Claude. [EVIDENCIA: documentación oficial de la API de Anthropic, co
 
 | paso | llamadas | regla |
 |---|---|---|
-| Market, News y Fundamentals (cada uno) | mín. 2; típico 3-4 [OPINIÓN]; máx. 21 | al menos 1 ronda de herramientas y el informe; tope de 20 rondas más el cierre (`setup.py:53-90`) |
+| Market, News y Fundamentals (cada uno) | mín. 1; con una ronda de herramientas, 2 (Market, 3 si sigue su prompt); típico 3-4 [OPINIÓN]; máx. 21 | el código no obliga a usar herramientas (`setup.py:48-50`; `analysts/turn.py:26-27`), así que un analista puede escribir el informe en la primera llamada. El prompt de Market pide tres herramientas antes del informe (`market_analyst.py:46-48`). Tope de 20 rondas más el cierre (`setup.py:53-90`) |
 | Sentiment | 1 (2 si falla la salida estructurada) | `sentiment_analyst.py:114-120` |
 | Bull + Bear | 2 × `max_debate_rounds` = 2 | `conditional_logic.py:12-21` |
 | Research Manager (deep) | 1 (+1 si cae al texto libre) | `structured.py:84-95` |
@@ -317,8 +321,12 @@ Notas para Claude. [EVIDENCIA: documentación oficial de la API de Anthropic, co
 | Debate de riesgo | 3 × `max_risk_discuss_rounds` = 3 | `conditional_logic.py:23-33` |
 | Portfolio Manager (deep) | 1 (+1) | `portfolio_manager.py:80-86` |
 | Reflexión de la memoria | 1 por cada decisión pasada que vence; en régimen, unas 1 por ticker y día | `settlement.py:165-172` |
-| **Total cripto (3 analistas)** | **mín. 14; típico ≈ 17; máx. ≈ 55, más reflexiones** | |
-| **Total acciones (4 analistas)** | **mín. 16; típico ≈ 20; máx. ≈ 76, más reflexiones** | |
+| **Total cripto (3 analistas: market, social y news)** | **mín. 11; 13 con una ronda de herramientas por analista; 14 si Market sigue su prompt. Típico ≈ 15-17; máx. ≈ 55, más reflexiones** | máx. = 21 + 21 + 2 + 2 + 2 + 2 + 3 + 2 |
+| **Total acciones (4 analistas)** | **mín. 12; 15 con una ronda por analista; 16 si Market sigue su prompt. Típico ≈ 20; máx. ≈ 76, más reflexiones** | máx. cripto + 21 |
+
+[EVIDENCIA] Las cifras de cripto suponen que el llamante pasa solo 3 analistas. La API de Python
+incluye `fundamentals` por defecto también en cripto: `selected_analysts=("market", "social",
+"news", "fundamentals")` (`trading_graph.py:56`).
 
 ### 3.3 Tokens por decisión
 
@@ -454,7 +462,8 @@ Además, la alfa se guarda redondeada a 0.1 puntos (`backtest.py:66-76`).
 4. **Precios ajustados.** [EVIDENCIA] Usa `auto_adjust=True` (`ohlcv.py:212-217`). En acciones, los
    niveles pasados cambian con los dividendos y splits posteriores. No afecta a cripto.
 5. **"Hoy" es la fecha local de la máquina** (`date_window.py:35-37`), no UTC [EVIDENCIA].
-   [OPINIÓN] Afecta a los bordes del día en cripto.
+   [OPINIÓN] Afecta a los bordes del día en cripto. El proceso aislado del asesor debe correr con
+   `TZ=UTC`, como ya hace el servicio `bot` (`deploy/docker-compose.yml:12-13`).
 6. **Benchmark y muestreo.** [EVIDENCIA] El benchmark es `SPY` para cripto y hay una sola muestra por
    celda (`settlement.py:16-37`; `backtest.py:122-126`).
 7. **Sesgo de supervivencia del universo.** [OPINIÓN] Los tickers los elige hoy quien lanza el
@@ -694,15 +703,19 @@ proveedor del LLM (`context.py:204-218`).
 | Python | 3.13.18 (CI y nube en 3.13) | ≥ 3.11, CI hasta 3.14 | no |
 | pandas | `requirements-research.txt:3` fija `pandas==3.0.5` (instalado: 3.0.5). `requirements.txt:12` pide `pandas>=2.0.0` | `pandas>=3.0.6` | **sí**: no pueden convivir en el mismo entorno sin cambiar nuestro pin. La 3.0.6 existe en PyPI y la última es la 3.1.2 [EVIDENCIA: `pip index versions`, 2026-11-30] |
 | langchain / langgraph | no instalados | langchain-core ≥ 1.6.5 y langgraph ≥ 1.2.12 (en PyPI: 1.8.5 y 1.2.24) | no, pero añade un árbol grande: SDK de OpenAI, Anthropic y Google, httpx, etc. [VERIFICAR con un resolver] |
-| yfinance | no está en `requirements.txt` | ≥ 1.7.0 (en PyPI: 1.8.0) | además, al importarse cambia la configuración global de yfinance (`.../yahoo/common.py:45`) |
+| yfinance | no está en `requirements.txt` | ≥ 1.7.0 (en PyPI: 1.8.0) | además, al importarse `yahoo/common.py`, que cargan el grafo y las herramientas, cambia la configuración global de yfinance (`.../yahoo/common.py:45`) |
 | pydantic, requests, python-dotenv, cryptography | 2.13.5, 2.34.2, 1.2.3 y 50.0.1 | compatibles por cota | [VERIFICAR con un resolver] |
 
-Efectos secundarios al importar [EVIDENCIA]:
-- carga `.env` (`__init__.py:12-13`);
+Efectos secundarios [EVIDENCIA]:
+- **al importar el paquete:** carga `.env` y `.env.enterprise` (`__init__.py:5-13`);
+- **al importar el grafo o las herramientas**, que cargan `yahoo/common.py`: fija
+  `yf.config.debug.hide_exceptions = False` (`.../yahoo/common.py:45`). Un `import tradingagents`
+  desnudo no lo hace;
+- **al crear `TradingAgentsGraph`:** crea los directorios de caché y de resultados, por defecto en
+  `~/.tradingagents` (`trading_graph.py:75-76`). `load_ohlcv` también crea el de caché
+  (`.../yahoo/ohlcv.py:190`);
 - la configuración global es mutable y la comparten todos los grafos del proceso
-  (`TA/tradingagents/dataflows/config.py:33-41`; `trading_graph.py:70-73`);
-- fija `yf.config.debug.hide_exceptions = False` (`.../yahoo/common.py:45`);
-- crea directorios en `~/.tradingagents` (`trading_graph.py:75-76`).
+  (`TA/tradingagents/dataflows/config.py:33-41`; `trading_graph.py:70-73`).
 
 **Conclusión** [OPINIÓN]. Aislarlo en un **venv y un proceso separados** es necesario, no opcional:
 - **Venv propio** (por ejemplo `vendor/.venvs/tradingagents`, ignorado por git), con un lockfile con
@@ -785,7 +798,8 @@ Esto cumple además la regla 3 de `vendor/README.md`: el bot no importa nada de 
 
 - [VERIFICAR] Los precios oficiales de `gpt-6-luna` y `gpt-6-sol`; solo hay fuentes secundarias.
 - [VERIFICAR] Si `langchain-anthropic` fuerza `tool_choice` en `with_structured_output`, y qué efecto
-  tiene con Opus 5.5 y Sonnet 5.5.
+  tiene con Opus 5.5 y Sonnet 5.5. Afecta al nivel barato del doc 04 (§7, P1): Sonnet 5.5 atiende al
+  Research Manager y al Portfolio Manager, que usan salida estructurada. Se mide en el rodaje.
 - [VERIFICAR] Los tokens reales por decisión: medirlos con `StatsCallbackHandler` en el entorno
   aislado, con datos simulados o en demo.
 - [VERIFICAR] La resolución completa de dependencias en un venv aislado, sin ejecutar el paquete.
