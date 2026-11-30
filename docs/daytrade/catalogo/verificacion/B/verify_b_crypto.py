@@ -232,6 +232,11 @@ def orb_block(sym: str, cal: pd.DataFrame) -> dict:
     td = td[td.valid]
     out["DIR"]["entry_delay_1bar"] = {"skipped_stop_before_entry": dl["skipped_stop_before_entry"],
                                       **{k: short(summarize(td[f"net_{k}_R"].to_numpy())) for k in ("gross", "mixed", "taker")}}
+    # baseline on exactly the sessions the delayed version trades (separates delay from selection)
+    tb0 = b_orb.add_costs(base["DIR"], b, s)
+    same = dl["valid"] & base["DIR"]["valid"]
+    out["DIR"]["entry_delay_1bar"]["baseline_same_sessions"] = {
+        k: short(summarize(tb0[f"net_{k}_R"][same].to_numpy())) for k in ("gross", "mixed", "taker")}
     # DIR maker fill selection: buy limit at the OR close for bar 1 fills only if bar 1 trades below it
     o, h, l, c = b.window(s, 2)
     d = np.sign(c[:, 0] - o[:, 0])
