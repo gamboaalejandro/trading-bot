@@ -1,0 +1,162 @@
+# Combinación C13 (catálogo v0.2): recomendada para empezar en Binance.
+# Plantilla: ../combination.schema.json · Guía: ../COMO_DISENAR_COMBINACIONES.md
+schema_version: "1.0"
+id: binance_futures_eth_m1_catstop
+name: "ETH · M1 de la apertura de NY con stop de catástrofe"
+catalog_ref: C13
+status: draft
+created: "2026-11-30"
+platform: binance_futures
+instruments: [ETHUSDT]
+horizon: intraday
+shadow: false
+
+hypothesis:
+  claim: >-
+    En los días hábiles de NYSE sin FOMC ni IPC, el signo del retorno de ETHUSDT en la primera hora de la sesión de NY
+    (09:30-10:30 ET) anticipa el del resto de la sesión, con un neto positivo tras el coste mixto y con un stop de
+    catástrofe en el exchange.
+  mechanism: >-
+    El flujo de EE. UU. (ETF, mesas, CME) llega con la apertura de NYSE y se reparte a lo largo de la sesión: la
+    primera hora revela hacia dónde va y el resto lo continúa. La literatura encuentra el mismo patrón entre la
+    primera y la última media hora (Shen, Urquhart y Wang 2022). El stop de catástrofe solo corta las pérdidas
+    extremas y no toca a los ganadores, que son los que pagan.
+  evidence:
+    - ref: E4
+      level: candidate
+      summary: "ETH +21.8 pb [+10.6; +33.0], Holm 0.013, placebo de hora en el percentil 100; con 1 vela de retraso +20.2 pb (t 3.59)"
+    - ref: D7
+      level: candidate
+      summary: "La apertura de NY concentra el flujo: percentil 93-100 entre 96 franjas; 00:00 UTC en el 3-10"
+  why_this_platform: >-
+    Los perpetuos USDT-M permiten cortos y cuestan 9-14 pb de ida y vuelta; en spot el coste (19-24 pb) y la falta de
+    cortos lo hacen inviable. ETH es la única moneda con M1 robusto: BTC es frágil (Holm 0.726).
+  refuted_if: >-
+    En datos posteriores a 2026-09-09, con el modelo de llenado y el stop de catástrofe, el neto mixto medio es <= 0 o
+    su IC95 incluye el 0 con t < 2; o la versión con stop rinde más de un tercio por debajo de la versión sin stop en
+    la misma muestra histórica.
+  counter_arguments:
+    - "Solo se probó sin stop: esta versión necesita su propia prueba."
+    - "El neto taker incluye el 0 (+7.8 pb [−3.4; +19.0]) y el mixto es una cota optimista por la selección adversa."
+    - "Parte del edge vive en la cola: sin el 1 % mejor de las sesiones, 13.3 pb."
+
+day_types:
+  - ref: B8
+    rule: "Sábado o domingo (UTC): no hay apertura de NY."
+    known_at: calendar
+    inputs: [calendar_xnys]
+    action: skip
+  - ref: B1
+    rule: "Festivo o cierre extraordinario de NYSE según XNYS."
+    known_at: calendar
+    inputs: [calendar_xnys]
+    action: skip
+  - ref: B2
+    rule: "Día de decisión del FOMC: sin intradía en todo el día (veto por riesgo)."
+    known_at: calendar
+    inputs: [events_us]
+    action: skip
+  - ref: B3
+    rule: "Día de IPC (08:30 ET): no se opera la apertura (veto por riesgo)."
+    known_at: calendar
+    inputs: [events_us]
+    action: skip
+  - ref: B1
+    rule: "Resto de días hábiles de NYSE: la sesión empieza en la apertura según XNYS (13:30 o 14:30 UTC)."
+    known_at: calendar
+    inputs: [calendar_xnys]
+    action: trade
+
+setup:
+  piece: E4
+  variant: "M1 con stop de catástrofe a 1.0 ATR14 diario"
+  signal: >-
+    A las 10:30 ET, r = cierre de la vela de 15 min de 10:15-10:30 / apertura de la vela de 09:30 − 1 (las cuatro
+    velas deben estar cerradas y completas). Si r > 0, límite post-only de compra al cierre de esa vela; si r < 0, de
+    venta. Caduca en 1 vela: si no se llena, no se opera y se registra.
+  timeframe: M15
+  range_minutes: 60
+  entry_order: limit_post_only
+  limit_valid_bars: 1
+  direction: both
+  entry_window: {tz: America/New_York, start: "10:30", end: "10:45"}
+  first_trigger_only: true
+
+filters:
+  - ref: F3
+    rule: "El calendario no cubre hoy ni los próximos días."
+    risk_covered: "Operar a ciegas en un festivo de NYSE o en un evento."
+  - ref: F8
+    rule: "Incidencia o mantenimiento del exchange, o spread de bookTicker > 5 × su mediana."
+    risk_covered: "Colas e incidencias que el calendario no ve."
+  - ref: F14
+    rule: "Falta alguna vela de la primera hora, dato de más de 5 s o reconciliación pendiente."
+    risk_covered: "Señal falsa u orden duplicada."
+  - ref: F15
+    rule: "Nocional por debajo de MIN_NOTIONAL de exchangeInfo (nunca se redondea hacia arriba)."
+    risk_covered: "Riesgo mayor del previsto."
+  - ref: F16
+    rule: "Kill-switch activo, ya hay posición o ya se operó hoy."
+    risk_covered: "Rachas de pérdidas y bugs."
+
+exits:
+  stop:
+    ref: S1
+    rule: >-
+      Stop de catástrofe a 1.0 × ATR14 diario de D−1 desde el precio de entrada, colocado en cuanto hay fill con
+      STOP_MARKET reduceOnly por POST /fapi/v1/algoOrder.
+    placement: server_side
+    order_type: stop_market_reduce_only
+    if_cannot_place: close_position
+  time_exit: {tz: America/New_York, at: "15:45"}
+  trailing: null
+  breakeven: {enabled: false}
+  take_profit_r: null
+
+risk:
+  sizing: fixed_fractional
+  per_trade_pct: 0.10
+  max_effective_leverage: 1.5
+  on_leverage_cap: reduce_size
+  joint_budget_group: ny_open
+
+news_vetoes:
+  - event: FOMC
+    scope: full_day
+    source: "events_us.csv (fechas de 2026 por verificar)"
+    fail_safe: true
+  - event: CPI
+    scope: full_day
+    source: "events_us.csv (fechas de 2026 por verificar)"
+    fail_safe: true
+  - event: EXCHANGE_INCIDENT
+    scope: full_day
+    source: "Anuncios de mantenimiento de Binance y estado de la API"
+    fail_safe: true
+
+max_trades_per_day: 1
+
+costs:
+  decision_scenario: mixed_with_fill_model
+  round_trip_bp: 9
+  slippage_bp_per_side: 0
+  breakeven_round_trip_bp: 21.8
+  condition: >-
+    9 pb = entrada maker (0.02 %) + salida taker (0.05 %) + 2 pb de slippage en la salida. El funding de las
+    liquidaciones que se crucen se cobra aparte. Comisiones reales por leer en /fapi/v1/commissionRate.
+  robustness: [costs_x2, taker_entry, delay_1_bar, funding_x2, drop_top_1pct]
+
+preregistration:
+  trials_before: 78
+  counts_as_trials: 1
+  primary_metric: "Neto mixto medio por sesión operable, en pb, con el modelo de llenado y el stop de catástrofe."
+  decision_rule: >-
+    Pasa a la siguiente fase si el IC95 bootstrap del neto mixto excluye el 0 con t >= 2 en el tramo fuera de muestra,
+    el neto taker es >= 0 y el signo se mantiene en cada mitad del tramo. Después, el gate de la constitución.
+  data: "Perpetuo ETHUSDT 15m y funding desde data.binance.vision (contrastados con su checksum), de 2020-09 en adelante."
+  out_of_sample: "Solo datos posteriores a 2026-09-09, descargados desde la máquina del usuario."
+
+notes: >-
+  Alternativa a C4b (mismo fenómeno): se preregistra una sola. Con 0.10 % de riesgo y un stop del 4 %, el nocional es
+  del 2.5 % del capital, por debajo del techo de Kelly (0.04× en el límite inferior del IC); en real harían falta unos
+  800 USDT para llegar a los 20 USDT mínimos de ETH, cosa que en la demo no importa.

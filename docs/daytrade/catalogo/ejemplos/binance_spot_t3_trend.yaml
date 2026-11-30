@@ -1,0 +1,121 @@
+# Combinación C6 (catálogo v0.2): motor diario para validar la ejecución en spot. No busca edge.
+# Plantilla: ../combination.schema.json · Guía: ../COMO_DISENAR_COMBINACIONES.md
+schema_version: "1.0"
+id: binance_spot_t3_trend
+name: "Spot · Motor diario de tendencia T3 (validación de la ejecución)"
+catalog_ref: C6
+status: gate_c
+created: "2026-11-30"
+platform: binance_spot
+instruments: [BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, AVAXUSDT, LINKUSDT, DOTUSDT]
+horizon: multi_day
+shadow: false
+
+hypothesis:
+  claim: >-
+    Un ensemble Donchian + TSMOM con volatilidad objetivo del 15 % sobre las 10 monedas más líquidas reduce el drawdown
+    frente al B&H; su papel aquí es validar la ejecución en spot, no demostrar un edge.
+  mechanism: >-
+    En cripto, a horizonte diario y semanal, lo que sube tiende a seguir subiendo (Liu y Tsyvinski 2021). La
+    volatilidad objetivo reduce las colas. Pero la verificación mostró que la mayor parte de la reducción del drawdown
+    viene de estar menos expuesto, no de la señal: su referencia honesta es BTC con volatilidad objetivo.
+  evidence:
+    - ref: E5
+      level: weak
+      summary: "Sharpe OOS 0.411 [−0.876; 1.673], MaxDD 18.22 %, DSR 0.372; BTC con volatilidad objetivo: Sharpe 0.521"
+    - ref: P2
+      level: candidate
+      summary: "La volatilidad objetivo reduce las colas (Harvey et al. 2018); es control de riesgo, no alfa"
+  why_this_platform: >-
+    Opera una vez al día, así que el coste de spot (0.10 % por lado) pesa poco; el motor ya existe
+    (apps/live/portfolio_executor.py --engine T3).
+  refuted_if: >-
+    Como validación de la ejecución: más de una incidencia grave en 4 semanas de demo (posición sin stop, orden
+    duplicada, reconciliación fallida) o fills fuera de 2σ del modelo.
+  counter_arguments:
+    - "Sin ventaja ajustada por riesgo: Sharpe 0.411 frente a 0.440 del B&H y 0.521 de BTC con volatilidad objetivo."
+    - "Decae en 2024-26 (folds 8-16: Sharpe −0.054) y tiene sesgo de supervivencia."
+    - "Con 10 monedas necesita unos 650 USD para que un paso de 0.25 supere el mínimo de spot."
+
+day_types:
+  - ref: R0
+    rule: "Todos los días a las 00:05 UTC, con la vela diaria cerrada: se recalcula la señal y se rebalancea."
+    known_at: bar_close
+    inputs: [spot_d1_bars]
+    action: trade
+
+setup:
+  piece: E5
+  variant: "T3: E = 0.5·E_DON + 0.5·E_TSM, discretizada en cuartos"
+  signal: >-
+    Peso bruto ∝ E/σ90 por moneda, escalado a una volatilidad de cartera del 15 % con covarianza de estrés
+    (correlación mínima 0.75); topes de 35 % en BTC/ETH y 20 % en altcoins (≤ 60 % en total); banda de no-trade de
+    0.20 (PLAN §2.0 y §2.2).
+  timeframe: D1
+  entry_order: market_next_bar_open
+  direction: long_only
+  entry_window: {tz: UTC, start: "00:05", end: "00:30"}
+  first_trigger_only: false
+
+filters:
+  - ref: F3
+    rule: "El calendario o los datos diarios no cubren el día de hoy."
+    risk_covered: "Rebalancear con datos viejos."
+  - ref: F8
+    rule: "Incidencia o mantenimiento del exchange."
+    risk_covered: "Órdenes que no se ejecutan o se ejecutan mal."
+  - ref: F14
+    rule: "Falta la vela diaria de alguna moneda o hay una reconciliación pendiente."
+    risk_covered: "Señal falsa u orden duplicada."
+  - ref: F15
+    rule: "Cambio de posición por debajo del filtro NOTIONAL de exchangeInfo (nunca se redondea hacia arriba)."
+    risk_covered: "Órdenes rechazadas o exposición mayor de la prevista."
+  - ref: F16
+    rule: "Kill-switch activo."
+    risk_covered: "Rachas de pérdidas y bugs."
+
+exits:
+  stop:
+    ref: S9
+    rule: "Stop de catástrofe max(stop previo, cierre − 3·ATR14), movido como mucho una vez al día, con STOP_LOSS en el exchange."
+    placement: server_side
+    order_type: stop_loss_spot
+    if_cannot_place: close_position
+  time_exit: null
+  trailing:
+    ref: S4
+    rule: "Salida cuando la señal E de la moneda pasa a 0 (Donchian en el punto medio del canal y TSMOM)."
+  breakeven: {enabled: false}
+  take_profit_r: null
+
+risk:
+  sizing: vol_target
+  vol_target_annual_pct: 15
+  max_effective_leverage: 1.0
+  on_leverage_cap: reduce_size
+  joint_budget_group: null
+
+news_vetoes: []
+
+max_trades_per_day: 10
+
+costs:
+  decision_scenario: taker
+  round_trip_bp: 20
+  slippage_bp_per_side: 2
+  breakeven_round_trip_bp: null
+  condition: "0.10 % por lado (0.075 % con BNB) más 2 pb de slippage por lado."
+  robustness: [costs_x2]
+
+preregistration:
+  trials_before: 21
+  counts_as_trials: 0
+  primary_metric: "Sharpe y MaxDD fuera de muestra (PLAN §5.6)."
+  decision_rule: "Gate del PLAN §5.6. Resultado ya conocido: nivel C (DSR 0.372 con N = 21)."
+  data: "Spot 1d de las 10 monedas del universo de config/research.yml."
+  out_of_sample: "Walk-forward de 2022-01 a 2026-03 (17 folds)."
+
+notes: >-
+  No es una apuesta por un edge: es el motor más barato para validar la ejecución en spot (órdenes, STOP_LOSS,
+  reconciliación). Para los 100 USD reales de la excepción, la opción compatible con el kill-switch es una exposición
+  a BTC de como mucho el 25 % (C0/C10).

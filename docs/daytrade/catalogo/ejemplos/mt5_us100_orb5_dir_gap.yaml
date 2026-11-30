@@ -1,0 +1,141 @@
+# Combinación C12 (catálogo v0.2): alternativa a C11, solo si el coste medido en la demo lo permite.
+# Plantilla: ../combination.schema.json · Guía: ../COMO_DISENAR_COMBINACIONES.md
+schema_version: "1.0"
+id: mt5_us100_orb5_dir_gap
+name: "US100 · ORB-5 de dirección solo con gap"
+catalog_ref: C12
+status: draft
+created: "2026-11-30"
+platform: mt5
+instruments: [US100]
+horizon: intraday
+shadow: false
+
+hypothesis:
+  claim: >-
+    En los días con |gap| >= 0.25 ATR, el color de la vela de 09:30-09:35 ET marca la dirección del resto de la sesión
+    lo bastante como para dejar un neto positivo si el coste en la apertura es <= 0.64 pb.
+  mechanism: >-
+    La primera vela de un día con gap refleja cómo absorbe la subasta la información de la noche; si la absorción
+    sigue, la dirección de esa vela persiste. Es la versión de Zarattini y Aziz. Entra a mercado a las 09:35 con un
+    stop muy estrecho (mediana 13.5 pb), así que es la más sensible al coste.
+  evidence:
+    - ref: D2
+      level: candidate
+      summary: "SPY 2001-26: +0.191 R (t 3.47, n 2 987) con gap; subperiodos +0.204, +0.193 y +0.175"
+    - ref: E1
+      level: weak
+      summary: "En el CFD (rango de 15 min) la versión de dirección da +0.115 R (t 2.04) y decae (+0.21, +0.08, +0.07)"
+  why_this_platform: >-
+    Solo en US100 el coste puede ser lo bastante bajo; con un stop de 13.5 pb, el coste de equilibrio es ≈2.0 pb.
+  refuted_if: >-
+    El coste medido en la demo entre las 09:35 y las 09:40 ET supera 0.64 pb (entonces no se preregistra), o en el
+    walk-forward el neto medio es <= 0 o su IC95 incluye el 0 con t < 2.
+  counter_arguments:
+    - "En el propio CFD es la versión más débil y decae."
+    - "Entra a mercado justo cuando el spread es más ancho."
+    - "Con 0.20 % de riesgo, el nocional pasa de 1x en el 41 % de los días y de 3x en el 2.6 % (QQQ)."
+    - "t = 3 exige unas 2 230 operaciones (≈18 años)."
+
+day_types:
+  - ref: U10
+    rule: "Festivo o cierre extraordinario según XNYS (exchange_calendars)."
+    known_at: calendar
+    inputs: [calendar_xnys]
+    action: skip
+  - ref: U4
+    rule: "Día de decisión del FOMC: no se abre el setup de apertura en todo el día."
+    known_at: calendar
+    inputs: [events_us]
+    action: skip
+  - ref: U9
+    rule: "Media jornada (cierre a las 13:00 ET): no se opera."
+    known_at: calendar
+    inputs: [calendar_xnys]
+    action: skip
+  - ref: U1
+    rule: "gap = (apertura RTH de D − cierre RTH de D−1) / ATR14 diario de D−1. Se opera si |gap| >= 0.25."
+    known_at: at_open
+    inputs: [broker_m1_bars, broker_d1_bars]
+    action: trade
+  - ref: U1
+    rule: "Sin gap (|gap| < 0.25): ese día no hay ORB (F10)."
+    known_at: at_open
+    inputs: [broker_m1_bars, broker_d1_bars]
+    action: skip
+
+setup:
+  piece: E1
+  variant: "E1-5D: dirección de la primera vela de 5 minutos"
+  signal: >-
+    Vela de 5 minutos = velas M1 de 09:30 a 09:34 ET, que deben estar todas. Si cierra por encima de su apertura, se
+    compra a mercado en la apertura de la vela de las 09:35; si cierra por debajo, se vende. Si cierra igual, no se
+    opera.
+  timeframe: M1
+  range_minutes: 5
+  entry_order: market_next_bar_open
+  direction: both
+  entry_window: {tz: America/New_York, start: "09:35", end: "09:36"}
+  first_trigger_only: true
+
+filters:
+  - ref: F1
+    rule: "Coste estimado / R > 0.10."
+    risk_covered: "Días en que el coste se come el edge: rango minúsculo o spread anómalo."
+  - ref: F2
+    rule: "Spread > 2 × la mediana de ese minuto, o ida y vuelta > 1.5 pb."
+    risk_covered: "Spread de apertura o de noticias."
+  - ref: F3
+    rule: "El calendario no cubre hoy ni los próximos días."
+    risk_covered: "Operar a ciegas en un festivo o en un evento."
+  - ref: F8
+    rule: "Halt, volatilidad no programada o spread anómalo detectado por el monitor."
+    risk_covered: "Colas que el calendario no ve."
+  - ref: F14
+    rule: "Falta alguna vela del rango, tick de más de 5 s o reconciliación pendiente."
+    risk_covered: "Señal falsa u orden duplicada."
+  - ref: F15
+    rule: "El volumen calculado es menor que volume_min (nunca se redondea hacia arriba)."
+    risk_covered: "Riesgo mayor del previsto."
+  - ref: F16
+    rule: "Kill-switch activo, ya hay posición o ya se operó hoy."
+    risk_covered: "Rachas de pérdidas y bugs."
+
+exits:
+  stop:
+    ref: S2
+    rule: "Stop en el extremo opuesto de la primera vela, en la propia orden (sl) del servidor."
+    placement: server_side
+    order_type: mt5_sl
+    if_cannot_place: close_position
+  time_exit: {tz: America/New_York, at: "15:55"}
+  trailing: null
+  breakeven: {enabled: false}
+  take_profit_r: null
+
+risk:
+  sizing: fixed_fractional
+  per_trade_pct: 0.20
+  max_effective_leverage: 3.0
+  on_leverage_cap: reduce_size
+  joint_budget_group: ny_open
+
+news_vetoes:
+  - event: FOMC
+    scope: full_day
+    source: "events_us.csv (fechas de 2026 por verificar)"
+    fail_safe: true
+
+max_trades_per_day: 1
+
+costs:
+  decision_scenario: measured_spread
+  round_trip_bp: 0.64
+  slippage_bp_per_side: 0
+  breakeven_round_trip_bp: 2.0
+  condition: >-
+    Solo se preregistra si el coste medido en la demo entre las 09:35 y las 09:40 ET, slippage incluido, es <= 0.64 pb.
+  robustness: [costs_x2, delay_1_bar, stop_worst_price, drop_top_1pct]
+
+notes: >-
+  Alternativa a C11 y C2: se preregistra una sola. Es la versión más estable en SPY pero la más débil en el CFD.

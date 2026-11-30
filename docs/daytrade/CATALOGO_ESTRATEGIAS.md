@@ -66,7 +66,7 @@ cifras; `catalogo/VERIFICACION.md`, el porqué de cada nivel.
 
 | Idea | Por qué |
 |---|---|
-| Máximo/mínimo del día previo y del pre-market | Re-probados: no se distinguen de niveles placebo (p 0.85-1.00 en SPY; 0.14-0.85 en QQQ) |
+| Máximo/mínimo del día previo y del pre-market | Re-probados: no se distinguen de niveles placebo (p 0.99-1.00 en SPY; 0.14-0.85 en QQQ) |
 | Pivotes, Camarilla, fade de bandas de VWAP | Sin evidencia; la prueba original se perdió y no se repitió |
 | First-candle rule como disparador | Acierta el 52.1 %, pero como operación da −0.047 R con 0.01 USD por acción y lado |
 | "Los gaps siempre se llenan" | Con \|gap\| ≥ 1 ATR solo se llena el 14 % el mismo día (SPY) |
@@ -342,8 +342,14 @@ El motor diario (PLAN §3.2) usa 6 celdas ex ante, calculadas con la vela diaria
 - tercil del ATR% de BTC: percentil expanding con cortes en 33 y 67.
 
 Ningún motor tuvo una puntuación de adaptabilidad A_k positiva salvo CARRY, que la obtuvo con solo 3 celdas y
-PBO 1.000 [CÁLCULO]. Las celdas sirven para **reducir** exposición, no para elegir motores. El selector (E8 del PLAN)
-quedó cerrado porque no había dos motores en A o B, y los selectores de régimen (HMM, Hurst) son 🗑️ (D10).
+PBO 1.000 [CÁLCULO]. Las celdas sirven para **reducir** exposición, no para elegir motores.
+
+En la plantilla de combinación, los motores diarios usan dos tipos de día propios: **R0**, todos los días a las
+00:05 UTC con la vela diaria cerrada (✅ operativo), y **R1**, BTC por debajo de su SMA200 (REGIME, ⚠️: cerrado
+por el panel con 2/5).
+
+Además, el selector (E8 del PLAN) quedó cerrado porque no había dos motores en A o B, y los selectores de régimen
+(HMM, Hurst) son 🗑️ (D10).
 
 ---
 
@@ -1255,7 +1261,7 @@ igualada).
 
 | Nivel | Qué exige (PLAN §5.6) | Qué permite |
 |---|---|---|
-| **A, aceptada** | Todo a la vez: DSR ≥ 0.95 con el N del log; PBO ≤ 0.30; Sharpe por encima del percentil 95 de las entradas aleatorias; batir al B&H con volatilidad igualada (p < 0.05); sin catástrofe en ningún subperiodo; costes ×2 con Sharpe > 0 y ≥ 50 % del base; spot 2017-2020 congelado sin catástrofe; MaxDD ≤ 20 % (tolerancia del usuario); holdout dentro de lo esperado; t ≥ 3, o n suficiente en estrategias de operaciones discretas | Dinero real tras ≥ 4 semanas de demo sin incidencias |
+| **A, aceptada** | Todo a la vez: DSR ≥ 0.95 con el N del log; PBO ≤ 0.30; Sharpe por encima del percentil 95 de las entradas aleatorias; batir al B&H con volatilidad igualada (p < 0.05); sin catástrofe en ningún subperiodo; costes ×2 con Sharpe > 0 y ≥ 50 % del base; spot 2017-2020 congelado sin catástrofe; MaxDD ≤ 20 % (el PLAN pedía ≤ 25 % en spot; `config/risk_limits.yml` lo endureció a la tolerancia del usuario); holdout dentro de lo esperado; t ≥ 3, o n suficiente en estrategias de operaciones discretas | Dinero real tras ≥ 4 semanas de demo sin incidencias |
 | **B, candidata a paper** | PSR(0) ≥ 0.90; por encima del percentil 95 aleatorio; PBO ≤ 0.30; A_k > 0; costes ×2 con Sharpe > 0; spot 2017-2020 sin catástrofe | Paper ≥ 3 meses con tracking error dentro de 2σ, y después dinero real |
 | **C** | Lo demás | Nada con dinero. Si nada llega a A o B: efectivo o exposición acotada (C0) |
 
