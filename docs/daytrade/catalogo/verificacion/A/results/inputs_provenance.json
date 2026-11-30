@@ -1,0 +1,22 @@
+{
+ "note": "Raw inputs used by verifier A (kept outside git in /home/user/harness/data/raw)",
+ "sources": {
+  "spy": "github.com/prsdro/spy@36c18e584a32cd3b4f119a15ef786e3a023fdcb7",
+  "cfd": "github.com/TheSnowGuru/Financial-Time-Series-Data-Features@5fa48d39fd20858d6591db25e6eeee5de45ce6fd",
+  "megacaps": "github.com/ramires666/rtharb@3c95880f5b9977f84e042a4076b96669f2f8f895",
+  "qqq": "/home/user/harness/data/intraday/QQQ_1m.csv (DATOS_REGENERADOS sha256 4a293152...)"
+ },
+ "sha256": {
+  "spy/data/candles_1m.csv.gz": "371ed38b698322bd0119f2de34a984da524145b356c4dc8578dedc4db9406dc8",
+  "cfd/indices/nasdaq100/USATECHIDXUSD_M15.csv": "d6ba6a7ba074555213697f4077994325a1420ad6e069772b46ddf019791e2db3",
+  "rt/data_cache/AAPL_1m.parquet": "f64c28cec95d1caec8c3a4e3d16e7bfadf0eddc5505517c44040e5de1e31bfea",
+  "rt/data_cache/AMD_1m.parquet": "d24adcb877157c92fa2124a563fa21bf0410be1a2d36efe09c180736f3ca5465",
+  "rt/data_cache/AMZN_1m.parquet": "612507fd87ae80679d03a66e1ae47449b73fe63b4ce3942fb1830e9966c4c6b7",
+  "rt/data_cache/AVGO_1m.parquet": "a9f35bd107c88e25280798f97e8a12801464d564a99bf4971eea137da4a9fef4",
+  "rt/data_cache/GOOGL_1m.parquet": "b42627e887a84c2827c78b283f896a7fa3bffd3b0dfe3026a71bc58e1d6afd51",
+  "rt/data_cache/META_1m.parquet": "c91386b4ff3a1850bf82b74bc004f7bc053f71d90080431f3715d018ef176e0d",
+  "rt/data_cache/MSFT_1m.parquet": "7886ceec587664f41d3dc6e42ee27b45b39baa952a06685c2c6ef31722b00de6",
+  "rt/data_cache/NVDA_1m.parquet": "6f52ee49dfd8d9113024e6996dc158d0e1c80497965a2d9505fb7553213a0901",
+  "rt/data_cache/TSLA_1m.parquet": "306a72b2e4790bd6affdd0f357303c508dbfb0181e1d8507eff3866667e5ec84"
+ }
+}
