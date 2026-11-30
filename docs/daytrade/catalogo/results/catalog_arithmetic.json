@@ -45,10 +45,47 @@
   "cfd_us100_low": 31.8,
   "cfd_us100_high": 32.0
  },
+ "crypto_daytype_share_pct": [
+  {
+   "setup": "BTCUSDT|NY|DIR",
+   "n_sessions": 1509,
+   "ctx_any_pct": 66.6,
+   "ctx_none_pct": 33.0,
+   "gap_pct": 60.0,
+   "gap_small_pct": 39.5,
+   "inside_pct": 14.6,
+   "cpi_pct": 4.7,
+   "fomc_pct": 3.2,
+   "no_event_pct": 92.1,
+   "trend_down_pct": 44.3,
+   "trend_up_pct": 53.7,
+   "vol_high_pct": 28.0,
+   "vol_low_pct": 37.8,
+   "vol_mid_pct": 28.0
+  },
+  {
+   "setup": "ETHUSDT|NY|DIR",
+   "n_sessions": 1509,
+   "ctx_any_pct": 66.5,
+   "ctx_none_pct": 33.2,
+   "gap_pct": 59.4,
+   "gap_small_pct": 40.2,
+   "inside_pct": 15.3,
+   "cpi_pct": 4.7,
+   "fomc_pct": 3.2,
+   "no_event_pct": 92.1,
+   "trend_down_pct": 45.7,
+   "trend_up_pct": 52.3,
+   "vol_high_pct": 31.0,
+   "vol_low_pct": 36.0,
+   "vol_mid_pct": 26.9
+  }
+ ],
  "crypto_cost_in_R": [
   {
    "setup": "BTCUSDT|NY|DIR",
    "median_stop_pb": 46.9,
+   "notional_x_equity_at_0.20pct_risk": 0.43,
    "notional_x_equity_at_0.25pct_risk": 0.53,
    "costR_binance_usdm_maker_maker": 0.085,
    "costR_binance_usdm_mixed_maker_in_taker_out": 0.192,
@@ -58,6 +95,7 @@
   {
    "setup": "ETHUSDT|NY|DIR",
    "median_stop_pb": 56.5,
+   "notional_x_equity_at_0.20pct_risk": 0.35,
    "notional_x_equity_at_0.25pct_risk": 0.44,
    "costR_binance_usdm_maker_maker": 0.071,
    "costR_binance_usdm_mixed_maker_in_taker_out": 0.159,
@@ -67,6 +105,7 @@
   {
    "setup": "SOLUSDT|NY|DIR",
    "median_stop_pb": 73.3,
+   "notional_x_equity_at_0.20pct_risk": 0.27,
    "notional_x_equity_at_0.25pct_risk": 0.34,
    "costR_binance_usdm_maker_maker": 0.055,
    "costR_binance_usdm_mixed_maker_in_taker_out": 0.123,
@@ -76,6 +115,7 @@
   {
    "setup": "BTCUSDT|NY|BRK",
    "median_stop_pb": 65.2,
+   "notional_x_equity_at_0.20pct_risk": 0.31,
    "notional_x_equity_at_0.25pct_risk": 0.38,
    "costR_binance_usdm_maker_maker": 0.061,
    "costR_binance_usdm_mixed_maker_in_taker_out": 0.138,
@@ -85,6 +125,7 @@
   {
    "setup": "ETHUSDT|NY|BRK",
    "median_stop_pb": 80.9,
+   "notional_x_equity_at_0.20pct_risk": 0.25,
    "notional_x_equity_at_0.25pct_risk": 0.31,
    "costR_binance_usdm_maker_maker": 0.049,
    "costR_binance_usdm_mixed_maker_in_taker_out": 0.111,
@@ -94,6 +135,7 @@
   {
    "setup": "SOLUSDT|NY|BRK",
    "median_stop_pb": 106.4,
+   "notional_x_equity_at_0.20pct_risk": 0.19,
    "notional_x_equity_at_0.25pct_risk": 0.23,
    "costR_binance_usdm_maker_maker": 0.038,
    "costR_binance_usdm_mixed_maker_in_taker_out": 0.085,
@@ -293,6 +335,16 @@
    "case": "BTCUSDT|NY|BRK with 100 USDT equity at min notional",
    "risk_pct_of_equity": 0.65,
    "exceeds_code_ceiling_0.5pct": true
+  },
+  {
+   "case": "ETHUSDT|NY|DIR with 100 USDT equity, risk 0.25% at median stop",
+   "notional_needed_usdt": 44.3,
+   "note": "fits only if ETHUSDT perp MIN_NOTIONAL is below this [VERIFICAR exchangeInfo]"
+  },
+  {
+   "case": "ETHUSDT|NY|BRK with 100 USDT equity, risk 0.25% at median stop",
+   "notional_needed_usdt": 30.9,
+   "note": "fits only if ETHUSDT perp MIN_NOTIONAL is below this [VERIFICAR exchangeInfo]"
   },
   {
    "case": "US100 0.01 lot (~282 USD notional) on 100 USD equity",

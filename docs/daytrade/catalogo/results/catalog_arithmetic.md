@@ -20,14 +20,21 @@ Stop implícito del ORB-5 de US100 (pb) = coste pb / coste R: {'cfd_us100_low': 
 
 ## 2. Coste en R con el stop mediano del ORB de la apertura de NY (cripto)
 
-| setup | median_stop_pb | notional_x_equity_at_0.25pct_risk | costR_binance_usdm_maker_maker | costR_binance_usdm_mixed_maker_in_taker_out | costR_binance_usdm_taker_taker | costR_binance_spot_taker |
-|---|---|---|---|---|---|---|
-| BTCUSDT|NY|DIR | 46.9 | 0.53 | 0.085 | 0.192 | 0.298 | 0.511 |
-| ETHUSDT|NY|DIR | 56.5 | 0.44 | 0.071 | 0.159 | 0.248 | 0.425 |
-| SOLUSDT|NY|DIR | 73.3 | 0.34 | 0.055 | 0.123 | 0.191 | 0.327 |
-| BTCUSDT|NY|BRK | 65.2 | 0.38 | 0.061 | 0.138 | 0.215 | 0.368 |
-| ETHUSDT|NY|BRK | 80.9 | 0.31 | 0.049 | 0.111 | 0.173 | 0.297 |
-| SOLUSDT|NY|BRK | 106.4 | 0.23 | 0.038 | 0.085 | 0.132 | 0.225 |
+| setup | median_stop_pb | notional_x_equity_at_0.20pct_risk | notional_x_equity_at_0.25pct_risk | costR_binance_usdm_maker_maker | costR_binance_usdm_mixed_maker_in_taker_out | costR_binance_usdm_taker_taker | costR_binance_spot_taker |
+|---|---|---|---|---|---|---|---|
+| BTCUSDT|NY|DIR | 46.9 | 0.43 | 0.53 | 0.085 | 0.192 | 0.298 | 0.511 |
+| ETHUSDT|NY|DIR | 56.5 | 0.35 | 0.44 | 0.071 | 0.159 | 0.248 | 0.425 |
+| SOLUSDT|NY|DIR | 73.3 | 0.27 | 0.34 | 0.055 | 0.123 | 0.191 | 0.327 |
+| BTCUSDT|NY|BRK | 65.2 | 0.31 | 0.38 | 0.061 | 0.138 | 0.215 | 0.368 |
+| ETHUSDT|NY|BRK | 80.9 | 0.25 | 0.31 | 0.049 | 0.111 | 0.173 | 0.297 |
+| SOLUSDT|NY|BRK | 106.4 | 0.19 | 0.23 | 0.038 | 0.085 | 0.132 | 0.225 |
+
+Frecuencia de cada tipo de día (% de las sesiones de NYSE con ORB-DIR; los terciles excluyen el primer año sin historia):
+
+| setup | n_sessions | ctx_any_pct | ctx_none_pct | gap_pct | gap_small_pct | inside_pct | cpi_pct | fomc_pct | no_event_pct | trend_down_pct | trend_up_pct | vol_high_pct | vol_low_pct | vol_mid_pct |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BTCUSDT|NY|DIR | 1509 | 66.6 | 33.0 | 60.0 | 39.5 | 14.6 | 4.7 | 3.2 | 92.1 | 44.3 | 53.7 | 28.0 | 37.8 | 28.0 |
+| ETHUSDT|NY|DIR | 1509 | 66.5 | 33.2 | 59.4 | 40.2 | 15.3 | 4.7 | 3.2 | 92.1 | 45.7 | 52.3 | 31.0 | 36.0 | 26.9 |
 
 ## 3. Presupuesto anual: edge bruto frente a coste medio (R/año y % de equity)
 
@@ -68,4 +75,6 @@ Frecuencia de los contextos de SPY (% de sesiones): {'SPY ORB-5 |gap|>=0.25 ATR'
 - {'case': 'BTCUSDT|NY|BRK min notional 100 USDT, risk 0.20%', 'equity_needed_usdt': 326}
 - {'case': 'BTCUSDT|NY|BRK min notional 100 USDT, risk 0.25%', 'equity_needed_usdt': 261}
 - {'case': 'BTCUSDT|NY|BRK with 100 USDT equity at min notional', 'risk_pct_of_equity': 0.65, 'exceeds_code_ceiling_0.5pct': True}
+- {'case': 'ETHUSDT|NY|DIR with 100 USDT equity, risk 0.25% at median stop', 'notional_needed_usdt': 44.3, 'note': 'fits only if ETHUSDT perp MIN_NOTIONAL is below this [VERIFICAR exchangeInfo]'}
+- {'case': 'ETHUSDT|NY|BRK with 100 USDT equity, risk 0.25% at median stop', 'notional_needed_usdt': 30.9, 'note': 'fits only if ETHUSDT perp MIN_NOTIONAL is below this [VERIFICAR exchangeInfo]'}
 - {'case': 'US100 0.01 lot (~282 USD notional) on 100 USD equity', 'effective_leverage_x': 2.82, 'fits_no_leverage_exception': False}

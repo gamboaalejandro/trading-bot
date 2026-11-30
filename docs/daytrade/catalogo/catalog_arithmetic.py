@@ -109,6 +109,7 @@ def main() -> None:
         allc = orb[key]["contexts"]["all"]
         stop = allc["risk_bp_median"]
         row = {"setup": key, "median_stop_pb": round(stop, 1),
+               "notional_x_equity_at_0.20pct_risk": round(RISK_LEVELS[0] / (stop / 1e4), 2),
                "notional_x_equity_at_0.25pct_risk": round(RISK_LEVELS[1] / (stop / 1e4), 2)}
         for scen in ("binance_usdm_maker_maker", "binance_usdm_mixed_maker_in_taker_out",
                      "binance_usdm_taker_taker", "binance_spot_taker"):
@@ -131,6 +132,17 @@ def main() -> None:
             mixed = allc["mixed"]["mean"]
             if mixed > 0:
                 power.append(power_rows(f"{key} net mixed 9 pb (same sd)", mixed, sd, NYSE_SESSIONS_PER_YEAR))
+    # day-type frequencies on NYSE sessions (share of the 'all' sample of NY ORB-DIR)
+    freq_rows = []
+    for key in ("BTCUSDT|NY|DIR", "ETHUSDT|NY|DIR"):
+        n_all = orb[key]["contexts"]["all"]["n"]
+        row = {"setup": key, "n_sessions": n_all}
+        for grp in ("contexts", "daytypes"):
+            for name, v in orb[key][grp].items():
+                if name != "all":
+                    row[f"{name}_pct"] = round(100 * v["n"] / n_all, 1)
+        freq_rows.append(row)
+    out["crypto_daytype_share_pct"] = freq_rows
     out["crypto_cost_in_R"] = crypto_rows
     out["crypto_yearly_edge_vs_cost"] = budget_rows
 
@@ -170,6 +182,13 @@ def main() -> None:
             "risk_pct_of_equity": round(100 * SRC_BTCUSDT_PERP_MIN_NOTIONAL * stop / EXCEPTION_EQUITY_USD, 2),
             "exceeds_code_ceiling_0.5pct": SRC_BTCUSDT_PERP_MIN_NOTIONAL * stop / EXCEPTION_EQUITY_USD > RISK_CODE_CEILING,
         })
+    for key in ("ETHUSDT|NY|DIR", "ETHUSDT|NY|BRK"):
+        stop = orb[key]["contexts"]["all"]["risk_bp_median"] / 1e4
+        sizing.append({
+            "case": f"{key} with {EXCEPTION_EQUITY_USD:.0f} USDT equity, risk 0.25% at median stop",
+            "notional_needed_usdt": round(EXCEPTION_EQUITY_USD * RISK_LEVELS[1] / stop, 1),
+            "note": "fits only if ETHUSDT perp MIN_NOTIONAL is below this [VERIFICAR exchangeInfo]",
+        })
     sizing.append({
         "case": "US100 0.01 lot (~282 USD notional) on 100 USD equity",
         "effective_leverage_x": round(SRC_US100_NOTIONAL_001_LOT_USD / EXCEPTION_EQUITY_USD, 2),
@@ -199,6 +218,8 @@ def render_md(out: dict) -> str:
     L += ["", f"Stop implícito del ORB-5 de US100 (pb) = coste pb / coste R: {out['us100_implied_stop_pb']}", "",
           "## 2. Coste en R con el stop mediano del ORB de la apertura de NY (cripto)", ""]
     L += table(out["crypto_cost_in_R"])
+    L += ["", "Frecuencia de cada tipo de día (% de las sesiones de NYSE con ORB-DIR; los terciles excluyen el primer año sin historia):", ""]
+    L += table(out["crypto_daytype_share_pct"])
     L += ["", "## 3. Presupuesto anual: edge bruto frente a coste medio (R/año y % de equity)", "",
           "Coste medio en R = bruto − neto de cada escenario (incluye el funding). 252 operaciones/año.", ""]
     L += table(out["crypto_yearly_edge_vs_cost"])
