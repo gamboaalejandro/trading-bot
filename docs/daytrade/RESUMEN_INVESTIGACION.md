@@ -1,5 +1,9 @@
 # Síntesis de la investigación de day trading (2026-11-13)
 
+> **Nota (2026-11-30):** varias cifras de este resumen se corrigieron al verificar el catálogo (por ejemplo, el ORB-5
+> con gap, el inside day, el veto de FOMC y el porcentaje de decisión). Para decidir, usa
+> `CATALOGO_ESTRATEGIAS.md` v0.2 y `catalogo/VERIFICACION.md`; este documento se conserva como registro histórico.
+
 Este documento conserva las conclusiones de la investigación de day trading y de la auditoría de
 `day-trader-skill`. Los informes completos (~500 KB) y los scripts de cálculo se generaron en un
 contenedor de la nube que se recicló antes de guardarlos en git. Solo se conserva íntegro
