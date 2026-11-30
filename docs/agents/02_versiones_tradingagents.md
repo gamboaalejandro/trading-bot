@@ -54,7 +54,8 @@ usuario con el original?
 - Pero es una reescritura (`git show --stat da95d50`):
   - cambian **437 archivos, con +75 455 y −30 644 líneas**;
   - desaparecen `cli/` y `tradingagents/`;
-  - **en `main` ya no queda código Python**.
+  - **en `main` ya no queda código Python del producto**; solo un script auxiliar de la web
+    (`.github/site/build.py`).
 - El original conserva la rama `0.7.x`:
   - su único commit posterior a v0.7.1 es `9fa1196` (2026-11-04), que solo cambia `README.md`
     para anunciar Trading-R1;
@@ -149,7 +150,9 @@ usuario con el original?
   - **Bases reconocidas:**
     - en formato de broker reconoce BTC, ETH, SOL, XRP, ADA, DOGE, LTC, BCH, DOT, AVAX y LINK
       (symbols.py:43-45);
-    - BNB, por ejemplo, no está y habría que pasarlo en formato Yahoo (`BNB-USD`).
+    - BNB, por ejemplo, no está y habría que pasarlo en formato Yahoo (`BNB-USD`). Así obtiene
+      precios, pero el sentimiento busca en subforos de acciones y StockTwits recibe un símbolo que
+      no existe (doc 01 §2.2).
 - **Binance:** no aparece [CÁLCULO: `grep -i binance` en `*.py` = 0].
 - **Liquidación de decisiones [EVIDENCIA]:**
   - el horizonte por defecto es de 5 sesiones (`holding_period_days`, default_config.py:180);
@@ -161,15 +164,20 @@ usuario con el original?
   - SEC EDGAR se lee tal como se presentó;
   - en fechas pasadas no entrega los estados financieros de Yahoo ni las operaciones de insiders
     (README.md:300-306);
-  - en cambio, noticias, StockTwits y Reddit "still reflect now" (README.md:391);
-  - por eso **una ejecución con fecha pasada no es causal en sentimiento**.
+  - el README dice que noticias, StockTwits y Reddit "still reflect now" (README.md:391), pero el
+    código recorta cada fuente a la ventana de la fecha y declara "no disponible" lo que el feed no
+    cubre (v0.7.1:tradingagents/dataflows/vendors/reddit.py:38-48, 280-292;
+    `vendors/stocktwits.py:44-55, 108-120`; `vendors/yahoo/news.py:119-133`;
+    `dataflows/date_window.py:24-32, 45-69`);
+  - por eso **una ejecución con fecha pasada no ve el presente: recibe esos datos como ausentes**.
+    No es una fuga, sino otro sistema, con menos datos que el que operaría en vivo (doc 01 §4.3).
 
 ## 3. Proveedores de LLM
 
 | | v0.7.1 | v1.0.1 |
 |---|---|---|
 | Proveedores | OpenAI, Google, Anthropic, xAI, DeepSeek, Qwen, GLM, MiniMax, OpenRouter, Mistral, Kimi, Groq, NVIDIA NIM, Azure OpenAI, AWS Bedrock, Ollama, cualquier servidor compatible con OpenAI y el plan de ChatGPT (v0.7.1:README.md:160-196, 252) | Tauric AI (con la misma clave que los datos), OpenAI, Anthropic, Google, DeepSeek, OpenRouter, servidores compatibles con OpenAI (vLLM, Ollama, LM Studio) y el plan de ChatGPT (v1.0.1:docs/models.md:9-18) |
-| Selección de modelo | Un proveedor por nivel. El modelo "quick" atiende analistas, debate y trader; el "deep", los gestores (README.md:289-296). Por defecto: `openai` con `gpt-6-sol` / `gpt-6-luna` (default_config.py:92-94). | Opciones `--model provider/id` y `--reasoning` (docs/models.md:26-34) |
+| Selección de modelo | Un proveedor por nivel. El modelo "quick" atiende analistas, debate y trader; el "deep", los gestores (README.md:289-296). Por defecto: `openai` con `gpt-6-luna` (quick) y `gpt-6-sol` (deep) (default_config.py:92-94). | Opciones `--model provider/id` y `--reasoning` (docs/models.md:26-34) |
 
 Las dos admiten modelos locales. Eso nos importa por coste y privacidad, no por calidad, que habría
 que medir [OPINIÓN].
@@ -194,14 +202,16 @@ que medir [OPINIÓN].
 
   | Rol | Cantidad |
   |---|---|
-  | Analistas, cada uno con un bucle de hasta 20 rondas de herramientas | 4 |
+  | Analistas: Market, News y Fundamentals, con un bucle de hasta 20 rondas de herramientas; Sentiment, sin herramientas y con los datos precargados en 1 llamada (sentiment_analyst.py:57-125; setup.py:66-68) | 4 |
   | Turnos de debate | 2 |
   | Gestor de investigación | 1 |
   | Trader | 1 |
   | Turnos de riesgo | 3 |
   | Gestor de cartera | 1 |
 
-- **Coste en tokens por decisión: [VERIFICAR].** El repositorio no lo da y hay que medirlo.
+- **Coste en tokens por decisión:** el repositorio no lo da. El doc 01 (§3.2-3.4) lo estima en unas
+  15-17 llamadas y ≈ 0.05-0.36 USD por decisión cripto, según los modelos. Hay que medirlo
+  [VERIFICAR].
 
 ### v1.0.1 [EVIDENCIA]
 
@@ -212,7 +222,9 @@ que medir [OPINIÓN].
 - **Sin fecha de análisis:**
   - las únicas opciones son `prompt`, `limit`, `json`, `yes`, `continue`, `resume`, `model` y
     `reasoning` (v1.0.1:src/cli/args.ts:22-33);
-  - el calendario de cada turno es el "hoy" del reloj (v1.0.1:src/engine/calendar.ts:23-24);
+  - el calendario de cada turno es el "hoy" del reloj (v1.0.1:src/engine/calendar.ts:22-24). El
+    motor admite un reloj inyectable (`options.now`, v1.0.1:src/engine/engine.ts:283), pero la CLI
+    no lo expone;
   - por tanto, **no se puede reproducir un día pasado ni hacer backtest de sus respuestas**.
 - **Salida:** prosa con fuentes, sin un campo estructurado de decisión.
 - **Integración desde Python:**
@@ -228,7 +240,7 @@ que medir [OPINIÓN].
 | | v0.7.1 | v1.0.1 |
 |---|---|---|
 | Historial | 17 versiones, de 0.1.0 (2025-06-05) a 0.7.1 (2026-10-27) [CÁLCULO: cabeceras de CHANGELOG.md] | 2 versiones: 1.0.0 (2026-11-24) y 1.0.1 (2026-11-25). Hoy tiene **5 días**. |
-| Tests | 90 archivos `.py` en `tests/` [CÁLCULO] | **0** archivos de test en el repositorio público [CÁLCULO]. La CI hace typecheck, lint, compilación y un smoke test (.github/workflows/build.yml:33-38). |
+| Tests | 88 archivos de test (90 `.py` en `tests/`) con 1 009 funciones `test_`, sin red y con 1 test de integración; CI en Python 3.11-3.14 [CÁLCULO] | **0** archivos de test en el repositorio público [CÁLCULO]. La CI hace typecheck, lint, compilación y un smoke test (.github/workflows/build.yml:33-38). |
 | Mantenimiento | La rama `0.7.x` no tiene cambios de código desde v0.7.1. Probablemente está congelada [OPINIÓN]; no consta si tiene soporte [VERIFICAR]. | Es la línea activa del original. |
 | Señales de calidad | El CHANGELOG muestra muchas correcciones de look-ahead y causalidad (0.3.1, 0.4.0, 0.5.0, 0.5.2, 0.7.0 y 0.7.1). Indica cuidado, pero también que esos fallos eran frecuentes: hay que auditarlo, no fiarse [OPINIÓN]. | Diseño cuidado: fuentes citadas, respuestas validadas contra la especificación y skills sin acceso a la shell (docs/usage.md:147). Pero está recién publicada. |
 
@@ -237,7 +249,7 @@ que medir [OPINIÓN].
 | Principio | v0.7.1 | v1.0.1 |
 |---|---|---|
 | I. Evidencia | Permite backtest por fechas, pero el **look-ahead del propio LLM** contamina cualquier fecha anterior a su corte de entrenamiento. Solo cuenta como evidencia lo registrado en sombra después de ese corte [OPINIÓN, apoyada en arXiv 2605.24564 y 2512.23847, según sus resúmenes]. | Sin fecha de análisis, la evidencia solo puede acumularse hacia delante. |
-| II. Datos causales | Precios y SEC con fecha de corte, pero sentimiento y noticias de hoy. Además, Yahoo `BTC-USD` ≠ Binance `BTCUSDT`. | Cripto diaria desde 2024-07, de un exchange que no se nombra. |
+| II. Datos causales | Precios, SEC y feeds recortados a la fecha de análisis; en fechas pasadas, el sentimiento y parte de las noticias llegan como "no disponible" (§2.2). En vivo entra la vela diaria aún abierta (doc 01 §4.3). Además, Yahoo `BTC-USD` ≠ Binance `BTCUSDT`. | Cripto diaria desde 2024-07, de un exchange que no se nombra. |
 | III. Riesgo determinista | Su trader y su gestor de cartera hablan de "magnitude" y de cartera. **Nada de eso puede llegar al tamaño de una orden**: solo se lee la calificación. | Solo investiga. No crea riesgo de órdenes, pero tampoco da una señal estructurada. |
 | IV. Auditabilidad | Guarda el informe, `run_settings` y el estado (CHANGELOG.md:117). Se puede registrar el hash del informe en el journal. | Eventos JSONL con sus fuentes. |
 | VI. Credenciales | Claves en variables de entorno o `.env`. | Variables de entorno o `credentials.json`. Añade la clave de un tercero (Tauric). |
@@ -258,7 +270,7 @@ que medir [OPINIÓN].
    - v1.0.1 necesita Node 22 o un binario, y no hay binario para Windows.
 3. **No depende de una API de pago con precio desconocido.** En v1.0.1, la cripto solo llega con
    la clave de Tauric, y aun así es diaria, spot y sin Binance.
-4. **Es más madura.** Tiene 17 versiones y 90 archivos de test. v1.0.1 tiene 5 días y ningún test
+4. **Es más madura.** Tiene 17 versiones y 88 archivos de test, con 1 009 tests. v1.0.1 tiene 5 días y ningún test
    público.
 5. **Ninguna de las dos cubre lo que necesitamos de Binance.**
    - Falta en ambas: datos de Binance, futuros USDT-M, funding e intradía cripto.
@@ -293,17 +305,22 @@ que medir [OPINIÓN].
   - El veto solo se activa si mejora las operaciones según una prueba preregistrada:
     - se comparan las operaciones filtradas con las no filtradas;
     - con costes, DSR y el número de ensayos del log.
-  - Solo cuentan las **fechas posteriores al corte de entrenamiento del modelo**.
+  - Solo cuentan las **fechas posteriores a la publicación del snapshot del modelo**, una cota más
+    segura que el corte de entrenamiento que declara el proveedor (doc 03 §4).
   - Cada variante (modelo, analistas, correspondencia) cuenta como un ensayo.
 - **Datos:**
   - `benchmark_ticker` = BTC para cripto, no SPY.
   - Los precios para decidir salen del broker (Binance), nunca de Yahoo, como exigen las
     restricciones del dominio.
-- **Fallos:**
-  - En sombra no tienen efecto.
-  - Si el veto llega a activarse, la spec debe decir qué pasa cuando el asesor no responde.
-  - Para ser coherente con el calendario con fallo seguro, lo natural es bloquear solo las
-    entradas nuevas.
+- **Fallos** (regla común con el doc 03 §6.2 y el doc 04 §2.8):
+  - En sombra no tienen efecto: cualquier fallo da `NO_ACTION`.
+  - Si el veto llega a activarse, la política tiene que coincidir con lo que pasó el gate:
+    - si la estrategia base pasó el gate **sin** veto, un fallo del asesor la deja operar con todas
+      sus reglas deterministas (fallo abierto);
+    - si no, o si el veto forma parte de lo validado, el fallo **bloquea las entradas nuevas**
+      (fallo cerrado), igual que el calendario con fallo seguro.
+  - Hoy todo el cripto diario está en nivel C (`FINAL_REPORT.md` §0). Ninguna estrategia base ha
+    pasado el gate, así que la única opción aplicable sería el fallo cerrado.
 
 ### 7.3 ¿Sincronizar el fork con v1.0.1? No
 
