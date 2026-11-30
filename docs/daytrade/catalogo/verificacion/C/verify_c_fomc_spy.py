@@ -157,6 +157,15 @@ def main() -> None:
         "realized_vol_ratio": boot_ratio(rv[ok & fomc], rv[ok & base]),
         "catalog_claim": "x4.40 [3.77; 5.06] (SPY 2015-26, definition not preserved)",
     }
+    # date QA for C41: every FOMC date of events_us.csv should show a 14:00 spike in SPY
+    med_base = float(np.median(rng_w[ok & base]))
+    per_date = rng_w[ok & fomc] / med_base
+    out["fomc_date_qa"] = {
+        "n_fomc_dates_checked": int(len(per_date)),
+        "share_with_14h_range_ge_1.5x_base_median": round(float((per_date >= 1.5).mean()), 3),
+        "share_with_14h_range_ge_2x_base_median": round(float((per_date >= 2).mean()), 3),
+        "dates_below_1.5x": [str(d.date()) for d in dates[ok & fomc][per_date < 1.5]],
+    }
 
     # 2. ORB-5 on FOMC days vs other days, exit at the close or flat at 13:55 ET (minute 265)
     full = np.full(len(dates), 390)

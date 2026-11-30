@@ -35,6 +35,12 @@
   },
   "catalog_claim": "x4.40 [3.77; 5.06] (SPY 2015-26, definition not preserved)"
  },
+ "fomc_date_qa": {
+  "n_fomc_dates_checked": 45,
+  "share_with_14h_range_ge_1.5x_base_median": 1.0,
+  "share_with_14h_range_ge_2x_base_median": 0.933,
+  "dates_below_1.5x": []
+ },
  "orb5_fomc": {
   "DIR": {
    "fomc_exit_close": {
