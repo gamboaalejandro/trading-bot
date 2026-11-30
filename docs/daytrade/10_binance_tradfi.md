@@ -11,14 +11,18 @@ TradingAgents y TradFi.
 4. ¿Qué universo TradFi y qué top 10 cripto debe usar el bot?
 
 **Respuesta corta.**
-- [EVIDENCIA] En 2026 Binance pasó de 2 a unos 200 **perpetuos TradFi**: metales, energía, acciones
-  y ETF de EE. UU., acciones asiáticas y divisas. Son contratos USDⓈ-M liquidados en USDT y los
-  ofrece Nest Exchange Limited, regulada por la FSRA de ADGM (Abu Dabi) [F2, F27, F34].
+- [EVIDENCIA] En 2026 Binance pasó de 2 **perpetuos TradFi** (enero) a más de un centenar: metales,
+  energía, acciones y ETF de EE. UU., acciones asiáticas y divisas. Son contratos USDⓈ-M liquidados
+  en USDT y los ofrece Nest Exchange Limited, regulada por la FSRA de ADGM (Abu Dabi) [F1, F2].
+  - [VERIFICAR] El número exacto no está claro: los 198 que cita Binance Research pueden ser de toda
+    la industria, y los recuentos independientes dan menos (§1). Se cuenta en `exchangeInfo` con
+    `contractType = TRADIFI_PERPETUAL` (§12).
   - Además lanzó **acciones de EE. UU. con un bróker** (junio), **bStocks** tokenizados (junio) y
     **opciones sobre acciones** (septiembre) [F35-F37].
 - [EVIDENCIA] Casi todo lo que estudiamos para MT5 existe como perpetuo: QQQ, NVDA, AAPL, MSFT,
-  GOOGL, AMZN, META, TSLA y AMD (§7.1). **No hay un perpetuo del índice US100; solo del ETF QQQ.**
-  No encontré AVGO ni SMH.
+  GOOGL, AMZN, META, TSLA, AMD y AVGO, y también SMH, con poca liquidez (§7.1). **No encontré un
+  perpetuo del índice US100; solo del ETF QQQ** (es ausencia de evidencia: se confirma en
+  `exchangeInfo`).
 - [CÁLCULO] **El coste destruye el nicho que tenemos.**
   - En un ORB-5 sobre QQQUSDT, las comisiones solas cuestan 4-8 pb ida y vuelta, es decir,
     0.125-0.25 R. El CFD US100 cuesta 0.011-0.020 R.
@@ -49,9 +53,13 @@ TradingAgents y TradFi.
   - **[CÁLCULO]**: cuenta propia; se indica cómo.
   - **[OPINIÓN]**: juicio argumentado.
   - **[VERIFICAR]**: no confirmado, o con fuentes que se contradicen.
-- **Cómo se investigó:** solo con búsqueda web.
-  - Desde esta sesión no resuelven `www.binance.com` ni `phemex.com`, así que no se pudo abrir
-    ningún anuncio oficial de Binance.
+- **Cómo se investigó:** con búsqueda web y con el SDK oficial de Binance.
+  - Desde esta sesión no resuelven `www.binance.com`, `developers.binance.com`,
+    `academy.binance.com` ni `phemex.com`, así que no se pudo abrir ningún anuncio oficial de
+    Binance. Lo oficial se leyó en el índice del buscador y en el SDK oficial
+    `github.com/binance/binance-connector-python`, commit `da0538e` (2026-11-30) [F51].
+  - Una verificación posterior (2026-11-30) revisó cada afirmación: lo refutado se corrigió y lo
+    incierto lleva [VERIFICAR].
   - La API de Binance está bloqueada por el proxy: **no hay medición propia** de spreads,
     volúmenes ni funding.
 - **Calidad de las fuentes:**
@@ -68,53 +76,64 @@ TradingAgents y TradFi.
 | producto | qué es | desde | quién lo ofrece | horario | relevancia para el bot |
 |---|---|---|---|---|---|
 | **Perpetuos TradFi** | futuros perpetuos USDⓈ-M sobre materias primas, acciones, ETF, acciones asiáticas y FX, liquidados en USDT; no dan propiedad del subyacente | 2026-01 (XAU, XAG) | Nest Exchange Limited (FSRA de ADGM, Recognized Investment Exchange) [F2] | acciones y ETF 24/7; materias primas 24/5 desde 2026-09-15; FX 24/7 | es el único que encaja con "Futuros USDT-M" de `DECISIONES_USUARIO.md`, pero exige firmar un acuerdo aparte (§6) |
-| **Acciones y ETF de EE. UU.** | más de 7 000 valores, sin comisión, fracciones desde 5 USD, pago con USDT, USDC o BNB | 2026-06-01 | Nest Trading (bróker de ADGM) introduce; Alpaca ejecuta, compensa y custodia [F35] | 24/5 en algunos valores, según Alpaca [F35] | [VERIFICAR] si hay API de órdenes, ventas en corto y margen. Sin cortos no sirve para ORB |
-| **bStocks** | valores tokenizados 1:1 y convertibles con la acción (CRCLB, MUB, NVDAB, SNDKB, TSLAB al lanzar), negociables 24/7 en spot y transferibles a BNB Chain | 2026-06-12 | BTech Holdings Limited (filial), folletos aprobados por la FSRA [F36] | 24/7 | [OPINIÓN] liquidez en spot desconocida y comisión de spot (0.10 %): no apto para intradía |
+| **Acciones y ETF de EE. UU.** | más de 7 000 valores (un medio dice 8 000), sin comisión, fracciones desde 5 USD, pago con USDT, USDC o BNB | 2026-06-01 | Nest Trading (bróker de ADGM) introduce; Alpaca ejecuta, compensa y custodia [F35] | "24/5 trading", según Alpaca [F35] | [VERIFICAR] si hay API de órdenes, ventas en corto y margen. Sin cortos no sirve para ORB |
+| **bStocks** | valores tokenizados convertibles 1:1 con la acción, sin comisión de conversión (la gestiona Nest Trading). Al lanzar: CRCL, MU, NVDA, SNDK y TSLA. Negociables 24/7 en spot y transferibles a BNB Chain como tokens BEP-20 | 2026-06-12 | BTech Holdings Limited (filial), folletos aprobados por la FSRA [F36] | 24/7 | [OPINIÓN] liquidez en spot desconocida y comisión de spot (0.10 %; hubo una promoción de 0 % maker al lanzar): no apto para intradía |
 | **Opciones sobre acciones** | más de 1 000 acciones y ETF de EE. UU., entrega física, pérdida máxima = prima | 2026-09-01 | Nest Trading + Alpaca [F24, F37] | 09:30-16:00 ET | fuera de alcance (no hay estrategia de opciones) |
 
 - [EVIDENCIA] Ninguno de estos productos se ofrece a personas de EE. UU. [F14, F15, F24, F35, F36].
-- [EVIDENCIA] Escala del catálogo:
-  - Binance Research cuenta **198 perpetuos TradFi** negociados alrededor del cierre del
-    2026-09-21 [F27].
-  - De los 227 pares de futuros nuevos de 2026, en torno al 70 % siguen activos tradicionales [F34].
+- [VERIFICAR] **Escala del catálogo.** Las cifras no cuadran entre sí:
+  - [EVIDENCIA] Binance Research escribe "198 TradFi perpetuals traded US$7.25B" alrededor del cierre
+    del 2026-09-21, y en el mismo resumen: "Binance accounted for 32% of volume and 39% of industry
+    open interest" [F27]. Eso sugiere que los 198 pueden ser **de toda la industria**, no solo de
+    Binance.
+  - [EVIDENCIA] Un recuento de OneKey daba 69 subyacentes activos en Binance el 2026-06-03 (blog de
+    OneKey; URL no recogida).
+  - [EVIDENCIA] De los 227 pares de futuros nuevos de 2026, en torno al 70 % siguen activos
+    tradicionales, con datos de un solo analista (Maartunn) [F34]. [CÁLCULO] Serían ≈ 159.
+  - Se resuelve contando en `exchangeInfo` los símbolos con `contractType = TRADIFI_PERPETUAL`
+    (§12).
 
 ## 2. Perpetuos TradFi: reglas comunes
 
 | aspecto | qué se sabe | fuente |
 |---|---|---|
 | Mercado y margen | USDⓈ-M, liquidación en USDT, sin vencimiento. Aparecen en la pestaña [TradFi] de Binance Futures (web, app y API) | [F1, F2] |
-| Acuerdo previo | hay que firmar el acuerdo TradFi-Perps; existe el endpoint `POST /fapi/v1/stock/contract` desde diciembre de 2025 | [F22] |
-| Horario y sesiones | `GET /fapi/v1/tradingSchedule` da las sesiones de la semana del subyacente. Acciones de EE. UU.: `PRE_MARKET`, `REGULAR`, `AFTER_MARKET`, `OVERNIGHT` y `NO_TRADING`. Materias primas: `REGULAR` y `NO_TRADING`. Hay stream WebSocket `tradingSession`. El changelog añadió después renta variable china y de Hong Kong | [F22] |
+| Acuerdo previo | hay que firmar el acuerdo TradFi-Perps, también por API: `POST /fapi/v1/stock/contract` ("Sign TradFi-Perps agreement contract", USER_DATA, peso 50), disponible desde diciembre de 2025. DeFiLlama marca el acceso como "permissioned" | [F22, F54]; SDK: `CHANGELOG.md:988-998` (v5.0.0, 2025-12-22) y `trade_api.py:918-929` [F51] |
+| Horario y sesiones | `GET /fapi/v1/tradingSchedule` (peso 5) da las sesiones del subyacente en una ventana de una semana hacia delante y una hacia atrás, contada desde el día anterior. Acciones de EE. UU.: `PRE_MARKET`, `REGULAR`, `AFTER_MARKET`, `OVERNIGHT` y `NO_TRADING`. Materias primas: `REGULAR` y `NO_TRADING`. Después se añadieron `KR_EQUITY` (2026-06-09), `CN_EQUITY` (2026-08-18), `HK_EQUITY` y `FX` (2026-09-21), todos con `REGULAR` y `NO_TRADING`. Hay stream WebSocket `tradingSession` | [F22]; SDK: `market_data_api.py:1861-1879`; `CHANGELOG.md:107, 172, 684, 1003` [F51] |
 | Acciones y ETF | se negocian **24/7** aunque el subyacente esté cerrado | [F2, F7, F8] |
 | Materias primas | **24/5 desde 2026-09-15 21:00 UTC**: cierran el fin de semana y se quita la pausa diaria de una hora | [F13] |
 | FX | 24/7, también fines de semana y festivos, con un precio "de dos modos" fuera de horario | [F14] |
-| Precio índice (acciones) | mediana ponderada de varios proveedores. Según la nota de lanzamiento, se actualiza cada segundo en horario de mercado y fuera de él queda fijo en el último valor. La sesión nocturna usa datos de un ATS nocturno: la prensa lo identifica con Blue Ocean, aunque Binance no lo nombró (§5) | [F17, F18] |
-| Precio mark | fuera de horario usa un precio suavizado con una EWMA, con un límite de desviación frente al índice. Ejemplo publicado: ±3 % en XAUUSDT; ±3 % en SOXL el fin de semana | [F17, F20] |
+| Precio índice (acciones) | mediana ponderada de varios proveedores. Según la nota de lanzamiento, se actualiza cada segundo en horario de mercado y fuera de él queda fijo en el último valor (puede estar desfasado: ver dos filas más abajo). La sesión nocturna usa datos de un ATS nocturno: la prensa lo identifica con Blue Ocean, aunque Binance no lo nombró (§5). `GET /fapi/v1/constituents` muestra como `-1` los precios de los proveedores TradFi, así que **la composición del índice no se puede auditar por API** | [F17, F18]; SDK: `market_data_api.py:1261` [F51] |
+| Precio mark | fuera de horario usa un precio suavizado con una EWMA, con un límite de desviación frente al índice. Ejemplo publicado: ±3 % en XAUUSDT; ±3 % en SOXL el fin de semana. La banda limita la **distancia** entre mark e índice, no el movimiento total del mark: en SOXL el mark cayó un 5.9 % con todos los huecos por minuto por debajo del 3 % | [F17, F20] |
 | Índice fuera de horario (materias primas) | desde 2026-05-08, una EWMA ponderada por el libro de órdenes sustituye al precio fijo. Cubre oro, plata, platino, paladio, cobre, WTI, Brent y gas natural | [F12] |
-| Índice fuera de horario (acciones) | [VERIFICAR] Hay señales contradictorias. Una fuente dice que METAUSDT pasó a precio de libro de 20:00 a 08:00 UTC desde 2026-05-15 [F19]; Cointelegraph (2026-05-05) decía que las acciones seguían con el método fijo [F12]. En el episodio de SOXL el índice se movió en fin de semana [F20] | [F12, F19, F20] |
-| Funding (acciones y ETF) | cada **8 h**, componente de interés **0 %**, tope **±2.00 %** por intervalo. **No** pasa a 1 h aunque toque el tope | [F16] |
-| Funding (metales) | XAU y XAG (y también TSLA) pasaron de 4 h a 8 h el 2026-01-30. Tope de XAU/XAG: ±0.05 % (antes ±0.375 % o ±2 %, según la fuente) [VERIFICAR] | [F4] |
-| Apalancamiento máximo | acciones: 5x (TSLA al lanzar), 10x en la mayoría, hasta 20x en algunos listados de agosto. Metales: 50x (XAU, XAG). XPT, XPD y energía: 100x. FX: 100x | [F1, F3, F5, F11, F14, F15, F16] |
+| Índice fuera de horario (acciones) | [VERIFICAR] Hay señales contradictorias. Un informe dice que Binance aplicó la EWMA de libro a **todos** los perpetuos TradFi de acciones desde 2026-05-15 21:00 UTC; otra fuente lo cuenta solo para METAUSDT, de 20:00 a 08:00 UTC [F19]. Cointelegraph (2026-05-05) decía que las acciones seguían con el método fijo [F12]. En el episodio de SOXL el índice se movió en fin de semana [F20]. Si el cambio del 05-15 es general, la frase "queda fijo" de la nota de lanzamiento está desfasada | [F12, F19, F20] |
+| Funding (acciones y ETF) | cada **8 h**, componente de interés **0 %**, tope **±2.00 %** por intervalo. **No** pasa a 1 h aunque toque el tope. En los primeros listados el interés no siempre era 0 %: a INTC y HOOD se les puso a 0 % desde 2026-02-03 16:15 UTC [F52] | [F16, F55] |
+| Funding (metales) | XAU y XAG (y también TSLA) pasaron de 4 h a 8 h el 2026-01-30 a las 20:15 UTC+8, según un agregador que cita el aviso de Binance. [VERIFICAR] El tope de XAU/XAG de ±0.05 % solo aparece en fuentes secundarias, y el anterior varía según la fuente (±0.375 %, ±0.38 % o ±2 % al lanzar). **Riesgo de contaminación:** KuCoin publicó un aviso de su propio XAGUSDT con las mismas cifras (4 h ±2 % → 8 h ±0.05 %), y Bitget uno en sentido contrario. Se confirma con `fundingInfo` | [F4] |
+| Apalancamiento máximo | acciones: 5x (TSLA al lanzar), 10x en la mayoría (fuentes secundarias), hasta 20x en algunos listados de agosto. Metales: 50x (XAU, XAG). XPT, XPD y energía: 100x. FX: 100x | [F1, F3, F5, F7, F10, F11, F14, F15, F16, F52, F53] |
 | Mínimos | nocional mínimo 5 USDT en los listados de acciones de agosto. Paso de precio 0.01 y cantidad mínima 0.01 acciones según un post de Binance sobre MSTR y AMZN [VERIFICAR] | [F15] |
-| Comisiones | tabla propia de TradFi Perps. Con la promoción vigente "hasta nuevo aviso" desde 2026-03-31: **usuario regular 0.0000 % maker y 0.0400 % taker**. Descuento taker del 20 % de Regular a VIP3 y del 50 % de VIP4 a VIP9 (taker VIP9: 0.0085 %). El recorte al 40 % anunciado el 2026-10-28 se canceló el 2026-11-04. Referencia cripto USDⓈ-M regular: 0.02 % / 0.05 % | [F21] |
-| Demo Trading | [VERIFICAR] No encontré ninguna fuente que diga si hay perpetuos TradFi en Binance Demo Trading o en el testnet | [F46] |
+| Comisiones | tabla propia de TradFi Perps. Con la promoción vigente "hasta nuevo aviso" desde 2026-03-31: **usuario regular 0.0000 % maker y 0.0400 % taker**. Descuento taker del 20 % de Regular a VIP3 y del 50 % de VIP4 a VIP9 (taker VIP9: 0.0085 %). El recorte al 40 % anunciado el 2026-10-28 se canceló el 2026-11-04. Referencia cripto USDⓈ-M regular: 0.02 % / 0.05 %. [CÁLCULO] Cuadra con la tabla USDⓈ-M: 0.05 × 0.8 = 0.04 y 0.017 × 0.5 = 0.0085. [VERIFICAR] Se leyó una copia del aviso, no la página de Binance, y un tercero dice que la promoción iba del 03-31 al 05-26. La comisión real se mide con `commissionRate` (§12) | [F21] |
+| Demo Trading | [VERIFICAR] No encontré ninguna fuente que diga si hay perpetuos TradFi en Binance Demo Trading o en el testnet. Se comprueba con `exchangeInfo` en `demo-fapi.binance.com` desde el PC del usuario (§12) | [F46] |
+| Marcador de categoría | el SDK oficial tiene `contractType = "TRADIFI_PERPETUAL"` (v13.0.0, 2026-07-14, en `continuousKlines`), y `exchangeInfo` expone `contractType` y `underlyingType`. [VERIFICAR] en vivo que los símbolos TradFi devuelven ese valor. Para los bStocks de spot no encontré un marcador equivalente | SDK: `enums.py:62`; `CHANGELOG.md:366-371`; `exchange_information_response_symbols_inner.py:34, 75` [F51] |
+| Órdenes condicionales (stops) | desde ≈ diciembre de 2025, en USDⓈ-M van por `POST /fapi/v1/algoOrder` (`algoType=CONDITIONAL`, `triggerPrice`, `workingType`, `priceProtect`). `/fapi/v1/order` ya solo documenta `LIMIT` y `MARKET`, y una condicional enviada por esa ruta devuelve `-4120` | SDK: `trade_api.py:1361-1381, 1520-1526` [F51]; [F57] |
 
 ## 3. Tabla de instrumentos
 
 Fechas en UTC. "Sesiones" es el número de sesiones NYSE desde el lanzamiento hasta el 2026-11-27
-[CÁLCULO: `pandas.bdate_range` menos los festivos NYSE de 2026, puestos a mano. Es solo una
-estimación; el motor usará el calendario XNYS].
+[CÁLCULO: `pandas.bdate_range` menos los festivos NYSE de 2026, puestos a mano; recalculado con
+`numpy.busday_count` y los mismos festivos, con igual resultado. Es solo una estimación; el motor
+usará el calendario XNYS]. Salvo que se diga otra cosa, las fechas y el apalancamiento vienen de
+prensa o de agregadores que reproducen los anuncios de Binance.
 
 ### 3.1 Materias primas y FX
 
 | símbolo | subyacente | lanzamiento | apalancamiento máx. | funding | horario | índice fuera de horario | volumen (dato y fecha) |
 |---|---|---|---|---|---|---|---|
-| XAUUSDT | oro | disponible 2026-01-05 [VERIFICAR]; anuncio 2026-01-08 [F1, F2] | 50x [F1] | 8 h, ±0.05 % desde 2026-01-30 [F4] [VERIFICAR] | 24/5 desde 2026-09-15 [F13] | EWMA de libro desde 2026-05-08 [F12] | 2.15 bn USD en 24 h, 4.º de Binance Futures (2026-04-01) [F29] |
-| XAGUSDT | plata | 2026-01-07 [VERIFICAR] | 50x | 8 h, ±0.05 % desde 2026-01-30 [F4] [VERIFICAR] | 24/5 | EWMA | 1.98 bn (2026-04-01) [F29]; 826 M (2026-08-19) [F28] |
+| XAUUSDT | oro | disponible 2026-01-05; anuncio 2026-01-08 [F1, F2] | 50x [F1] | 8 h, ±0.05 % desde 2026-01-30 [F4] [VERIFICAR] | 24/5 desde 2026-09-15 [F13] | EWMA de libro desde 2026-05-08 [F12] | 2.15 bn USD en 24 h, 4.º de Binance Futures (2026-04-01) [F29] |
+| XAGUSDT | plata | 2026-01-07 [F1, F2] | 50x | 8 h, ±0.05 % desde 2026-01-30 [F4] [VERIFICAR] | 24/5 | EWMA | 1.98 bn (2026-04-01) [F29]; 826 M (2026-08-19) [F28] |
 | XPTUSDT, XPDUSDT | platino, paladio | 2026-01-30 [F5] | 100x [F5] | 8 h [F5] | 24/5 | EWMA | sin dato |
 | COPPERUSDT | cobre | [VERIFICAR] | [VERIFICAR] | [VERIFICAR] | 24/5 | EWMA [F12] | sin dato |
 | CLUSDT, BZUSDT, NATGASUSDT | WTI, Brent, gas natural | 2026-04-01, de 09:00 a 09:20 [F11] | 100x [F11] | 4 h al lanzar [F11] [VERIFICAR hoy] | 24/5 | EWMA | sin dato |
-| USDBRLUSDT | dólar/real brasileño | 2026-09-21 14:00 [F14] | 100x | interés 0 %, tope ±0.375 % [F14] | 24/7, con precio de fin de semana por libro [F14] | modo dual | sin dato |
+| USDBRLUSDT | dólar/real brasileño | 2026-09-21 14:00 [F14] | 100x | 8 h, tope ±0.375 % [F14]; componente de interés [VERIFICAR] | 24/7, con precio de fin de semana por libro [F14] | modo dual | sin dato. Paso de precio 0.0001 y mínimo de 5 USDT [F14] |
 
 ### 3.2 Acciones y ETF de nuestro universo tecnológico
 
@@ -125,17 +144,17 @@ otra cosa.
 |---|---|---|---|---|---|---|
 | TSLAUSDT | Tesla | 2026-01-28 14:30 [F3] | 5x al lanzar [F3] | 211 | "decenas de millones" en abril [F29] | primer perpetuo de acciones; funding de 4 h hasta 2026-01-30 [F4] |
 | AMZNUSDT | Amazon | 2026-02-09 14:40 [F6] | 10x | 203 | sin dato | |
-| COINUSDT, PLTRUSDT | Coinbase, Palantir | 2026-02-09 (agregadores) [VERIFICAR] | 10x | 203 | sin dato | COIN está excluido en nuestra lista; PLTR, en reserva |
+| COINUSDT, PLTRUSDT | Coinbase, Palantir | 2026-02-09 15:00 / 15:10; anuncio el 2026-02-05 [F52] | 10x [F52] | 203 | sin dato | COIN está excluido en nuestra lista; PLTR, en reserva |
 | MSTRUSDT | Strategy | 2026-02-09 14:30 [F6] | 10x | 203 | "decenas de millones" en abril [F29] | excluido en nuestra lista |
-| INTCUSDT, HOODUSDT | Intel, Robinhood | 2026-02-02 (agregadores) [VERIFICAR] | [VERIFICAR] | 208 | sin dato | INTC está en reserva |
-| METAUSDT, NVDAUSDT, GOOGLUSDT | Meta, NVIDIA, Alphabet | 2026-03-26 14:30 / 14:40 / 14:50 [F7] | 10x [F7] | 171 | NVDA: 360 M en 24 h en un fin de semana; capturas de DeFiLlama de 47.6 a 157.4 M [F30] | índice nocturno de META [VERIFICAR] (§2) |
-| **QQQUSDT**, SPYUSDT, AAPLUSDT, TSMUSDT | Invesco QQQ, SPDR S&P 500, Apple, TSMC | ≈ 2026-04-06 13:30 [F8] [VERIFICAR: un agregador pone 2025, lo que no cuadra; Binance ajustó los tramos de QQQ y SPY el 2026-04-21] | 10x [F8] | 165 | [VERIFICAR] un resumen da 5.94 bn para QQQ y 1.71 bn para SPY sin periodo claro [F26] | **el sustituto más cercano del US100** |
-| MUUSDT | Micron | 2026-04-07 13:30 [F47] | 10x | 164 | sin dato | reserva |
-| MSFTUSDT | Microsoft | 2026-04-16 [F9] | 10x | 157 | sin dato | |
-| AMDUSDT | AMD | 2026-05-06 [F10] | [VERIFICAR] | 143 | sin dato | |
-| ORCLUSDT | Oracle | mayo de 2026 [F34] [VERIFICAR fecha] | [VERIFICAR] | — | sin dato | reserva |
-| NFLXUSDT | Netflix | [VERIFICAR fecha] [F48] | [VERIFICAR] | — | sin dato | reserva |
-| AVGO, SMH | Broadcom, VanEck Semiconductor ETF | **no encontrado** | — | — | — | [VERIFICAR] en `exchangeInfo` |
+| INTCUSDT, HOODUSDT | Intel, Robinhood | 2026-02-02 14:30 / 14:45; anuncio el 2026-01-30 [F52] | 10x [F52] | 208 | sin dato | INTC está en reserva. Interés del funding a 0 % desde 2026-02-03 [F52] |
+| METAUSDT, NVDAUSDT, GOOGLUSDT | Meta, NVIDIA, Alphabet | 2026-03-26 14:30 / 14:40 / 14:50 [F7] | 10x [F7] | 171 | NVDA: 360 M en 24 h en un fin de semana; capturas de DeFiLlama de 47.6 a 157.4 M [F30] | índice nocturno [VERIFICAR] (§2). KuCoin listó los mismos tickers ese día (14:35): no hay que mezclar fuentes |
+| **QQQUSDT**, SPYUSDT, AAPLUSDT, TSMUSDT | Invesco QQQ, SPDR S&P 500, Apple, TSMC | 2026-04-06 [F8]; hora [VERIFICAR]: las 13:30 salen de un artículo que fecha el lanzamiento en 2025. Binance ajustó los tramos de QQQ y SPY el 2026-04-21 | 10x [F8] | 165 | [VERIFICAR] un resumen da 5.94 bn para QQQ y 1.71 bn para SPY sin periodo claro [F26] | **el sustituto más cercano del US100** |
+| MUUSDT | Micron | 2026-04-07 13:30 [F47] | 10x [F47] | 164 | sin dato | reserva. SNDKUSDT (SanDisk) se lanzó el mismo día, también con 10x |
+| MSFTUSDT, **AVGOUSDT** | Microsoft, Broadcom | 2026-04-20, por tandas (AVGO a las 13:40); anuncio el 2026-04-16 [F9, F53] | 10x [F53] | 155 | sin dato | en la misma tanda entró BABAUSDT. Bybit y KuCoin tienen su propio AVGOUSDT: no hay que mezclar fuentes |
+| AMDUSDT | AMD | 2026-05-06; anuncio el 2026-05-04, junto con QCOM y USAR [F10] | 10x [F10] | 143 | sin dato | |
+| SMHUSDT | VanEck Semiconductor ETF | [VERIFICAR fecha] | [VERIFICAR] | — | captura de DeFiLlama del 2026-10-28: OI ≈ 1.18 M USD y volumen de 30 días ≈ 28 M USD [F54] | reserva; **liquidez baja**. Bybit, HTX y Gate tienen su propio SMHUSDT |
+| ORCLUSDT | Oracle | [VERIFICAR existencia]: "mayo de 2026" [F34], pero el único informe encontrado sobre esa tanda (15-18 de mayo) no nombra ORCLUSDT | [VERIFICAR] | — | sin dato | reserva |
+| NFLXUSDT | Netflix | [VERIFICAR existencia]: solo hay un post de la comunidad en Binance Square y un agregador sin fecha [F48]. KuCoin listó su propio NFLXUSDT el 2026-04-20 | [VERIFICAR] | — | sin dato | reserva |
 
 [CÁLCULO] Las sesiones salen de contar días hábiles desde la fecha de lanzamiento hasta el
 2026-11-27 y restar los festivos NYSE que caen en el tramo (2026-02-16, 04-03, 05-25, 06-19,
@@ -147,8 +166,9 @@ otra cosa.
   (semiconductores 3x) y, desde 2026-08-25 con hasta 20x, SKUU y SKDD (SK Hynix diario) y RAM
   (DRAM apalancado). En la misma tanda entraron DJT y MRNA, que no son ETF apalancados [F15, F20].
 - **Otras acciones de EE. UU.:**
-  - SanDisk (SNDK): 6.87 bn USD en 24 h el 2026-08-19, el contrato con más volumen de Binance ese
-    día, en torno al 22 % del volumen de SanDisk en Nasdaq [F28];
+  - SanDisk (`SNDKUSDT`, desde 2026-04-07 [F47]): 6.87 bn USD en 24 h el 2026-08-19 (captura de
+    las 09:00 UTC), el contrato con más volumen de Binance ese día, en torno al 22 % del volumen de
+    SanDisk en Nasdaq [F28]. Otro medio da 7.38 bn en otra ventana;
   - TEM, MRK, IONQ, MARA y PDD (agosto) [F50];
   - CEG y BAC (octubre) [F34].
 - **ETF de otros países:** EWY y EWJ desde abril [F8]; un ETF del STAR 50 chino en la tanda de ocho
@@ -167,7 +187,7 @@ otra cosa.
 - **[EVIDENCIA] Cuota de Binance:** las fuentes no usan la misma definición de "mercado".
   - 74 % de los perpetuos de ETF en julio, según Binance Research [F26];
   - 76 % de los perpetuos de acciones en julio, según CryptoQuant [F33];
-  - 68.5 % de los perpetuos de RWA en septiembre, según CoinDesk [F32];
+  - 68.5 % de los perpetuos de RWA en septiembre, según CoinDesk [F32] [VERIFICAR: no comprobado];
   - 35.9 % de los perpetuos TradFi en lo que va de 2026, según CoinGecko [F31].
 - **[EVIDENCIA] Frente al mercado subyacente:** CoinGecko estima que este volumen sigue por debajo
   del 1 % del de las bolsas correspondientes [F31].
@@ -184,30 +204,35 @@ otra cosa.
 
 | riesgo | evidencia | qué implica para el bot [OPINIÓN] |
 |---|---|---|
-| **Desacople con el subyacente** | el índice depende de proveedores. El 2026-10-20 Blue Ocean, el ATS nocturno de EE. UU., paró de 23:46 a 02:30 ET; Binance quitó esos datos del cálculo de funding de las 08:00 UTC de **todos** los perpetuos de acciones de EE. UU. [F18] | registrar índice, mark y último precio, no solo velas; marcar las ventanas con incidencias del proveedor |
-| **Gap al reabrir y fines de semana** | con el subyacente cerrado, el mark se limita a una banda (±3 %) frente a un índice que no es de mercado. El 2026-10-17 (sábado) se liquidaron unos **51.6 M USD en ~10 min** en perpetuos de chips; el mark de SOXL en Binance cayó un 5.9 % en la hora, aunque minuto a minuto se mantuvo a menos del 3 % del índice [F20] | ninguna posición TradFi abierta en `NO_TRADING` sin un tope de pérdida que cubra un gap mayor que la banda |
+| **Desacople con el subyacente** | el índice depende de proveedores. El 2026-10-20 Blue Ocean, el ATS nocturno de EE. UU., paró de 23:46 a 02:30 ET; Binance quitó esos datos (≈ 03:46-06:30 UTC del 2026-10-21) del cálculo de funding de las 08:00 UTC de **todos** los perpetuos de acciones de EE. UU., solo en esa liquidación y sin nombrar al proveedor [F18] | registrar índice, mark y último precio, no solo velas; marcar las ventanas con incidencias del proveedor |
+| **Gap al reabrir y fines de semana** | con el subyacente cerrado, el mark se limita a una banda (±3 %) frente a un índice que no es de mercado. El 2026-10-17 (sábado; un medio lo fecha el 10-18) se liquidaron unos **51.6 M USD en ~10 min** desde las 21:22 UTC en perpetuos de chips, sumando varias plataformas (≈ 12.7 M en SOXL; ≈ 74 % largos); el mark de SOXL en Binance cayó un 5.9 % en la hora, aunque minuto a minuto se mantuvo a menos del 3 % del índice [F20] | ninguna posición TradFi abierta en `NO_TRADING` sin un tope de pérdida que cubra un gap mayor que la banda |
 | **Manipulación o iliquidez fuera de horario** | el episodio de SOXL empezó con una venta en Binance que arrastró a otros exchanges, según Tread.fi [F20] | sin entradas en sesiones `NO_TRADING` ni `OVERNIGHT` mientras no haya medición de spread y profundidad |
-| **Binance como contraparte** | 2026-10-29: robo de unos **6.3 bn USD** de hot wallets; depósitos y retiros congelados y reanudados por fases desde 2026-11-01; salida neta de 3.6 bn USD el día de la reapertura [F39] | mantener en Binance solo el capital necesario. Para la decisión de "Binance principal", ver §6 y §12 |
-| **Regulación y acceso** | EEE: desde 2026-07-01 no hay depósitos nuevos, órdenes spot nuevas, altas ni Earn para residentes del EEE [F38] | ver §6 |
-| **Reglas que cambian** | 2026-01-30 funding; 2026-03-31 comisiones; 2026-04-21 tramos de QQQ y SPY; 2026-05-08 EWMA de materias primas; 2026-05-15 índice de META [VERIFICAR]; 2026-09-15 materias primas 24/5; 2026-10-21 exclusión de datos de funding; 2026-10-28 y 11-04 comisiones [F4, F8, F12, F13, F18, F19, F21] | [CÁLCULO] al menos 8 cambios en 10 meses. Un backtest debe partir la historia por régimen de reglas |
-| **Stops que no se disparan** | en Binance Futures el stop se dispara por `MARK_PRICE` o `CONTRACT_PRICE` (`workingType`). Con la protección de precio, si el último y el mark se separan más de un umbral, **el stop puede expirar sin ejecutarse** [F23] | choca con la constitución, principio III (stop protector en el broker). El conector debe detectar stops expirados y cerrar la posición |
+| **Binance como contraparte** | 2026-10-29: robo de unos **6.3 bn USD** de hot wallets (Binance reservó ≈ 6.34 bn; el FBI lo atribuyó a Corea del Norte el 10-31; al principio Binance evitó la palabra "hack"). Depósitos y retiros congelados y reanudados por fases desde el 2026-11-01. Salida neta de 3.64 bn USD de 06:00 a 15:30 UTC del día de la reapertura, según Binance; DefiLlama da 4.05-5.8 bn en 24 h [F39] | mantener en Binance solo el capital necesario. Para la decisión de "Binance principal", ver §6 y §12 |
+| **Regulación y acceso** | EEE: sin licencia MiCA; desde 2026-07-01 hay restricciones para los residentes del EEE (depósitos nuevos, órdenes spot nuevas, altas y Earn, según una fuente de baja calidad) [F38, F56] | ver §6 |
+| **Reglas que cambian** | ≈ 2025-12 órdenes condicionales a `algoOrder`; 2026-01-30 funding; 2026-02-03 interés 0 % en INTC y HOOD; 2026-03-31 comisiones; 2026-04-21 tramos de QQQ y SPY; 2026-05-08 EWMA de materias primas; 2026-05-15 EWMA de acciones [VERIFICAR alcance]; 2026-09-15 materias primas 24/5; 2026-10-21 exclusión puntual de datos de funding; 2026-10-28 y 11-04 comisiones [F4, F8, F12, F13, F18, F19, F21, F51, F52] | [CÁLCULO] al menos 8 cambios en 10 meses, y es un mínimo. Un backtest debe partir la historia por régimen de reglas |
+| **Stops que no se disparan** | en USDⓈ-M el stop es una orden condicional de `POST /fapi/v1/algoOrder` que se dispara por `MARK_PRICE` o `CONTRACT_PRICE` (`workingType`). Con la protección de precio (`priceProtect`), si el último y el mark se separan más de un umbral, **el stop puede expirar sin ejecutarse** (aviso de Binance actualizado el 2022-11-22) [F23, F51]. Por API, `priceProtect` es un parámetro de cada orden que fija el bot; el ajuste de la interfaz no se aplica | choca con la constitución, principio III (stop protector en el broker), pero se puede evitar en código: el conector fija `priceProtect` de forma explícita y usa `algoOrder` (por `/fapi/v1/order` una condicional da `-4120`). Aun así, debe detectar stops expirados o cancelados y cerrar la posición |
 | **Acciones corporativas** | no encontré la política de Binance sobre dividendos y splits en perpetuos de acciones. Hay un precedente: el rebase 1.1x del perpetuo pre-IPO de SpaceX. Bybit congela posiciones y cancela órdenes en los splits [F45] | [VERIFICAR] antes de mantener posiciones en una fecha ex-dividendo o de split |
 | **Doble apalancamiento** | perpetuos sobre ETF apalancados (SOXL, SKUU, SKDD, RAM) con hasta 20x [F15] | excluirlos. Un 3x sobre SOXL equivale a ~9x sobre el índice |
-| **Colisión de tickers** | `SPXUSDT` es el memecoin SPX6900, no el S&P 500 [F41]. La prensa llamó `SANDUSDT` (el ticker de The Sandbox) al perpetuo de SanDisk, que DeFiLlama lista como `SNDKUSDT` [F28] | identificar los instrumentos por los metadatos de `exchangeInfo` y la lista TradFi, nunca por el nombre |
+| **Colisión de tickers** | `SPXUSDT` es el memecoin SPX6900 (75x, lanzado un 10 de diciembre, probablemente de 2024), no el S&P 500 [F41]. La prensa llamó `SANDUSDT` (el ticker de The Sandbox) al perpetuo de SanDisk, que es `SNDKUSDT` [F28, F47]. Además, KuCoin, Bybit, HTX y Gate usan los mismos tickers (`AVGOUSDT`, `SMHUSDT`, `NFLXUSDT`…) para sus propios contratos | identificar los instrumentos por los metadatos de `exchangeInfo` (`contractType`) y la lista TradFi, nunca por el nombre, y no mezclar fuentes de otros exchanges |
 | **Historia corta para backtest** | lanzamientos de enero a mayo de 2026 (§3) | ver §7.4 y §9 |
 
 ## 6. Restricciones por país y acceso
 
 - [EVIDENCIA] **Entidad.** Los perpetuos TradFi los ofrece Nest Exchange Limited (ADGM) a
   "usuarios elegibles" de jurisdicciones permitidas, nunca a personas de EE. UU. [F2, F14, F15].
-- [EVIDENCIA] **Acuerdo previo.** Hay que firmar el acuerdo TradFi-Perps, también por API [F22].
+- [EVIDENCIA] **Acuerdo previo.** Hay que firmar el acuerdo TradFi-Perps, también por API
+  (`POST /fapi/v1/stock/contract`) [F22, F51]. DeFiLlama marca el acceso como "permissioned" [F54].
   - [OPINIÓN] Firmar un contrato es un acto jurídico del usuario. **Ni el bot ni los agentes
     llaman a `POST /fapi/v1/stock/contract`.** Es coherente con los principios III y VI.
-- [EVIDENCIA] **EEE.** Binance retiró su solicitud MiCA en Grecia el 2026-06-24. Desde el
-  2026-07-01 suspendió para los residentes del EEE los depósitos nuevos, las órdenes spot nuevas,
-  las altas y Earn; los retiros siguen abiertos [F38].
+- [EVIDENCIA] **EEE.** Binance retiró su solicitud MiCA en Grecia el 2026-06-24 (lo confirman
+  Bloomberg Law, The Block y Decrypt) [F38, F56]. Desde el 2026-07-01 hay restricciones para los
+  residentes del EEE; los retiros siguen abiertos.
+  - [VERIFICAR] La lista concreta (depósitos nuevos, órdenes spot nuevas, altas y Earn) viene sobre
+    todo de una fuente de baja calidad; otros medios hablan de Francia, Italia, Polonia y España.
+  - [EVIDENCIA] Binance dijo que pediría la licencia en Francia. En octubre de 2026 seguía sin
+    licencia MiCA, y ESMA revisaba que se atendiera a clientes de la UE desde una entidad de Abu
+    Dabi [F56]. No encontré ninguna reanudación hasta noviembre.
   - [VERIFICAR] Las fuentes no aclaran si los derivados quedan incluidos.
-  - [VERIFICAR] No encontré datos posteriores a agosto de 2026.
 - [VERIFICAR] **Otros países.** Reino Unido, Canadá, Países Bajos y Australia aparecen con
   restricciones a derivados, pero solo en fuentes de baja calidad [F44].
 - [OPINIÓN] **Esto es bloqueante para la decisión "Binance como plataforma principal"
@@ -225,11 +250,12 @@ otra cosa.
 
 | lista de `RESUMEN_INVESTIGACION.md` §3 | en Binance | ¿existe? |
 |---|---|---|
-| Núcleo: CFD US100 | QQQUSDT (ETF del Nasdaq-100) | parcial: **no hay perpetuo del índice** |
+| Núcleo: CFD US100 | QQQUSDT (ETF del Nasdaq-100) | parcial: **no encontré perpetuo del índice** (NDX, US100 o NAS100); se confirma en `exchangeInfo` |
 | Sombra: NVDA, AAPL, MSFT, GOOGL, AMZN, TSLA, META, AMD | NVDAUSDT, AAPLUSDT, MSFTUSDT, GOOGLUSDT, AMZNUSDT, TSLAUSDT, METAUSDT, AMDUSDT | sí (§3.2) |
-| Sombra: AVGO | — | no encontrado [VERIFICAR] |
-| Reserva: MU, PLTR, TSM, NFLX, ORCL, INTC | MUUSDT, PLTRUSDT, TSMUSDT, NFLXUSDT, ORCLUSDT, INTCUSDT | sí; algunas fechas [VERIFICAR] |
-| Reserva: SMH | — | no encontrado [VERIFICAR] |
+| Sombra: AVGO | AVGOUSDT | sí, desde 2026-04-20 (§3.2) |
+| Reserva: MU, PLTR, TSM, INTC | MUUSDT, PLTRUSDT, TSMUSDT, INTCUSDT | sí (§3.2) |
+| Reserva: NFLX, ORCL | NFLXUSDT, ORCLUSDT | [VERIFICAR existencia] (§3.2) |
+| Reserva: SMH | SMHUSDT | sí, con liquidez baja; fecha [VERIFICAR] (§3.2) |
 | Excluidos: COIN, MSTR | COINUSDT, MSTRUSDT | existen; siguen excluidos |
 
 ### 7.2 Qué cambia frente al CFD de MT5
@@ -242,7 +268,7 @@ otra cosa.
 | Coste de mantener | swap en el rollover | funding cada 8 h a las 00, 08 y 16 UTC; tope ±2 % por intervalo [F16] |
 | Precio de referencia | precio del CFD del broker (velas de Bid) | último precio del contrato; el mark sale del índice de proveedores y de la EWMA |
 | Apalancamiento | el del broker | 10x en la mayoría (algunos 20x). Nuestro tope sigue en **3x aislado** |
-| Stops | en el servidor de MT5 | `STOP_MARKET` con `workingType`; con la protección de precio, el stop puede expirar [F23] |
+| Stops | en el servidor de MT5 | orden condicional por `algoOrder`, con `workingType` y `priceProtect`; con la protección de precio, el stop puede expirar [F23, F51] |
 | Datos | exportación de MT5 (gratis en demo) | desde el lanzamiento: ≤ 211 sesiones |
 
 [CÁLCULO] **El funding cae dentro de la sesión.** La liquidación de las 16:00 UTC son las
@@ -351,11 +377,17 @@ puestos a mano; son estimaciones.
 - [EVIDENCIA] **Universo actual de la investigación:** 10 símbolos spot (BTC, ETH, BNB, SOL, XRP,
   ADA, DOGE, AVAX, LINK, DOT) más 8 de futuros (TRX, LTC, BCH, NEAR, OP, APT, ARB, SUI), según
   `docs/research/DATA.md`. Los 10 de spot tienen historia en Binance desde 2020-09 o antes.
-- [EVIDENCIA] **Ranking de Kaiko** (Q3 2025, en fuentes secundarias): tras BTC y ETH, XRP y DOGE
-  quedan por delante de SOL y ADA en liquidez [F42]. No encontré un ranking por activo de 2026.
+- [EVIDENCIA] **Ranking de Kaiko** (Q3 2025): es un ranking **compuesto** (seis criterios con igual
+  peso), no de liquidez. BTC queda primero, y ETH y XRP empatan en segundo lugar; las fuentes
+  secundarias se contradicen sobre el resto [F42]. **No sirve como ranking de liquidez en
+  Binance.** No encontré un ranking por activo de 2026.
 - [EVIDENCIA] **Composición del volumen de Binance:**
-  - Binance tenía el 34.58 % del volumen spot en junio de 2026 [F43];
-  - el par con más volumen es USDC/USDT (21.8 % a finales de octubre) [F43];
+  - [VERIFICAR] La cuota de Binance depende de la métrica. El informe mensual de CMC mide el
+    volumen total, no solo el spot (mayo de 2026: 38.57 %, ≈ 1.64 T USD), y la cifra de junio que
+    se citaba (34.58 % del spot) no se pudo confirmar. CoinDesk sitúa la cuota spot de Binance en
+    ~24-27 % (Q2 y julio de 2026) [F43];
+  - el par con más volumen es USDC/USDT (21.8 % a finales de octubre, y los 5 primeros pares suman
+    el 55 %, según CoinPaprika); CoinGecko también lo pone primero [F43];
   - en futuros, 10 de los 15 contratos con más volumen eran TradFi (§4).
 
   **Un ranking ingenuo por volumen saldría lleno de stablecoins y de acciones.**
@@ -374,7 +406,9 @@ puestos a mano; son estimaciones.
    - tokens respaldados por materias primas (PAXG, XAUT);
    - tokens apalancados;
    - bStocks y **todo contrato de la categoría TradFi**, identificado por los metadatos de
-     `exchangeInfo`, nunca por el ticker (§5).
+     `exchangeInfo` (`contractType = TRADIFI_PERPETUAL`), nunca por el ticker (§2, §5). Para los
+     bStocks de spot no hay un marcador equivalente conocido: hace falta una lista explícita
+     [VERIFICAR].
 4. **Métrica:** mediana del volumen diario en USDT del par spot en W. Desempate por la mediana del
    perpetuo.
 5. **Requisito de historia:** ≥ 3 años de spot en Binance para que el walk-forward tenga folds. Los
@@ -389,8 +423,11 @@ Con eso no se elige el universo mirando resultados.
 ### 10.3 Lista provisional [VERIFICAR]
 
 - **Lista:** BTC, ETH, BNB, SOL, XRP, ADA, DOGE, AVAX, LINK y DOT, el universo spot actual.
-- **Candidatos a desplazar** a AVAX, LINK o DOT si la regla los pone por delante: TRX, LTC, BCH y
-  SUI, ya presentes en nuestros datos de futuros.
+- **Candidatos a desplazar** a ADA, AVAX, LINK o DOT si la regla los pone por delante: TRX, LTC,
+  BCH y SUI, ya presentes en nuestros datos de futuros, y otros como ZEC, que aparece en tablas de
+  mercados de Binance.
+- [OPINIÓN] La lista es el universo de la investigación, **no una medición**. Hay que ejecutar la
+  regla de §10.2 con datos reales antes de darla por buena.
 - Recordatorio de `FINAL_REPORT.md`:
   - todos los motores diarios quedaron en nivel C;
   - con 100 USD reales solo caben BTCUSDT y ETHUSDT por minNotional;
@@ -411,16 +448,22 @@ Con eso no se elige el universo mirando resultados.
 
 **Comprobaciones de solo lectura**, desde el PC del usuario o un VPS:
 - `GET /fapi/v1/exchangeInfo`: símbolos TradFi, filtros (paso de precio, cantidad mínima,
-  nocional), tramos y si hay un campo que marque la categoría TradFi. Hay que hacerlo en producción
-  y en Demo Trading (`demo-fapi.binance.com` [VERIFICAR host]) o en el testnet
-  (`testnet.binancefuture.com`, ver `FINAL_REPORT.md` §7(d)).
+  nocional), tramos, y que los símbolos TradFi devuelven `contractType = TRADIFI_PERPETUAL`. Con
+  ese campo se cuenta el catálogo real (§1). Hay que hacerlo en producción y en Demo Trading
+  (`demo-fapi.binance.com`; spot en `demo-api.binance.com`) o en el testnet
+  (`testnet.binancefuture.com`, ver `FINAL_REPORT.md` §7(d)). Los hosts salen del SDK oficial
+  (`common/src/binance_common/constants.py:73-76`) [F51].
 - `GET /fapi/v1/tradingSchedule` en una semana con festivo NYSE: comprobar que el festivo sale como
   `NO_TRADING` y que los cierres a las 13:00 ET acortan la sesión `REGULAR`.
 - `GET /fapi/v1/fundingInfo` y `fundingRate`: intervalos y topes vigentes de QQQUSDT, XAUUSDT y
   CLUSDT, y distribución histórica del funding de las 16:00 UTC.
 - `GET /fapi/v1/commissionRate` (firmado, con la clave en variables de entorno): comisión real
   TradFi del usuario.
-- Fechas sin confirmar: COIN, PLTR, INTC, HOOD, ORCL, NFLX y COPPER. Existencia de AVGO y SMH.
+- Sin confirmar: existencia de ORCLUSDT y NFLXUSDT; fecha y apalancamiento de SMHUSDT; datos de
+  COPPERUSDT; hora de lanzamiento de QQQ, SPY, AAPL y TSM. Las fechas y el apalancamiento de COIN,
+  PLTR, INTC, HOOD, MSFT, AVGO y AMD solo tienen fuentes secundarias.
+- Órdenes condicionales en Demo Trading: que `POST /fapi/v1/algoOrder` acepta `priceProtect` y
+  `workingType=MARK_PRICE`, y qué estado devuelve un stop que expira.
 
 **Preguntas para el usuario:**
 1. ¿Puede tu cuenta de Binance depositar y operar Spot y Futuros USDT-M desde tu país de
@@ -458,9 +501,9 @@ son reproducciones de terceros o material del propio exchange.
 - **F8** QQQ, SPY, AAPL y TSM; tramos de 2026-04-21:
   https://cryptorank.io/news/feed/c82b6-binance-perpetual-futures-qqq-stocks ;
   https://www.onebullex.com/news/articles/binance-futures-adds-spyusdt-perpetual-with-10x-leverage-and-24-7-etf-trading ;
-  https://www.chaincatcher.com/en/article/2259707 ;
-  https://www.kucoin.com/announcement/en-kucoin-futures-will-list-qqqusdt-spyusdt-aaplusdt-tsmusdt-stock-index-perpetual-contracts-2026-04-06
-- **F9** MSFTUSDT:
+  https://www.chaincatcher.com/en/article/2259707 . Se quitó un aviso de KuCoin que se citaba aquí:
+  era el listado propio de KuCoin, no evidencia sobre Binance.
+- **F9** MSFTUSDT (da la fecha del anuncio, 2026-04-16):
   https://www.onebullex.com/news/articles/binance-futures-launches-msftusdt-perpetual-with-10x-leverage-ahead-of-microsoft-earnings
 - **F10** AMD, QCOM y USAR: https://www.techflowpost.com/en-US/newsletter/121566
 - **F11** WTI, Brent y gas natural:
@@ -503,7 +546,8 @@ son reproducciones de terceros o material del propio exchange.
   https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Trading-Schedule ;
   https://developers.binance.com/docs/derivatives/change-log ;
   https://www.theblock.co/news/markets/2025-12-11-binance-api-update-hints-at-stock-perpetual-contracts-as-exchanges-eye-tradfi-markets-382209
-- **F23** Órdenes stop, `workingType` y protección de precio:
+- **F23** Órdenes stop, `workingType` y protección de precio. El primer enlace es de COIN-M, otro
+  producto; para USDⓈ-M, ver F51:
   https://developers.binance.com/docs/derivatives/coin-margined-futures/trade/New-Order ;
   https://www.binance.com/en/blog/futures/what-are-stop-orders-in-binance-futures-2094497753519691034
 - **F24** Volumen de agosto y opciones (The Block, 2026-09-01):
@@ -548,16 +592,18 @@ son reproducciones de terceros o material del propio exchange.
   https://tech-insider.org/binance-eu-exit/
 - **F39** Hackeo de 2026-10-29: https://cryptobriefing.com/binance-safu-partial-deployment-breach/ ;
   https://techcrunch.com/2026/11/01/binance-resumes-withdrawals-following-6-3-billion-breach/ ;
+  https://www.theblock.co/news/business/2026-11-01-binance-sees-3-64-billion-in-outflows-after-reopening-withdrawals-following-record-hack-432259 ;
   https://www.newsbytesapp.com/news/business/binance-resumes-withdrawals-after-major-hack/story
 - **F40** Datos públicos: https://github.com/binance/binance-public-data/ ;
   https://huggingface.co/datasets/rogerdehe/klines-binance
 - **F41** SPXUSDT = SPX6900:
   https://crypto.news/binance-will-launch-spx6900-on-usdt-perpetual-contract-on-dec-10/
-- **F42** Kaiko Q3 2025 (secundarias):
+- **F42** Kaiko Q3 2025 (research.kaiko.com; y dos fuentes secundarias que se contradicen):
   https://www.kucoin.com/news/flash/xrp-ranks-second-in-kaiko-s-q3-2025-crypto-asset-report-outperforms-solana-and-dogecoin ;
   https://www.newsbtc.com/news/dogecoin-and-xrp-beat-out-cardano-and-solana-to-secure-new-milestone
-- **F43** Cuota spot y pares: https://s3.coinmarketcap.com/uploads/CMC_Monthly_Exchange_Report_June.pdf ;
-  https://coinpaprika.com/exchange/binance
+- **F43** Cuota y pares: https://s3.coinmarketcap.com/uploads/CMC_Monthly_Exchange_Report_June.pdf
+  (volumen total, no solo spot); https://coinpaprika.com/exchange/binance ; cuota spot de CoinDesk
+  (Q2 y julio de 2026, vía buscador)
 - **F44** Países restringidos (fuente de baja calidad):
   https://www.datawallet.com/crypto/binance-restricted-countries
 - **F45** Acciones corporativas:
@@ -565,9 +611,26 @@ son reproducciones de terceros o material del propio exchange.
   https://www.bybit.com/en/help-center/article/Stock-Splits-and-Reverse-Stock-Splits-for-TradFi-Perpetual-Contracts
 - **F46** FAQ de Demo Trading de Binance (no confirma TradFi) [VERIFICAR]:
   https://www.binance.com/es/support/faq/9be58f73e5e14338809e3b705b9687dd
-- **F47** MUUSDT (agregador) [VERIFICAR]: https://www.chaincatcher.com/en/article/2256640
+- **F47** MUUSDT y SNDKUSDT (agregador): https://www.chaincatcher.com/en/article/2256640
 - **F48** NFLXUSDT y otros (agregador, sin fecha) [VERIFICAR]: https://en.bitcoinsistemi.com/?p=191969
 - **F49** Ocho perpetuos TradFi del 2026-07-02, con un ETF del STAR 50 (agregador):
   https://onekey.so/blog/ecosystem/binance-lists-8-new-tradfi-perpetual-contracts-us-equities-meet-the-50-etf-in-crypto-style-futures-20260702170519/
 - **F50** TEM, MRK, IONQ, MARA y PDD (agregador):
   https://onekey.so/blog/ecosystem/binance-lists-five-us-stock-related-perpetual-contracts-covering-tem-mrk-ionq-mara-and-pdd-20260828171920/
+- **F51** SDK oficial de Binance, leído como datos: https://github.com/binance/binance-connector-python ,
+  commit `da0538e` (2026-11-30). Archivos citados: `CHANGELOG.md`, `market_data_api.py`,
+  `trade_api.py`, `enums.py` y `exchange_information_response_symbols_inner.py` del cliente de
+  futuros USDⓈ-M, y `common/src/binance_common/constants.py`
+- **F52** INTC, HOOD, COIN y PLTR, e interés 0 % de INTC y HOOD (agregadores; MEXC y PANews):
+  https://www.chaincatcher.com/en/article/2241905
+- **F53** MSFT, AVGO y BABA (2026-04-20): https://www.techflowpost.com/en-US/newsletter/119989 ;
+  https://en.bloomingbit.io/feed/news/110112 ;
+  https://defillama.com/rwa/perps/contract/binance%3Aavgousdt
+- **F54** SMHUSDT en Binance (DeFiLlama; también lo lista Coinalyze como `binance/smhusdt_perp`):
+  https://defillama.com/rwa/perps/contract/binance%3Asmhusdt
+- **F55** Binance Academy, "How to Trade Stock Perpetual Contracts on Binance" (academy.binance.com,
+  ≈ abril de 2026; leída en el índice del buscador)
+- **F56** EEE después de julio: retirada en Grecia (Bloomberg Law, The Block y Decrypt); ESMA y la
+  entidad de Abu Dabi (PYMNTS, 2026-10-01; Cointelegraph). URL no recogidas: buscar por medio y fecha
+- **F57** Condicionales por `/fapi/v1/order` devuelven `-4120`:
+  https://github.com/nautechsystems/nautilus_trader/issues/3287
