@@ -1,0 +1,29 @@
+# Contexto de build de deploy/Dockerfile: el contexto es la raíz del repo y el Dockerfile hace
+# `COPY . .`. Esto es una LISTA BLANCA: la imagen solo recibe lo que el bot necesita para correr.
+# Todo lo demás queda fuera; sobre todo, cualquier .env con claves de Binance (constitución,
+# principio VI). Las claves llegan al contenedor solo en tiempo de ejecución, por `env_file`.
+#
+# Si el bot empieza a necesitar otra carpeta, añádela con "!" en el bloque 2 y actualiza
+# tests/deploy/test_dockerignore.py.
+
+# 1. Excluir todo.
+*
+
+# 2. Lo único que entra en la imagen.
+!requirements.txt
+!requirements-research.txt
+!apps
+!core
+!config
+
+# 3. Nunca en la imagen, aunque esté dentro de una carpeta permitida.
+#    Van al final porque en .dockerignore gana el último patrón que coincide.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/id_rsa*
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
