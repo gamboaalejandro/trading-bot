@@ -266,7 +266,7 @@ Las rutas de esta tabla cuelgan de `TA/tradingagents/` salvo que se indique otra
 | Open interest, ratio long/short, liquidaciones, basis y precios mark/index | no | contexto de apalancamiento y de squeezes |
 | Profundidad y spread del libro; comisiones reales | no | puertas de coste |
 | Anuncios de Binance (listados, delistings, mantenimiento) | no | riesgo de evento propio del exchange |
-| Noticias cripto especializadas | no | el News Analyst queda sesgado hacia la macro de EE. UU. |
+| Noticias cripto especializadas | no | el News Analyst solo tiene noticias por ticker de Yahoo y 5 búsquedas fijas de macro global (§2.2); ninguna fuente cripto |
 | Fear & Greed, métricas on-chain, dominancia de BTC, desbloqueos de tokens | no | sentimiento y flujos propios de cripto |
 | Benchmark cripto (BTC o una cesta) | `SPY` por defecto | métrica de evaluación correcta |
 
