@@ -70,10 +70,10 @@ TradingAgents. Completa `01_auditoria_tradingagents_v071.md` (auditoría del có
 
 | Aspecto | Qué consta | Etiqueta |
 |---|---|---|
-| Autores y versiones | Xiao, Sun, Luo y Wang (UCLA, MIT y Tauric Research). v1 del 2024-12-28; v6 del 2025-04-15. | [EVIDENCIA: listado de arXiv vía buscador] |
+| Autores y versiones | Xiao, Sun, Luo y Wang (UCLA, MIT y Tauric Research). v1 del 2024-12-28; v6 del 2025-04-15. alphaXiv muestra además una v7 (2412.20138v7) que no se revisó [VERIFICAR]. | [EVIDENCIA: listado de arXiv vía buscador] |
 | Qué evalúa | El grafo multiagente decide a diario comprar, vender o mantener acciones de EE. UU. | [EVIDENCIA] |
 | Activos | La tabla de resultados cubre **3 acciones: AAPL, GOOGL y AMZN**. El texto describe un dataset con más empresas (Apple, Nvidia, Microsoft, Meta, Google…). | [EVIDENCIA, resúmenes] |
-| Periodo | Los resúmenes hablan de **datos de enero a marzo de 2024 y simulación de junio a noviembre de 2024**. La réplica de dev.to usa del 2024-06-19 al 2024-11-19 (unas 105 sesiones). Una tabla de revisión de la literatura lo clasifica como "3 meses, 3 acciones". | [VERIFICAR en el PDF y la fuente de la tabla] |
+| Periodo | **Ambiguo.** Según el buscador, el texto del paper da del 1 de enero al 29 de marzo de 2024; otros resúmenes hablan de una simulación de junio a noviembre de 2024. La réplica de dev.to usa del 2024-06-19 al 2024-11-19 (unas 105 sesiones). Una tabla de revisión de la literatura lo clasifica como "3 meses, 3 acciones". | [VERIFICAR en el PDF y la fuente de la tabla] |
 | Métricas | Rentabilidad acumulada (CR), rentabilidad anualizada (ARR), Sharpe (SR) y drawdown máximo (MDD). | [EVIDENCIA] |
 | Baselines | Comprar y mantener (B&H), MACD, KDJ+RSI, ZMR (reversión a la media) y cruce de SMA. | [EVIDENCIA: §5.1, citado por el buscador] |
 | Resultado publicado | CR del 26.62 % (AAPL), 24.36 % (GOOGL) y 23.21 % (AMZN). SR de 8.21, 6.39 y 5.60. MDD entre 0.91 % y 2.11 %. | [EVIDENCIA: pith.science y tauric.ai, vía buscador] |
@@ -86,9 +86,12 @@ TradingAgents. Completa `01_auditoria_tradingagents_v071.md` (auditoría del có
    paper atribuye en una nota el Sharpe más alto a una ventana "con pocos retrocesos" (consultance.ai)
    [EVIDENCIA secundaria; VERIFICAR]. El paper no da el número de operaciones [VERIFICAR].
 2. **El baseline es dudoso.**
-   - Un blog recalculó B&H de AAPL en esa ventana: **+9.12 %**, frente al **−5.23 %** del paper.
-     Si es cierto, la ventaja sobre B&H en AAPL está inflada en unos 14 pp [CÁLCULO: 9.12 − (−5.23)
-     = 14.35]. Es un blog, no una réplica formal [EVIDENCIA secundaria; VERIFICAR].
+   - Un blog recalculó B&H de AAPL: **+9.12 %**, frente al **−5.23 %** del paper. Si es cierto, la
+     ventaja sobre B&H en AAPL está inflada en unos 14 pp [CÁLCULO: 9.12 − (−5.23) = 14.35]. Es un
+     blog, no una réplica formal [EVIDENCIA secundaria; VERIFICAR].
+   - [CÁLCULO] Pero el +9.12 % corresponde a la ventana del 2024-06-19 al 2024-11-19
+     (226.83 / 207.88). Si la ventana del paper es enero-marzo de 2024, el blog compara periodos
+     distintos y **los 14 pp no se sostienen**. Depende de aclarar la ventana.
    - No pude recalcularlo: las APIs de datos están bloqueadas.
 3. **No hay costes ni repetición** (con otras semillas o en otros periodos) [VERIFICAR].
 4. **Look-ahead del modelo.**
@@ -118,15 +121,15 @@ TradingAgents. Completa `01_auditoria_tradingagents_v071.md` (auditoría del có
 
 | Fuente | Qué hicieron | Resultado | Etiqueta |
 |---|---|---|---|
-| **The Alpha Illusion** (arXiv 2605.16895, mayo de 2026) | Réplica de TradingAgents y QuantAgent durante **1 año**, con cartera equiponderada de TSLA, NVDA, KO, XOM y MSTR, 100 000 USD y costes que incluyen comisión y **tokens**. | B&H termina en 104.8k. TradingAgents, en **106.4k bruto y 102.3k neto**. QuantAgent, en 81.4k / 77.9k. **B&H neto supera a ambos en 4 de 5 tickers**; la excepción es MSTR, donde B&H cayó un −48.31 %. | [EVIDENCIA, resumen de figura vía buscador; VERIFICAR tablas] |
+| **The Alpha Illusion** (arXiv 2605.16895, mayo de 2026) | Réplica de TradingAgents y QuantAgent durante **1 año**, con cartera equiponderada de TSLA, NVDA, KO, XOM y MSTR, 100 000 USD y costes que incluyen comisión y **tokens**. | B&H termina en 104.8k. TradingAgents, en **106.4k bruto y 102.3k neto**. QuantAgent, en 81.4k / 77.9k. **B&H neto supera a ambos en 4 de 5 tickers**; la excepción es MSTR, donde B&H cayó un −48.31 %. | [EVIDENCIA, alphaXiv: se confirman el periodo 2025-2026, la cartera, los 100 000 USD, el neto con comisión, tokens, spread e impacto, y que TradingAgents queda por debajo de B&H en 4 de 5 (alphaXiv da un Sharpe de 0.43 → 0.22; VERIFICAR qué compara). Las cifras en miles no aparecieron: VERIFICAR] |
 | ídem | — | Neto, TradingAgents queda −2.5k frente a B&H. La fricción le cuesta 4.1k (4.1 % del capital al año). | [CÁLCULO sobre las cifras anteriores] |
 | ídem | Postura | El alpha publicado no debe tratarse como evidencia de despliegue mientras no supere pruebas de integridad temporal, fricciones, robustez contrafactual, incertidumbre del Sharpe en ventanas cortas y *narrative fitting*. Propone un protocolo mínimo de reporte (P1-P6). | [EVIDENCIA, resumen] |
 | **FINSABER** (arXiv 2505.07078, KDD 2026) | Backtest 2004-2024 con más de 100 símbolos, controlando supervivencia, look-ahead y data snooping. | Las ventajas publicadas "se deterioran significativamente" al ampliar el universo y el periodo. Las estrategias LLM son **demasiado conservadoras en mercados alcistas y demasiado agresivas en bajistas**. | [EVIDENCIA, resumen] |
-| **Profit Mirage** (arXiv 2510.07920) | Agentes evaluados antes y después del corte de entrenamiento; FinLake-Bench con 2 000 preguntas históricas. | Los beneficios **se desploman al pasar el corte**: incluso el mejor agente pierde la mitad. Lo atribuyen a la fuga de información dentro del propio LLM. | [EVIDENCIA, resumen; VERIFICAR la métrica del 50 %] |
+| **Profit Mirage** (arXiv 2510.07920) | Agentes evaluados antes y después del corte de entrenamiento; FinLake-Bench con 2 000 preguntas históricas. | Los beneficios **se desploman al pasar el corte**: incluso el mejor agente pierde la mitad. Lo atribuyen a la fuga de información dentro del propio LLM. Además, GPT-4o acierta más del 85 % de FinLake-Bench, lo que se lee como memorización. | [EVIDENCIA, extractos de arXiv 2510.07920 (2025-10-09)] |
 | **KTD-Fin / From Knowing to Doing** (arXiv 2605.28359) | CSI300, 2024-2026, con ticker y fecha enmascarados; atribución estilo Barra. | La mayor parte del rendimiento es **exposición pasiva a mercado y estilos**. Según un resumen de terceros, 9 de 10 agentes tienen alpha de selección negativo. Los modelos de factores de Qlib tuvieron mejor riesgo/rendimiento. | [EVIDENCIA; el 9/10 y lo de Qlib, VERIFICAR] |
 | **Gençay** (arXiv 2608.27734) | Descubrimiento de estrategias con LLM, con fuga imposible por construcción y deflación por número de ensayos. Dos universos, dos modelos, hasta 100 candidatos y 5 repeticiones. | **Un oráculo con look-ahead plantado (Sharpe 35) sobrevive al DSR y al PBO.** Ninguna estrategia descubierta por el LLM quedó certificada; solo las primas de riesgo pasivas pasaron. | [EVIDENCIA, resumen] |
 | **Hard to Fool** (arXiv 2611.06607) | Bucle de investigación con LLM acotado: el modelo propone datos, no código; el holdout se gasta una vez; se rechazan hipótesis duplicadas. Unas dos docenas de campañas. | Su salida más común es **un "no" bien documentado**. | [EVIDENCIA, resumen] |
-| **Trading Agents or Market Crashers?** (arXiv 2609.19705) | Auditoría FARSIGHT de 15 esquemas académicos. | 12 de 15 fallan al menos una métrica de robustez y los 15 tienen al menos una debilidad de seguridad. **Ninguno de los 7 con código publicado aplica stop-loss ni límite de posición fuera del LLM.** Conclusión: "estos controles pertenecen fuera del modelo". | [EVIDENCIA, resumen] |
+| **Trading Agents or Market Crashers?** (arXiv 2609.19705) | Auditoría FARSIGHT de 15 esquemas académicos. | 12 de 15 fallan al menos una métrica de robustez y los 15 tienen al menos una debilidad de seguridad. **Ninguno de los 7 con código publicado aplica stop-loss ni límite de posición fuera del LLM.** Conclusión: "estos controles pertenecen fuera del modelo". | [EVIDENCIA: el SoK existe (2026-09-17) y evalúa robustez y seguridad. VERIFICAR: en la verificación no aparecieron ni el 12/15 ni el 0/7] |
 | **TradeTrap** (arXiv 2512.02261) | Perturbaciones aisladas por componente en backtest. | Perturbaciones pequeñas se propagan: concentración extrema, exposición desbocada y drawdowns. Un resumen da rentabilidad del 7.81 % → 0.89 % y Sharpe de 5.72 → 0.29. | [EVIDENCIA; cifras, VERIFICAR] |
 | **Poisoning Agentic Alpha** (arXiv 2608.24069) | Ataques por rol a una cadena de analista, investigador, trader y gestor de riesgo, **la estructura de TradingAgents**: noticias envenenadas, inyección en posts, investigador adversario y *jailbreak* del gestor de riesgo. | Con solo un **10 % de inputs envenenados**, cambia la percepción del sistema. Según un trabajo posterior, ninguna arquitectura es robusta por sí misma. | [EVIDENCIA, resumen] |
 | **Adversarial News** (arXiv 2601.13082) | Titulares manipulados con homoglifos y texto oculto. | Alrededor de un −3 % de rentabilidad tras un solo día de noticias adversarias, en una simulación de 14 meses. | [EVIDENCIA; VERIFICAR] |
@@ -146,12 +149,12 @@ TradingAgents. Completa `01_auditoria_tradingagents_v071.md` (auditoría del có
 
 | Evaluación | Mercado y duración | Resultado | Etiqueta |
 |---|---|---|---|
-| **DeepFund**, "Time Travel is Cheating" (arXiv 2505.11065, NeurIPS 2025) | Acciones; **24 días** en vivo. | **Solo Grok 3 mini Beta acabó en positivo (+1.1 %)**. Los demás tuvieron pérdidas netas, incluidos DeepSeek-V3 y Claude 3.7 Sonnet. | [EVIDENCIA, resumen] |
-| **LiveTradeBench** (arXiv 2511.03628) | Acciones de EE. UU. y Polymarket; **50 días** en vivo; 21 LLM. | **Un buen puesto en LMArena no implica mejores resultados.** Un resumen de terceros da ρ ≈ 0.05 en acciones, ρ ≈ −0.38 en Polymarket y una correlación del Sharpe entre los dos mercados ≈ 0. | [EVIDENCIA; las ρ, VERIFICAR] |
+| **DeepFund**, "Time Travel is Cheating" (arXiv 2505.11065, NeurIPS 2025, Datasets & Benchmarks) | Acciones; **24 días** en vivo [VERIFICAR]. | **Solo Grok 3 mini Beta acabó en positivo (+1.1 %)** [VERIFICAR]. Los demás tuvieron pérdidas netas, incluidos DeepSeek-V3 y Claude 3.7 Sonnet. | [EVIDENCIA, resumen: las pérdidas de DeepSeek-V3 y Claude 3.7 Sonnet. Los 24 días y el +1.1 % no aparecieron en la verificación] |
+| **LiveTradeBench** (arXiv 2511.03628) | Acciones de EE. UU. y Polymarket; **50 días** en vivo; 21 LLM. | **Un buen puesto en LMArena no implica mejores resultados.** Un resumen de terceros da ρ ≈ 0.05 en acciones, ρ ≈ −0.38 en Polymarket y una correlación del Sharpe entre los dos mercados ≈ 0. | [EVIDENCIA: resumen de arXiv y alphaXiv (Yu, Li y You, noviembre de 2025)] |
 | **AI-Trader** (arXiv 2512.10971) | Acciones de EE. UU., acciones A de China y cripto, en vivo; 6 LLM. | La capacidad general **no se traslada** al trading. La mayoría logra rentabilidades pobres y gestiona mal el riesgo; el control de riesgo decide la robustez. Un resumen da −18.63 % para Gemini en cripto. | [EVIDENCIA; cifra, VERIFICAR] |
 | **Agent Market Arena** (arXiv 2510.11695) | Acciones (TSLA…) y cripto (BTC, ETH) en vivo; unos 2 meses, según el resumen. | Es el más favorable: los agentes **a menudo baten a B&H** y la arquitectura pesa más que el modelo. Pero los resultados varían mucho por activo; un agente tipo hedge fund perdió en BTC. Ejemplo: InvestorAgent con GPT-4.1 logró +40.83 % y Sharpe 6.47 en TSLA. | [EVIDENCIA secundaria; VERIFICAR] |
-| **Alpha Arena, temporada 1** (nof1; del 2025-10-18 al 2025-11-03) | **Perpetuos cripto en Hyperliquid**; 6 modelos con 10 000 USD reales cada uno; mismo prompt y mismos datos. | Qwen3 Max **+22.3 %** y DeepSeek V3.1 **+4.89 %**. Claude Sonnet 4.5 ≈ −42 % (5 799 USD), Grok 4 ≈ −58 % (4 208 USD), Gemini 2.5 Pro −56.71 % y GPT-5 entre −59 % y −63 % según el medio. | [EVIDENCIA, prensa; VERIFICAR: nof1 no publicó una clasificación oficial] |
-| ídem | — | Media simple de los 6: **≈ −32 %** [CÁLCULO]. Según Datawallet, el apalancamiento llegó a 12-17x (por ejemplo, Qwen3 Max 16.7x con 1 565 USD en comisiones) [VERIFICAR]. | — |
+| **Alpha Arena, temporada 1** (nof1; del 2025-10-18 al 2025-11-03) | **Perpetuos cripto en Hyperliquid**; 6 modelos con 10 000 USD reales cada uno; mismo prompt y mismos datos. | Qwen3 Max **+22.3 %** (12 231.82 USD) y DeepSeek V3.1 **+4.89 %**; **4 de 6 con pérdidas**. Para Claude Sonnet 4.5 y Grok 4 hay dos series: ≈ −42 % y ≈ −58 % (5 799 y 4 208 USD, según forklog) o −30.81 % y −45.3 % (según iWeaver). Gemini 2.5 Pro −56.71 % y GPT-5 entre −59 % y −63 % según el medio. | [EVIDENCIA, prensa: Qwen y "4 de 6". VERIFICAR el resto: nof1 no publicó una clasificación final] |
+| ídem | — | Media simple de los 6: **≈ −32 %** con la primera serie y **≈ −28 %** con la segunda [CÁLCULO]. Según Datawallet, el apalancamiento llegó a 12-17x (por ejemplo, Qwen3 Max 16.7x con 1 565 USD en comisiones) [VERIFICAR]. | — |
 | ídem | Lo que reconoce nof1 | Sesgo del prompt, muestra pequeña, **falta de rigor estadístico** y periodo corto. Los buenos resultados "pueden deberse a la suerte". Una sola ejecución no declara al mejor modelo. Además, las primeras pruebas "murieron por costes": muchas idas y vueltas, ganancias pequeñas y comisiones mayores que el edge. | [EVIDENCIA, recogido por forklog y moby.win; VERIFICAR la redacción] |
 | **Alpha Arena, temporada 1.5** (desde el 2025-11-19; acciones de EE. UU.) | 4 formatos de competición. | Ganó el "modelo misterioso" (Grok 4.20), con un +12 % de media; después GPT-5.1 y Gemini 3. Qwen3 Max, campeón de la temporada 1, perdió en los 4 formatos. Una fuente dice que **solo 6 de 32 entradas acabaron en positivo**. | [EVIDENCIA, prensa; VERIFICAR] |
 | **Flotas en producción** (arXiv 2609.05663; "seis meses" según el título, de junio a agosto de 2026 según Hugging Face [VERIFICAR]) | 3 505 vaults en Base y entre 500 y 599 agentes en **perpetuos de Hyperliquid**. | **Sin edge direccional.** La flota DXAP no es rentable y queda por detrás de un benchmark minorista equivalente de Hyperliquid: 41 % frente a 50 % de idas y vueltas ganadoras. **Apalancamiento mediano de 5x en todos los sextiles de volatilidad**, determinado sobre todo por un control de riesgo de la interfaz, no por el texto de la estrategia. Una posición de ese control con el 11 % del libro concentra el 62 % de las liquidaciones. Los modelos punteros son estadísticamente indistinguibles en 416 escenarios repetidos. Los autores recomiendan poner un bracket en la ruta de la orden y escalar el apalancamiento con la volatilidad realizada. | [EVIDENCIA, resumen] |
@@ -163,7 +166,7 @@ Error estándar del Sharpe anualizado con rendimientos iid (Lo 2002). La fórmul
 | Evaluación | Observaciones | Error estándar del Sharpe anual | IC95 |
 |---|---|---|---|
 | Alpha Arena T1 | 17 días (cripto, 365 al año) | 4.63 | ±9.1 |
-| DeepFund | 24 sesiones | 3.24 | ±6.4 |
+| DeepFund | 24 sesiones [VERIFICAR] | 3.24 | ±6.4 |
 | Agent Market Arena (Sharpe 6.47) | ~42 sesiones | ≈ 2.5 | ≈ ±5 |
 | LiveTradeBench | 50 sesiones | 2.24 | ±4.4 |
 | Paper de TradingAgents (Sharpe 0 / 8.21) | ~105 sesiones | 1.55 / 1.65 | ±3.0 / ±3.2 |
@@ -183,7 +186,7 @@ Error estándar del Sharpe anualizado con rendimientos iid (Lo 2002). La fórmul
 | **Glasserman y Lin** (arXiv 2309.17322) | Separan el look-ahead del **efecto distracción**: lo que el modelo sabe de la empresa empeora la lectura del sentimiento. Anonimizar los titulares mejoró el backtest dentro de muestra con GPT-3.5; los autores sugieren que también puede ayudar fuera de muestra. | [EVIDENCIA, resumen] |
 | **Lopez-Lira, Tang y Zhu**, "The Memorization Problem" (arXiv 2504.14765) | Los LLM recuerdan **valores exactos** de variables económicas anteriores a su corte e identifican casi perfectamente la fecha de portadas importantes. **Ocultar fechas y entidades no basta**: reconstruyen la entidad con muy poco contexto. Antes del corte no se puede distinguir predicción de memoria. | [EVIDENCIA, resumen] |
 | **Gao, Jiang y Yan** (arXiv 2512.23847) | Test estadístico (*Lookahead Propensity*): el poder predictivo se amplifica en los pares empresa-fecha más probables en el entrenamiento y **pierde significación después del corte**. | [EVIDENCIA, resumen] |
-| **FinCAD**, "Summoning the Oracle to Slay It" (arXiv 2605.24564) | "Look-ahead paramétrico": un modelo con corte en 2025 ya "sabe" 2010-2020. La corrección en inferencia reduce hasta un **67.1 %** los rendimientos de backtest en fechas memorizadas. En 11 LLM sobre el S&P 500, la correlación de Spearman entre los rankings de Sharpe dentro y fuera de muestra pasa de 0.779 a 0.846. | [EVIDENCIA, resumen] |
+| **FinCAD**, "Summoning the Oracle to Slay It" (arXiv 2605.24564) | "Look-ahead paramétrico": un modelo con corte en 2025 ya "sabe" 2010-2020. La corrección en inferencia reduce hasta un **67.1 %** los rendimientos de backtest en fechas memorizadas; esa cifra sale de cinco LLM de 7-14B sobre cinco megacaps. En 11 LLM, la correlación de Spearman entre los rankings de Sharpe dentro y fuera de muestra pasa de 0.779 a 0.846. | [EVIDENCIA, resumen. Que sea "sobre el S&P 500" no aparece en lo consultado: VERIFICAR] |
 | **FinDendro**, "LLMs Don't Know What They Know" (arXiv 2611.06808) | En la mayoría de modelos punteros, lo que el modelo dice saber **subestima lo que sabe**. **Ni la autodeclaración, ni las instrucciones, ni el corte declarado certifican** que un backtest dentro de la ventana de entrenamiento esté libre de fuga: hay que medirlo con su comportamiento. | [EVIDENCIA, resumen] |
 | **ExAnte** (arXiv 2505.19533) | Con prompts que imponen la fecha de corte, los LLM siguen usando conocimiento posterior. | [EVIDENCIA, resumen] |
 | **Profit Mirage** (arXiv 2510.07920) | Ver §2: el beneficio se desploma al pasar el corte. | [EVIDENCIA, resumen] |
@@ -203,7 +206,7 @@ Error estándar del Sharpe anualizado con rendimientos iid (Lo 2002). La fórmul
    construcción: velas cerradas, inputs fechados y archivados y test de truncado.
 4. **TradFi es el caso peor** [OPINIÓN]. Las grandes tecnológicas de EE. UU. son las entidades más
    memorizadas:
-   - FinCAD mide el sesgo en megacaps y en el S&P 500;
+   - FinCAD mide el sesgo en megacaps;
    - el efecto crece en los pares empresa-fecha más presentes en el entrenamiento (2512.23847).
 
 ## 5. Qué está demostrado y qué no
@@ -283,22 +286,34 @@ Y ese valor también hay que medirlo.
   - Si se añade, sería un enum `REDUCE` que el motor de riesgo traduce a un multiplicador fijo de
     `config/risk_limits.yml` (por ejemplo, el modo "mitad de riesgo"). El número nunca lo da el
     LLM.
-  - Cuenta como ensayo aparte y pasa el Constitution Check del principio III.
+  - Aun así, es un camino por el que el LLM, y el texto externo que lee, cambia el tamaño, aunque
+    solo a la baja. Ese multiplicador es el del drawdown del 10 % y se aplica a toda la cartera a
+    través del kill-switch (`config/risk_limits.yml:23-26`; `apps/live/kill_switch.py:498`;
+    `apps/live/portfolio_executor.py:236`): una noticia sobre una moneda podría bajar el riesgo de
+    todas, y no está definido cómo se acumula con el drawdown. Es limítrofe con el principio III.
+  - Cuenta como ensayo aparte, con diseño propio, y pasa el Constitution Check del principio III.
 - **Efecto:**
   - **Fase 1 (sombra):** ninguno.
   - **Fase 2:** solo si pasa la prueba preregistrada (§6.6). Bloquea **entradas nuevas** en la
     dirección vetada. Nunca cierra posiciones, nunca mueve stops, nunca amplía nada.
+  - **Cómo se implementa** (doc 04 §1.2): como una máscara **posterior** al dimensionado que solo
+    impide aumentar la exposición larga. Poner a cero la señal antes de dimensionar haría que el
+    objetivo de volatilidad reescalara las demás monedas: un texto externo **agrandaría** posiciones
+    ajenas.
 - **Qué pasa si falla** (precisa el doc 02, §7.2): la política tiene que coincidir con la
   configuración que pasó el gate.
   - Si el gate se pasó **sin** veto, la caída del comité deja el sistema en la configuración
     validada: se opera sin veto y salta una alerta. Así una API externa no se convierte en un punto
     único de fallo.
-  - Si el veto **forma parte** de lo validado, la caída bloquea las entradas nuevas, igual que un
-    calendario desactualizado.
+  - Si el veto **forma parte** de lo validado, o si la estrategia base no pasó el gate por sí sola,
+    la caída bloquea las entradas nuevas, igual que un calendario desactualizado.
+  - Hoy todo el cripto diario está en nivel C (`FINAL_REPORT.md` §0), así que la única opción
+    aplicable sería esta última.
 - **Coste:**
   - **Llamadas** [CÁLCULO]:
-    - unas 17 por decisión cripto (mínimo 14, máximo ≈ 55, más las reflexiones; doc 01, §3.2);
-    - con 10 monedas, **≈ 170 llamadas al día**.
+    - unas 15-17 por decisión cripto con 3 analistas (desde 11 si ningún analista llama a
+      herramientas; máximo ≈ 55, más las reflexiones; doc 01, §3.2);
+    - con 10 monedas, **≈ 150-170 llamadas al día**.
   - **USD:**
     - el doc 01 (§3.4) estima ≈ 0.05-0.36 USD por decisión, es decir ≈ 15-107 USD al mes, según los
       modelos;
@@ -440,9 +455,11 @@ Y ese valor también hay que medirlo.
    | 30 % | 0.2 R | 221 | 516 | 737 |
    | 30 % | 0.3 R | 99 | 229 | 328 |
 
-   - **Con 5 señales al día:**
-     - un efecto de 0.2 R necesita unos **194 días**;
-     - uno de 0.1 R, unos **2.1 años**.
+   - **Plazos con la frecuencia real de los motores** (doc 04 §4.5): con ≈ 2.05 entradas al día
+     (TREND), un efecto de 0.2 R necesita unos **470 días** y uno de 0.1 R unos **5.2 años**; con
+     ≈ 1.29 al día (BRK4H), unos 750 días y 8.2 años.
+   - Esas frecuencias cuentan cada orden, rebalanceos y stops incluidos
+     (`apps/research/engine/portfolio_bt.py:282`), así que **los plazos reales serán más largos**.
    - Como las 10 monedas están correlacionadas, la N efectiva es menor y hacen falta más días
      [OPINIÓN].
    - **No se activa antes de alcanzar la N preregistrada**: nada de mirar los resultados a mitad de
@@ -498,7 +515,7 @@ lo que pide la evidencia externa:
 
 ## 7. Pendiente de verificar
 
-- [VERIFICAR] **Paper de TradingAgents, en el PDF (v6):**
+- [VERIFICAR] **Paper de TradingAgents, en el PDF (v6 y v7):**
   - ventana exacta: ¿ene-mar o jun-nov de 2024?;
   - modelos usados y su corte de entrenamiento;
   - si descuenta costes;
@@ -508,12 +525,13 @@ lo que pide la evidencia externa:
 - [VERIFICAR] **The Alpha Illusion:** tablas por ticker, Sharpe bruto y neto, ventana y definición de
   P1-P6. El arnés está en `github.com/hj1650782738/Trading`.
 - [VERIFICAR] **Alpha Arena:**
-  - cifras finales de la temporada 1;
+  - cifras finales de la temporada 1: hay dos series para Claude y Grok;
   - el "6 de 32" de la temporada 1.5;
   - si existe una temporada 2 en 2026: no encontré resultados.
   - nof1 no publicó una clasificación oficial.
-- [VERIFICAR] **Resúmenes de terceros:** las cifras de StockBench, AI-Trader, LiveTradeBench, KTD-Fin
-  y TradeTrap.
+- [VERIFICAR] **Resúmenes de terceros:** las cifras de StockBench, AI-Trader, KTD-Fin y TradeTrap;
+  los 24 días y el +1.1 % de DeepFund; el 12/15 y el 0/7 de FARSIGHT (2609.19705); las cifras de
+  Agent Market Arena.
 - [VERIFICAR] **Calibración:** no encontré ningún estudio que mida si las calificaciones de agentes LLM
   están calibradas (N4).
 - [VERIFICAR] **Veto LLM:** tampoco encontré uno que pruebe, con preregistro, un veto LLM sobre una
@@ -537,7 +555,7 @@ lo que pide la evidencia externa:
   - `n_permitidas = k · n_vetadas`
   - Con `z₀.₉₅ = 1.645` y `z₀.₈₀ = 0.842`.
 - **Media de Alpha Arena T1:** media simple de +22.30, +4.89, −42.01 (5 799 USD), −57.92 (4 208 USD),
-  −56.71 y −62.66.
+  −56.71 y −62.66 = −32.0 %. Con la segunda serie (−30.81 y −45.3 para Claude y Grok): −28.1 %.
 
 ## Fuentes
 
