@@ -1,6 +1,7 @@
 {
   "generator": "scripts/build_calendars.py",
   "generator_version": "1.0.0",
+  "generator_sha256": "2a1c573595b09e8312b82943537a4967fd3a2258a7694964b491b86733812a60",
   "exchange_calendars": "4.11.1",
   "as_of": "2026-12-02",
   "valid_until": "2027-12-31",

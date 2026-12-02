@@ -481,6 +481,7 @@ def build_meta(sessions: pd.DataFrame, events: pd.DataFrame, expiries: pd.DataFr
     return {
         "generator": "scripts/build_calendars.py",
         "generator_version": GENERATOR_VERSION,
+        "generator_sha256": sha256_file(Path(__file__).resolve()),   # audit only; not checked by check()
         "exchange_calendars": XC_VERSION,
         "as_of": AS_OF.isoformat(),
         "valid_until": valid_until,
