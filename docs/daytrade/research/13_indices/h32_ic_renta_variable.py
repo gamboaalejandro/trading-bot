@@ -33,7 +33,7 @@ MISMATCH: list[str] = []
 
 
 def get(d: dict, path: str):
-    for k in path.split("."):
+    for k in path.split("/"):
         d = d[k]
     return d
 
@@ -112,7 +112,7 @@ def subperiod_rows(tabla: str, label: str, t: pd.DataFrame, mask: np.ndarray, sp
     y = t["date"].dt.year
     for k, (a, z) in spans.items():
         sel = mask & (y >= a) & (y <= z)
-        add(tabla, f"{label} {k}", t.loc[sel, "R"].to_numpy(), f"{ref_prefix}.{k}", ref_root)
+        add(tabla, f"{label} {k}", t.loc[sel, "R"].to_numpy(), f"{ref_prefix}/{k}", ref_root)
 
 
 def main() -> None:
@@ -129,17 +129,17 @@ def main() -> None:
     t5b = spy["BRK"][np.abs(spy["BRK"]["gap"]) >= 0.25]
     t5d = spy["DIR"][np.abs(spy["DIR"]["gap"]) >= 0.25]
     for lab, t, root, pre, med_ref in (
-            ("E1-15R (C11) · CFD US100 2013-23", t15, C, "ORB15_BRK.gap", 43.7),
-            ("E1-5R (C2) · SPY 2001-26", t5b, S, "ORB5_BRK.gap", 18.3),
-            ("E1-5D (C12) · SPY 2001-26", t5d, S, "ORB5_DIR.gap", 13.5)):
-        add("E1", f"{lab}: bruto", t["R"].to_numpy(), f"{pre}.gross", root)
+            ("E1-15R (C11) · CFD US100 2013-23", t15, C, "ORB15_BRK/gap", 43.7),
+            ("E1-5R (C2) · SPY 2001-26", t5b, S, "ORB5_BRK/gap", 18.3),
+            ("E1-5D (C12) · SPY 2001-26", t5d, S, "ORB5_DIR/gap", 13.5)):
+        add("E1", f"{lab}: bruto", t["R"].to_numpy(), f"{pre}/gross", root)
         k64 = "net_0.64pb" if root is C else "net_cfd_0.64pb_rt"
-        add("E1", f"{lab}: neto con 0.64 pb", net(t, 0.64), f"{pre}.{k64}", root)
-        add("E1", f"{lab}: neto con 1.6 pb", net(t, 1.6), None if root is C else f"{pre}.net_cfd_1.6pb_rt", root)
+        add("E1", f"{lab}: neto con 0.64 pb", net(t, 0.64), f"{pre}/{k64}", root)
+        add("E1", f"{lab}: neto con 1.6 pb", net(t, 1.6), None if root is C else f"{pre}/net_cfd_1.6pb_rt", root)
         add_median("E1", f"{lab}: stop mediano", (t["risk"] / t["entry"] * 1e4).to_numpy(), med_ref)
         add_breakeven("E1", f"{lab}: coste de equilibrio", t["R"].to_numpy(), (1e-4 * t["entry"] / t["risk"]).to_numpy())
     t15d = cfd["DIR"][np.abs(cfd["DIR"]["gap"]) >= 0.25]
-    add("E1", "E1-5D en el CFD (ORB-15 de dirección con gap)", t15d["R"].to_numpy(), "ORB15_DIR.gap.gross", C)
+    add("E1", "E1-5D en el CFD (ORB-15 de dirección con gap)", t15d["R"].to_numpy(), "ORB15_DIR/gap/gross", C)
 
     # ------------------------------------------------------------------ D2 table (and U1)
     subs_spy = vos.SUBPERIODS
@@ -148,22 +148,22 @@ def main() -> None:
         t = spy[ver]
         g = np.abs(t["gap"]) >= 0.25
         ng = np.abs(t["gap"]) < 0.25
-        add("D2", f"SPY 2001-26 ORB-5 {lab}: con gap", t.loc[g, "R"].to_numpy(), f"ORB5_{ver}.gap.gross", S)
-        add("D2", f"SPY 2001-26 ORB-5 {lab}: con gap, en pb", t.loc[g, "ret_pb"].to_numpy(), f"ORB5_{ver}.gap.gross_pb",
+        add("D2", f"SPY 2001-26 ORB-5 {lab}: con gap", t.loc[g, "R"].to_numpy(), f"ORB5_{ver}/gap/gross", S)
+        add("D2", f"SPY 2001-26 ORB-5 {lab}: con gap, en pb", t.loc[g, "ret_pb"].to_numpy(), f"ORB5_{ver}/gap/gross_pb",
             S, unidad="pb")
-        add("D2", f"SPY 2001-26 ORB-5 {lab}: sin gap", t.loc[ng, "R"].to_numpy(), f"ORB5_{ver}.no_gap.gross", S)
-        subperiod_rows("D2", f"SPY ORB-5 {lab} con gap,", t, g.to_numpy(), subs_spy, S, f"ORB5_{ver}.gap_sub")
+        add("D2", f"SPY 2001-26 ORB-5 {lab}: sin gap", t.loc[ng, "R"].to_numpy(), f"ORB5_{ver}/no_gap/gross", S)
+        subperiod_rows("D2", f"SPY ORB-5 {lab} con gap,", t, g.to_numpy(), subs_spy, S, f"ORB5_{ver}/gap_sub")
         tc = cfd[ver]
         gc = np.abs(tc["gap"]) >= 0.25
         ngc = np.abs(tc["gap"]) < 0.25
-        add("D2", f"CFD US100 2013-23 ORB-15 {lab}: con gap", tc.loc[gc, "R"].to_numpy(), f"ORB15_{ver}.gap.gross", C)
-        add("D2", f"CFD US100 2013-23 ORB-15 {lab}: sin gap", tc.loc[ngc, "R"].to_numpy(), f"ORB15_{ver}.no_gap.gross", C)
-        subperiod_rows("D2", f"CFD ORB-15 {lab} con gap,", tc, gc.to_numpy(), subs_cfd, C, f"ORB15_{ver}.gap_sub")
+        add("D2", f"CFD US100 2013-23 ORB-15 {lab}: con gap", tc.loc[gc, "R"].to_numpy(), f"ORB15_{ver}/gap/gross", C)
+        add("D2", f"CFD US100 2013-23 ORB-15 {lab}: sin gap", tc.loc[ngc, "R"].to_numpy(), f"ORB15_{ver}/no_gap/gross", C)
+        subperiod_rows("D2", f"CFD ORB-15 {lab} con gap,", tc, gc.to_numpy(), subs_cfd, C, f"ORB15_{ver}/gap_sub")
         tq = qqq[ver]
         gq = np.abs(tq["gap"]) >= 0.25
         ngq = np.abs(tq["gap"]) < 0.25
-        add("D2", f"QQQ 2024-26 ORB-5 {lab}: con gap", tq.loc[gq, "R"].to_numpy(), f"ORB5_{ver}.gap.gross", Q)
-        add("D2", f"QQQ 2024-26 ORB-5 {lab}: sin gap", tq.loc[ngq, "R"].to_numpy(), f"ORB5_{ver}.no_gap.gross", Q)
+        add("D2", f"QQQ 2024-26 ORB-5 {lab}: con gap", tq.loc[gq, "R"].to_numpy(), f"ORB5_{ver}/gap/gross", Q)
+        add("D2", f"QQQ 2024-26 ORB-5 {lab}: sin gap", tq.loc[ngq, "R"].to_numpy(), f"ORB5_{ver}/no_gap/gross", Q)
 
     # gap-fill table (Wilson)
     for inst, blk, root in (("SPY 2001-26", spy, S), ("QQQ 2024-26", qqq, Q)):
@@ -197,16 +197,16 @@ def main() -> None:
         t = spy[ver]
         ins = t["inside"].to_numpy()
         ng = (np.abs(t["gap"]) < 0.25).to_numpy()
-        add("U2", f"SPY ORB-5 {lab}: inside day", t.loc[ins, "R"].to_numpy(), f"ORB5_{ver}.inside.gross", S)
-        add("U2", f"SPY ORB-5 {lab}: resto de días", t.loc[~ins, "R"].to_numpy(), f"ORB5_{ver}.not_inside", S)
+        add("U2", f"SPY ORB-5 {lab}: inside day", t.loc[ins, "R"].to_numpy(), f"ORB5_{ver}/inside/gross", S)
+        add("U2", f"SPY ORB-5 {lab}: resto de días", t.loc[~ins, "R"].to_numpy(), f"ORB5_{ver}/not_inside", S)
         add("U2", f"SPY ORB-5 {lab}: inside day sin gap", t.loc[ins & ng, "R"].to_numpy(),
-            f"ORB5_{ver}.inside_without_gap", S)
+            f"ORB5_{ver}/inside_without_gap", S)
         tc = cfd[ver]
         insc = tc["inside"].to_numpy()
         ngc = (np.abs(tc["gap"]) < 0.25).to_numpy()
-        add("U2", f"CFD ORB-15 {lab}: inside day", tc.loc[insc, "R"].to_numpy(), f"ORB15_{ver}.inside.gross", C)
+        add("U2", f"CFD ORB-15 {lab}: inside day", tc.loc[insc, "R"].to_numpy(), f"ORB15_{ver}/inside/gross", C)
         add("U2", f"CFD ORB-15 {lab}: inside day sin gap", tc.loc[insc & ngc, "R"].to_numpy(),
-            f"ORB15_{ver}.inside_without_gap", C)
+            f"ORB15_{ver}/inside_without_gap", C)
 
     # ------------------------------------------------------------------ U3 open drive
     for inst, blk, root in (("SPY 2001-26", spy, S), ("QQQ 2024-26", qqq, Q)):
@@ -214,16 +214,16 @@ def main() -> None:
         b = blk["b"]
         n_ok = int((blk["keep"] & np.isfinite(b["atr_prev"])).sum())
         add_wilson("U3", f"{inst}: frecuencia del open drive", int(len(od)), n_ok, root["open_drive"]["share_of_sessions"])
-        add("U3", f"{inst}: open drive, bruto", od["R"].to_numpy(), "open_drive.gross", root)
+        add("U3", f"{inst}: open drive, bruto", od["R"].to_numpy(), "open_drive/gross", root)
         gm = (np.abs(od["gap"]) >= 0.25).to_numpy()
         fin = np.isfinite(od["gap"]).to_numpy()
         add("U3", f"{inst}: open drive sin gap ni inside day", od.loc[~gm & ~od["inside"].to_numpy() & fin, "R"].to_numpy(),
-            "open_drive.without_gap_or_inside", root)
+            "open_drive/without_gap_or_inside", root)
         if inst.startswith("SPY"):
-            add("U3", f"{inst}: open drive, neto con 2 pb", net(od, 2.0), "open_drive.net_2pb_rt", root)
+            add("U3", f"{inst}: open drive, neto con 2 pb", net(od, 2.0), "open_drive/net_2pb_rt", root)
             y = od["date"].dt.year
             for k, (a, z) in subs_spy.items():
-                add("U3", f"{inst}: open drive {k}", od.loc[(y >= a) & (y <= z), "R"].to_numpy(), f"open_drive.sub.{k}", root)
+                add("U3", f"{inst}: open drive {k}", od.loc[(y >= a) & (y <= z), "R"].to_numpy(), f"open_drive/sub/{k}", root)
 
     out = {"procedencia": prov, "commit_codigo": cm.git_head(), "metodo": __doc__.split("Run:")[0].strip(),
            "discrepancias_con_verificador_A": MISMATCH, "filas": ROWS}
@@ -238,7 +238,8 @@ def write_md(out: dict) -> None:
          "media ± 1.96·EE que ya guardaba el verificador A (no se publicó en el catálogo).", "",
          f"Discrepancias con el verificador A: {len(out['discrepancias_con_verificador_A'])}.", ""]
     tabla = None
-    for r in out["filas"]:
+    order = ["E1", "D2", "D2 (relleno del gap)", "U1", "U2", "U3"]
+    for r in sorted(out["filas"], key=lambda r: order.index(r["tabla"])):
         if r["tabla"] != tabla:
             tabla = r["tabla"]
             L += ["", f"## {tabla}", "", "| Cifra | Unidad | n | Valor | IC95 | IC normal (verif. A) | t |",
@@ -247,7 +248,8 @@ def write_md(out: dict) -> None:
         ics = f"[{ic[0]:+.3f}; {ic[1]:+.3f}]" if ic and r["unidad"] == "R" else (
             f"[{ic[0]}; {ic[1]}]" if ic else "—")
         icn = r.get("ic95_normal_verif_A")
-        L.append(f"| {r['cifra_catalogo']} | {r['unidad']} | {r['n']} | {r['media']} | {ics} | "
+        cifra = r["cifra_catalogo"].replace("|", "\\|")
+        L.append(f"| {cifra} | {r['unidad']} | {r['n']} | {r['media']} | {ics} | "
                  f"{icn if icn else '—'} | {r['t'] if r['t'] is not None else '—'} |")
     (cm.RESULTS / "h32_ic_renta_variable.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 

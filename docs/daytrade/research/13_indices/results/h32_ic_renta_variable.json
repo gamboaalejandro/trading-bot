@@ -1,0 +1,1265 @@
+{
+ "procedencia": {
+  "data_root": "/home/user/harness/data",
+  "files": {
+   "spy_1m": {
+    "path": "raw/spy/data/candles_1m.csv.gz",
+    "sha256": "371ed38b698322bd0119f2de34a984da524145b356c4dc8578dedc4db9406dc8",
+    "source": "github.com/prsdro/spy@36c18e584a32cd3b4f119a15ef786e3a023fdcb7 data/candles_1m.csv.gz"
+   },
+   "qqq_1m": {
+    "path": "intraday/QQQ_1m.csv",
+    "sha256": "4a2931526ea75c6f44eb3bc7939ed0d6106f0bf7dda0075390c0c3439d0422e0",
+    "source": "github.com/ramires666/rtharb@3c95880f5b9977f84e042a4076b96669f2f8f895 data_cache/QQQ_1m.parquet (sha256 65058e81354645b79c4990f004e1d19ad586a9f28634cbfdf983135d855f8a96), normalizado por docs/research/data_scripts/regenerate_data.py (DATOS_REGENERADOS.md)"
+   },
+   "us100_15m": {
+    "path": "raw/cfd/indices/nasdaq100/USATECHIDXUSD_M15.csv",
+    "sha256": "d6ba6a7ba074555213697f4077994325a1420ad6e069772b46ddf019791e2db3",
+    "source": "github.com/TheSnowGuru/Financial-Time-Series-Data-Features@5fa48d39fd20858d6591db25e6eeee5de45ce6fd indices/nasdaq100/USATECHIDXUSD_M15.csv (Dukascopy)"
+   }
+  }
+ },
+ "commit_codigo": "b514987d29c98345d74daa717839a773cfdb5d0c",
+ "metodo": "H32 (equity part): 95 % intervals by bootstrap over sessions for the E1 version table, the D2 table and U1-U3 of the\ncatalog, which were published with t only.\n\nDescriptive, no trials: intervals for configurations already in the log (us100_acciones.jsonl, ORB_INDICE and\nOPEN_DRIVE, verifier A) are arithmetic on registered trials (data/trials/daytrade/README.md §4).\nMethod: the trades are rebuilt with the UNCHANGED verifier A code (verify_open_setups.build/orb5/open_drive and\nverify_cfd_megacaps.orb15), on the same data and sample filters, and every recomputed mean is checked against the\ncommitted verifier A JSON before its interval is published. One trade = one session, so resampling trades is\nresampling sessions (percentile bootstrap, 10 000 resamples, seed 20261202). Medians and break-even costs use the same\nresamples (median of the resample; ratio of means). Proportions use Wilson.",
+ "discrepancias_con_verificador_A": [],
+ "filas": [
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-15R (C11) · CFD US100 2013-23: bruto",
+   "unidad": "R",
+   "n": 1234,
+   "media": 0.1526,
+   "ic95_bootstrap": [
+    0.0653,
+    0.2428
+   ],
+   "t": 3.37,
+   "ic95_normal_verif_A": [
+    0.064,
+    0.241
+   ],
+   "fuente": "ORB15_BRK/gap/gross"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-15R (C11) · CFD US100 2013-23: neto con 0.64 pb",
+   "unidad": "R",
+   "n": 1234,
+   "media": 0.1358,
+   "ic95_bootstrap": [
+    0.0484,
+    0.2261
+   ],
+   "t": 3.0,
+   "ic95_normal_verif_A": [
+    0.047,
+    0.225
+   ],
+   "fuente": "ORB15_BRK/gap/net_0.64pb"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-15R (C11) · CFD US100 2013-23: neto con 1.6 pb",
+   "unidad": "R",
+   "n": 1234,
+   "media": 0.1106,
+   "ic95_bootstrap": [
+    0.0234,
+    0.2011
+   ],
+   "t": 2.44
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-15R (C11) · CFD US100 2013-23: stop mediano",
+   "unidad": "pb",
+   "n": 1234,
+   "media": 43.67,
+   "ic95_bootstrap": [
+    42.63,
+    44.82
+   ],
+   "t": null,
+   "estadistico": "mediana"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-15R (C11) · CFD US100 2013-23: coste de equilibrio",
+   "unidad": "pb ida y vuelta",
+   "n": 1234,
+   "media": 5.81,
+   "ic95_bootstrap": [
+    2.5,
+    9.26
+   ],
+   "t": null,
+   "estadistico": "coste de equilibrio"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5R (C2) · SPY 2001-26: bruto",
+   "unidad": "R",
+   "n": 3045,
+   "media": 0.1266,
+   "ic95_bootstrap": [
+    0.0436,
+    0.2106
+   ],
+   "t": 3.0,
+   "ic95_normal_verif_A": [
+    0.044,
+    0.209
+   ],
+   "fuente": "ORB5_BRK/gap/gross"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5R (C2) · SPY 2001-26: neto con 0.64 pb",
+   "unidad": "R",
+   "n": 3045,
+   "media": 0.088,
+   "ic95_bootstrap": [
+    0.0051,
+    0.1721
+   ],
+   "t": 2.08,
+   "ic95_normal_verif_A": [
+    0.005,
+    0.171
+   ],
+   "fuente": "ORB5_BRK/gap/net_cfd_0.64pb_rt"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5R (C2) · SPY 2001-26: neto con 1.6 pb",
+   "unidad": "R",
+   "n": 3045,
+   "media": 0.0302,
+   "ic95_bootstrap": [
+    -0.0528,
+    0.1146
+   ],
+   "t": 0.71,
+   "ic95_normal_verif_A": [
+    -0.053,
+    0.113
+   ],
+   "fuente": "ORB5_BRK/gap/net_cfd_1.6pb_rt"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5R (C2) · SPY 2001-26: stop mediano",
+   "unidad": "pb",
+   "n": 3045,
+   "media": 18.33,
+   "ic95_bootstrap": [
+    17.88,
+    18.77
+   ],
+   "t": null,
+   "estadistico": "mediana"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5R (C2) · SPY 2001-26: coste de equilibrio",
+   "unidad": "pb ida y vuelta",
+   "n": 3045,
+   "media": 2.1,
+   "ic95_bootstrap": [
+    0.72,
+    3.5
+   ],
+   "t": null,
+   "estadistico": "coste de equilibrio"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5D (C12) · SPY 2001-26: bruto",
+   "unidad": "R",
+   "n": 2987,
+   "media": 0.1911,
+   "ic95_bootstrap": [
+    0.0846,
+    0.3033
+   ],
+   "t": 3.47,
+   "ic95_normal_verif_A": [
+    0.083,
+    0.299
+   ],
+   "fuente": "ORB5_DIR/gap/gross"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5D (C12) · SPY 2001-26: neto con 0.64 pb",
+   "unidad": "R",
+   "n": 2987,
+   "media": 0.1312,
+   "ic95_bootstrap": [
+    0.0248,
+    0.2434
+   ],
+   "t": 2.38,
+   "ic95_normal_verif_A": [
+    0.023,
+    0.239
+   ],
+   "fuente": "ORB5_DIR/gap/net_cfd_0.64pb_rt"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5D (C12) · SPY 2001-26: neto con 1.6 pb",
+   "unidad": "R",
+   "n": 2987,
+   "media": 0.0413,
+   "ic95_bootstrap": [
+    -0.0647,
+    0.1534
+   ],
+   "t": 0.75,
+   "ic95_normal_verif_A": [
+    -0.067,
+    0.149
+   ],
+   "fuente": "ORB5_DIR/gap/net_cfd_1.6pb_rt"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5D (C12) · SPY 2001-26: stop mediano",
+   "unidad": "pb",
+   "n": 2987,
+   "media": 13.47,
+   "ic95_bootstrap": [
+    13.17,
+    13.84
+   ],
+   "t": null,
+   "estadistico": "mediana"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5D (C12) · SPY 2001-26: coste de equilibrio",
+   "unidad": "pb ida y vuelta",
+   "n": 2987,
+   "media": 2.04,
+   "ic95_bootstrap": [
+    0.91,
+    3.24
+   ],
+   "t": null,
+   "estadistico": "coste de equilibrio"
+  },
+  {
+   "tabla": "E1",
+   "cifra_catalogo": "E1-5D en el CFD (ORB-15 de dirección con gap)",
+   "unidad": "R",
+   "n": 1234,
+   "media": 0.1148,
+   "ic95_bootstrap": [
+    0.0078,
+    0.2266
+   ],
+   "t": 2.04,
+   "ic95_normal_verif_A": [
+    0.005,
+    0.225
+   ],
+   "fuente": "ORB15_DIR/gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY 2001-26 ORB-5 ruptura: con gap",
+   "unidad": "R",
+   "n": 3045,
+   "media": 0.1266,
+   "ic95_bootstrap": [
+    0.0436,
+    0.2106
+   ],
+   "t": 3.0,
+   "ic95_normal_verif_A": [
+    0.044,
+    0.209
+   ],
+   "fuente": "ORB5_BRK/gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY 2001-26 ORB-5 ruptura: con gap, en pb",
+   "unidad": "pb",
+   "n": 3045,
+   "media": 3.6393,
+   "ic95_bootstrap": [
+    1.5999,
+    5.7455
+   ],
+   "t": 3.45,
+   "ic95_normal_verif_A": [
+    1.572,
+    5.706
+   ],
+   "fuente": "ORB5_BRK/gap/gross_pb"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY 2001-26 ORB-5 ruptura: sin gap",
+   "unidad": "R",
+   "n": 3203,
+   "media": -0.1033,
+   "ic95_bootstrap": [
+    -0.176,
+    -0.0263
+   ],
+   "t": -2.64,
+   "ic95_normal_verif_A": [
+    -0.18,
+    -0.027
+   ],
+   "fuente": "ORB5_BRK/no_gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY ORB-5 ruptura con gap, 2001-2009",
+   "unidad": "R",
+   "n": 936,
+   "media": 0.1072,
+   "ic95_bootstrap": [
+    -0.0509,
+    0.271
+   ],
+   "t": 1.29,
+   "ic95_normal_verif_A": [
+    -0.056,
+    0.27
+   ],
+   "fuente": "ORB5_BRK/gap_sub/2001-2009"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY ORB-5 ruptura con gap, 2010-2019",
+   "unidad": "R",
+   "n": 1274,
+   "media": 0.0915,
+   "ic95_bootstrap": [
+    -0.025,
+    0.2108
+   ],
+   "t": 1.5,
+   "ic95_normal_verif_A": [
+    -0.028,
+    0.211
+   ],
+   "fuente": "ORB5_BRK/gap_sub/2010-2019"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY ORB-5 ruptura con gap, 2020-2026",
+   "unidad": "R",
+   "n": 835,
+   "media": 0.2019,
+   "ic95_bootstrap": [
+    0.0458,
+    0.3609
+   ],
+   "t": 2.51,
+   "ic95_normal_verif_A": [
+    0.045,
+    0.359
+   ],
+   "fuente": "ORB5_BRK/gap_sub/2020-2026"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD US100 2013-23 ORB-15 ruptura: con gap",
+   "unidad": "R",
+   "n": 1234,
+   "media": 0.1526,
+   "ic95_bootstrap": [
+    0.0653,
+    0.2428
+   ],
+   "t": 3.37,
+   "ic95_normal_verif_A": [
+    0.064,
+    0.241
+   ],
+   "fuente": "ORB15_BRK/gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD US100 2013-23 ORB-15 ruptura: sin gap",
+   "unidad": "R",
+   "n": 1246,
+   "media": -0.0241,
+   "ic95_bootstrap": [
+    -0.1031,
+    0.0585
+   ],
+   "t": -0.59,
+   "ic95_normal_verif_A": [
+    -0.104,
+    0.056
+   ],
+   "fuente": "ORB15_BRK/no_gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD ORB-15 ruptura con gap, 2013-2016",
+   "unidad": "R",
+   "n": 360,
+   "media": 0.1661,
+   "ic95_bootstrap": [
+    0.0054,
+    0.3347
+   ],
+   "t": 2.0,
+   "ic95_normal_verif_A": [
+    0.004,
+    0.329
+   ],
+   "fuente": "ORB15_BRK/gap_sub/2013-2016"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD ORB-15 ruptura con gap, 2017-2019",
+   "unidad": "R",
+   "n": 392,
+   "media": 0.1738,
+   "ic95_bootstrap": [
+    0.0109,
+    0.3433
+   ],
+   "t": 2.07,
+   "ic95_normal_verif_A": [
+    0.009,
+    0.339
+   ],
+   "fuente": "ORB15_BRK/gap_sub/2017-2019"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD ORB-15 ruptura con gap, 2020-2023",
+   "unidad": "R",
+   "n": 482,
+   "media": 0.1253,
+   "ic95_bootstrap": [
+    -0.012,
+    0.2656
+   ],
+   "t": 1.78,
+   "ic95_normal_verif_A": [
+    -0.013,
+    0.264
+   ],
+   "fuente": "ORB15_BRK/gap_sub/2020-2023"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "QQQ 2024-26 ORB-5 ruptura: con gap",
+   "unidad": "R",
+   "n": 257,
+   "media": 0.114,
+   "ic95_bootstrap": [
+    -0.0978,
+    0.3327
+   ],
+   "t": 1.03,
+   "ic95_normal_verif_A": [
+    -0.104,
+    0.332
+   ],
+   "fuente": "ORB5_BRK/gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "QQQ 2024-26 ORB-5 ruptura: sin gap",
+   "unidad": "R",
+   "n": 229,
+   "media": 0.039,
+   "ic95_bootstrap": [
+    -0.2126,
+    0.3127
+   ],
+   "t": 0.29,
+   "ic95_normal_verif_A": [
+    -0.226,
+    0.304
+   ],
+   "fuente": "ORB5_BRK/no_gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY 2001-26 ORB-5 dirección: con gap",
+   "unidad": "R",
+   "n": 2987,
+   "media": 0.1911,
+   "ic95_bootstrap": [
+    0.0846,
+    0.3033
+   ],
+   "t": 3.47,
+   "ic95_normal_verif_A": [
+    0.083,
+    0.299
+   ],
+   "fuente": "ORB5_DIR/gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY 2001-26 ORB-5 dirección: con gap, en pb",
+   "unidad": "pb",
+   "n": 2987,
+   "media": 4.1208,
+   "ic95_bootstrap": [
+    2.2573,
+    6.0619
+   ],
+   "t": 4.21,
+   "ic95_normal_verif_A": [
+    2.2,
+    6.041
+   ],
+   "fuente": "ORB5_DIR/gap/gross_pb"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY 2001-26 ORB-5 dirección: sin gap",
+   "unidad": "R",
+   "n": 3133,
+   "media": -0.0547,
+   "ic95_bootstrap": [
+    -0.153,
+    0.0434
+   ],
+   "t": -1.08,
+   "ic95_normal_verif_A": [
+    -0.154,
+    0.044
+   ],
+   "fuente": "ORB5_DIR/no_gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY ORB-5 dirección con gap, 2001-2009",
+   "unidad": "R",
+   "n": 907,
+   "media": 0.2044,
+   "ic95_bootstrap": [
+    -0.0095,
+    0.4286
+   ],
+   "t": 1.81,
+   "ic95_normal_verif_A": [
+    -0.017,
+    0.426
+   ],
+   "fuente": "ORB5_DIR/gap_sub/2001-2009"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY ORB-5 dirección con gap, 2010-2019",
+   "unidad": "R",
+   "n": 1248,
+   "media": 0.1925,
+   "ic95_bootstrap": [
+    0.0403,
+    0.3507
+   ],
+   "t": 2.42,
+   "ic95_normal_verif_A": [
+    0.037,
+    0.348
+   ],
+   "fuente": "ORB5_DIR/gap_sub/2010-2019"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "SPY ORB-5 dirección con gap, 2020-2026",
+   "unidad": "R",
+   "n": 832,
+   "media": 0.1745,
+   "ic95_bootstrap": [
+    -0.0129,
+    0.3741
+   ],
+   "t": 1.77,
+   "ic95_normal_verif_A": [
+    -0.019,
+    0.368
+   ],
+   "fuente": "ORB5_DIR/gap_sub/2020-2026"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD US100 2013-23 ORB-15 dirección: con gap",
+   "unidad": "R",
+   "n": 1234,
+   "media": 0.1148,
+   "ic95_bootstrap": [
+    0.0078,
+    0.2266
+   ],
+   "t": 2.04,
+   "ic95_normal_verif_A": [
+    0.005,
+    0.225
+   ],
+   "fuente": "ORB15_DIR/gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD US100 2013-23 ORB-15 dirección: sin gap",
+   "unidad": "R",
+   "n": 1246,
+   "media": -0.026,
+   "ic95_bootstrap": [
+    -0.1306,
+    0.0861
+   ],
+   "t": -0.47,
+   "ic95_normal_verif_A": [
+    -0.135,
+    0.083
+   ],
+   "fuente": "ORB15_DIR/no_gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD ORB-15 dirección con gap, 2013-2016",
+   "unidad": "R",
+   "n": 361,
+   "media": 0.2116,
+   "ic95_bootstrap": [
+    -0.0041,
+    0.4403
+   ],
+   "t": 1.88,
+   "ic95_normal_verif_A": [
+    -0.009,
+    0.432
+   ],
+   "fuente": "ORB15_DIR/gap_sub/2013-2016"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD ORB-15 dirección con gap, 2017-2019",
+   "unidad": "R",
+   "n": 392,
+   "media": 0.0817,
+   "ic95_bootstrap": [
+    -0.1069,
+    0.2796
+   ],
+   "t": 0.82,
+   "ic95_normal_verif_A": [
+    -0.113,
+    0.276
+   ],
+   "fuente": "ORB15_DIR/gap_sub/2017-2019"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "CFD ORB-15 dirección con gap, 2020-2023",
+   "unidad": "R",
+   "n": 481,
+   "media": 0.0691,
+   "ic95_bootstrap": [
+    -0.0943,
+    0.2359
+   ],
+   "t": 0.82,
+   "ic95_normal_verif_A": [
+    -0.097,
+    0.235
+   ],
+   "fuente": "ORB15_DIR/gap_sub/2020-2023"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "QQQ 2024-26 ORB-5 dirección: con gap",
+   "unidad": "R",
+   "n": 256,
+   "media": 0.1433,
+   "ic95_bootstrap": [
+    -0.1111,
+    0.4074
+   ],
+   "t": 1.08,
+   "ic95_normal_verif_A": [
+    -0.117,
+    0.404
+   ],
+   "fuente": "ORB5_DIR/gap/gross"
+  },
+  {
+   "tabla": "D2",
+   "cifra_catalogo": "QQQ 2024-26 ORB-5 dirección: sin gap",
+   "unidad": "R",
+   "n": 228,
+   "media": 0.3137,
+   "ic95_bootstrap": [
+    -0.1438,
+    0.8446
+   ],
+   "t": 1.23,
+   "ic95_normal_verif_A": [
+    -0.185,
+    0.813
+   ],
+   "fuente": "ORB5_DIR/no_gap/gross"
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "SPY 2001-26: relleno en el día, |gap|/ATR en [0, 0.1)",
+   "unidad": "proporción",
+   "n": 1321,
+   "media": 0.9311,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.9162,
+    0.9436
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "SPY 2001-26: relleno en el día, |gap|/ATR en [0.1, 0.25)",
+   "unidad": "proporción",
+   "n": 1845,
+   "media": 0.7718,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.7521,
+    0.7904
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "SPY 2001-26: relleno en el día, |gap|/ATR en [0.25, 0.5)",
+   "unidad": "proporción",
+   "n": 1858,
+   "media": 0.5231,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.5004,
+    0.5458
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "SPY 2001-26: relleno en el día, |gap|/ATR en [0.5, 0.75)",
+   "unidad": "proporción",
+   "n": 757,
+   "media": 0.3448,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.3118,
+    0.3793
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "SPY 2001-26: relleno en el día, |gap|/ATR en [0.75, 1.0)",
+   "unidad": "proporción",
+   "n": 254,
+   "media": 0.2047,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.1597,
+    0.2586
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "SPY 2001-26: relleno en el día, |gap|/ATR en [1.0, inf)",
+   "unidad": "proporción",
+   "n": 177,
+   "media": 0.1412,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.0975,
+    0.2002
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U1",
+   "cifra_catalogo": "SPY 2001-26: sesiones con |gap| ≥ 0.25 ATR",
+   "unidad": "proporción",
+   "n": 6251,
+   "media": 0.4873,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.4749,
+    0.4997
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "QQQ 2024-26: relleno en el día, |gap|/ATR en [0, 0.1)",
+   "unidad": "proporción",
+   "n": 94,
+   "media": 0.9149,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.841,
+    0.9562
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "QQQ 2024-26: relleno en el día, |gap|/ATR en [0.1, 0.25)",
+   "unidad": "proporción",
+   "n": 135,
+   "media": 0.7185,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.6374,
+    0.7875
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "QQQ 2024-26: relleno en el día, |gap|/ATR en [0.25, 0.5)",
+   "unidad": "proporción",
+   "n": 129,
+   "media": 0.4496,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.3665,
+    0.5357
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "QQQ 2024-26: relleno en el día, |gap|/ATR en [0.5, 0.75)",
+   "unidad": "proporción",
+   "n": 69,
+   "media": 0.3333,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.2335,
+    0.4507
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "QQQ 2024-26: relleno en el día, |gap|/ATR en [0.75, 1.0)",
+   "unidad": "proporción",
+   "n": 38,
+   "media": 0.2368,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.1299,
+    0.3921
+   ],
+   "t": null
+  },
+  {
+   "tabla": "D2 (relleno del gap)",
+   "cifra_catalogo": "QQQ 2024-26: relleno en el día, |gap|/ATR en [1.0, inf)",
+   "unidad": "proporción",
+   "n": 21,
+   "media": 0.1429,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.0498,
+    0.3464
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U1",
+   "cifra_catalogo": "QQQ 2024-26: sesiones con |gap| ≥ 0.25 ATR",
+   "unidad": "proporción",
+   "n": 486,
+   "media": 0.5288,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.4844,
+    0.5728
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U1",
+   "cifra_catalogo": "CFD US100 2013-23: sesiones con |gap| ≥ 0.25 ATR",
+   "unidad": "proporción",
+   "n": 2487,
+   "media": 0.4982,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.4786,
+    0.5178
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "SPY 2001-26: frecuencia del inside day",
+   "unidad": "proporción",
+   "n": 6329,
+   "media": 0.107,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.0996,
+    0.1148
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "CFD US100 2013-23: frecuencia del inside day",
+   "unidad": "proporción",
+   "n": 2509,
+   "media": 0.1032,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.0919,
+    0.1157
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "SPY ORB-5 ruptura: inside day",
+   "unidad": "R",
+   "n": 669,
+   "media": 0.2517,
+   "ic95_bootstrap": [
+    0.0644,
+    0.4439
+   ],
+   "t": 2.58,
+   "ic95_normal_verif_A": [
+    0.06,
+    0.443
+   ],
+   "fuente": "ORB5_BRK/inside/gross"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "SPY ORB-5 ruptura: resto de días",
+   "unidad": "R",
+   "n": 5580,
+   "media": -0.0206,
+   "ic95_bootstrap": [
+    -0.0792,
+    0.0375
+   ],
+   "t": -0.69,
+   "ic95_normal_verif_A": [
+    -0.079,
+    0.038
+   ],
+   "fuente": "ORB5_BRK/not_inside"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "SPY ORB-5 ruptura: inside day sin gap",
+   "unidad": "R",
+   "n": 290,
+   "media": 0.0694,
+   "ic95_bootstrap": [
+    -0.207,
+    0.3744
+   ],
+   "t": 0.47,
+   "ic95_normal_verif_A": [
+    -0.22,
+    0.359
+   ],
+   "fuente": "ORB5_BRK/inside_without_gap"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "CFD ORB-15 ruptura: inside day",
+   "unidad": "R",
+   "n": 257,
+   "media": 0.1598,
+   "ic95_bootstrap": [
+    -0.0248,
+    0.3542
+   ],
+   "t": 1.65,
+   "ic95_normal_verif_A": [
+    -0.03,
+    0.35
+   ],
+   "fuente": "ORB15_BRK/inside/gross"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "CFD ORB-15 ruptura: inside day sin gap",
+   "unidad": "R",
+   "n": 120,
+   "media": -0.0288,
+   "ic95_bootstrap": [
+    -0.2581,
+    0.2077
+   ],
+   "t": -0.24,
+   "ic95_normal_verif_A": [
+    -0.263,
+    0.205
+   ],
+   "fuente": "ORB15_BRK/inside_without_gap"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "SPY ORB-5 dirección: inside day",
+   "unidad": "R",
+   "n": 660,
+   "media": 0.327,
+   "ic95_bootstrap": [
+    0.0855,
+    0.5792
+   ],
+   "t": 2.61,
+   "ic95_normal_verif_A": [
+    0.081,
+    0.573
+   ],
+   "fuente": "ORB5_DIR/inside/gross"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "SPY ORB-5 dirección: resto de días",
+   "unidad": "R",
+   "n": 5461,
+   "media": 0.0335,
+   "ic95_bootstrap": [
+    -0.0422,
+    0.1112
+   ],
+   "t": 0.86,
+   "ic95_normal_verif_A": [
+    -0.043,
+    0.11
+   ],
+   "fuente": "ORB5_DIR/not_inside"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "SPY ORB-5 dirección: inside day sin gap",
+   "unidad": "R",
+   "n": 285,
+   "media": 0.1392,
+   "ic95_bootstrap": [
+    -0.2079,
+    0.549
+   ],
+   "t": 0.71,
+   "ic95_normal_verif_A": [
+    -0.245,
+    0.523
+   ],
+   "fuente": "ORB5_DIR/inside_without_gap"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "CFD ORB-15 dirección: inside day",
+   "unidad": "R",
+   "n": 257,
+   "media": 0.1327,
+   "ic95_bootstrap": [
+    -0.0994,
+    0.3957
+   ],
+   "t": 1.06,
+   "ic95_normal_verif_A": [
+    -0.114,
+    0.379
+   ],
+   "fuente": "ORB15_DIR/inside/gross"
+  },
+  {
+   "tabla": "U2",
+   "cifra_catalogo": "CFD ORB-15 dirección: inside day sin gap",
+   "unidad": "R",
+   "n": 120,
+   "media": -0.0382,
+   "ic95_bootstrap": [
+    -0.3218,
+    0.2685
+   ],
+   "t": -0.25,
+   "ic95_normal_verif_A": [
+    -0.335,
+    0.259
+   ],
+   "fuente": "ORB15_DIR/inside_without_gap"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "SPY 2001-26: frecuencia del open drive",
+   "unidad": "proporción",
+   "n": 6330,
+   "media": 0.1608,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.152,
+    0.1701
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "SPY 2001-26: open drive, bruto",
+   "unidad": "R",
+   "n": 1018,
+   "media": 0.1784,
+   "ic95_bootstrap": [
+    0.0927,
+    0.2652
+   ],
+   "t": 4.07,
+   "ic95_normal_verif_A": [
+    0.092,
+    0.264
+   ],
+   "fuente": "open_drive/gross"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "SPY 2001-26: open drive sin gap ni inside day",
+   "unidad": "R",
+   "n": 417,
+   "media": 0.1043,
+   "ic95_bootstrap": [
+    -0.0262,
+    0.2423
+   ],
+   "t": 1.53,
+   "ic95_normal_verif_A": [
+    -0.029,
+    0.238
+   ],
+   "fuente": "open_drive/without_gap_or_inside"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "SPY 2001-26: open drive, neto con 2 pb",
+   "unidad": "R",
+   "n": 1018,
+   "media": 0.1226,
+   "ic95_bootstrap": [
+    0.037,
+    0.2092
+   ],
+   "t": 2.8,
+   "ic95_normal_verif_A": [
+    0.037,
+    0.208
+   ],
+   "fuente": "open_drive/net_2pb_rt"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "SPY 2001-26: open drive 2001-2009",
+   "unidad": "R",
+   "n": 325,
+   "media": 0.271,
+   "ic95_bootstrap": [
+    0.102,
+    0.4482
+   ],
+   "t": 3.05,
+   "ic95_normal_verif_A": [
+    0.097,
+    0.445
+   ],
+   "fuente": "open_drive/sub/2001-2009"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "SPY 2001-26: open drive 2010-2019",
+   "unidad": "R",
+   "n": 426,
+   "media": 0.1906,
+   "ic95_bootstrap": [
+    0.0691,
+    0.3141
+   ],
+   "t": 3.02,
+   "ic95_normal_verif_A": [
+    0.067,
+    0.314
+   ],
+   "fuente": "open_drive/sub/2010-2019"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "SPY 2001-26: open drive 2020-2026",
+   "unidad": "R",
+   "n": 267,
+   "media": 0.0463,
+   "ic95_bootstrap": [
+    -0.103,
+    0.1993
+   ],
+   "t": 0.6,
+   "ic95_normal_verif_A": [
+    -0.106,
+    0.199
+   ],
+   "fuente": "open_drive/sub/2020-2026"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "QQQ 2024-26: frecuencia del open drive",
+   "unidad": "proporción",
+   "n": 486,
+   "media": 0.2551,
+   "ic95_bootstrap": null,
+   "ic95_wilson": [
+    0.2184,
+    0.2957
+   ],
+   "t": null
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "QQQ 2024-26: open drive, bruto",
+   "unidad": "R",
+   "n": 124,
+   "media": 0.1469,
+   "ic95_bootstrap": [
+    -0.0789,
+    0.3938
+   ],
+   "t": 1.23,
+   "ic95_normal_verif_A": [
+    -0.087,
+    0.381
+   ],
+   "fuente": "open_drive/gross"
+  },
+  {
+   "tabla": "U3",
+   "cifra_catalogo": "QQQ 2024-26: open drive sin gap ni inside day",
+   "unidad": "R",
+   "n": 43,
+   "media": 0.2422,
+   "ic95_bootstrap": [
+    -0.1083,
+    0.6232
+   ],
+   "t": 1.27,
+   "ic95_normal_verif_A": [
+    -0.133,
+    0.617
+   ],
+   "fuente": "open_drive/without_gap_or_inside"
+  }
+ ]
+}
