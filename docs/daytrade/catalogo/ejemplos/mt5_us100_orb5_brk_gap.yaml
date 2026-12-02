@@ -148,7 +148,7 @@ costs:
     min_sessions: 20
     min_stop_fills: 20
     includes: spread_and_entry_slippage
-    fallback_id: mt5_us100_orb15_brk_gap
+    fallback_id: null
   robustness: [costs_x2, stop_worst_price, drop_top_1pct]
 
 retirement:
@@ -159,7 +159,8 @@ retirement:
   execution_triggers: [incident_grave, measured_cost_above_breakeven_ci95_low]
 
 notes: >-
-  Alternativa a C11 y C12: se preregistra una sola, y C11 es la versión por defecto. La elección se hace con el coste
-  medido en la demo (spread de 09:35-09:40 más el slippage de las órdenes stop), nunca con el resultado
-  (DE_LA_MESA_AL_MOTOR.md §8). El riesgo de 0.20 % cabe en P4 con el edge medio (techo 0.203 %), pero no en el límite
-  inferior del IC95 (0.012 %): el validador lo avisa.
+  Alternativa a C11, que es la versión por defecto y se preregistra primero. C2 solo se preregistra si C11 no cumple su
+  condición de coste en la demo y C2 cumple la suya (spread de 09:35-09:40 más el slippage de las órdenes stop), nunca
+  por el resultado (DE_LA_MESA_AL_MOTOR.md §8). Su reloj del gate empezaría de cero, con la primera mirada a los ≈22.6
+  años (GATE_INTRADIA.md §7). Si C2 tampoco cumple, no hay versión de US100 (fallback_id null). El riesgo de 0.20 %
+  cabe en P4 con el edge medio (techo 0.203 %), pero no en el límite inferior del IC95 (0.012 %): el validador lo avisa.

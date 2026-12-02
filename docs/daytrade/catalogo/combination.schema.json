@@ -398,7 +398,7 @@
             "stop_confirmed_within_s",
             "fallback_id"
           ],
-          "description": "H24. Condición de ejecución medida en la demo de Binance para preregistrar esta versión: límite inferior de Wilson de la tasa de llenado de la entrada post-only, latencia máxima entre el cierre de la vela y el acuse de la orden, y stop confirmado en el exchange tras cada fill. La decisión la toma un script que solo lee métricas de ejecución.",
+          "description": "H24. Condición de ejecución medida en la demo de Binance: límite inferior de Wilson de la tasa de llenado de la entrada post-only, latencia máxima entre el cierre de la vela y el acuse de la orden, y stop confirmado en el exchange tras cada fill. La versión por defecto se preregistra primero y la cumple para seguir; si no la cumple, se retira, y su alternativa (fallback_id) solo se preregistra si cumple la suya (DE_LA_MESA_AL_MOTOR.md §8). La decisión la toma un script que solo lee métricas de ejecución; el P&L de la demo no se mira.",
           "properties": {
             "fill_rate_wilson_low_min": {
               "type": "number",
@@ -424,7 +424,8 @@
                   "type": "string",
                   "pattern": "^[a-z0-9][a-z0-9_]{2,63}$"
                 }
-              ]
+              ],
+              "description": "Alternativa que se puede preregistrar si esta versión no cumple su condición, y solo si la alternativa cumple la suya (p. ej., C4b si falla la de C13). null: no hay alternativa."
             },
             "latency_max_ms": {
               "type": "integer",
@@ -2177,7 +2178,7 @@
                 "includes",
                 "fallback_id"
               ],
-              "description": "H24. Condición de ejecución, medida en la demo, que hay que cumplir para preregistrar esta versión. Coste de cada sesión = spread medio de los minutos de window_et + slippage medio de las entradas stop. statistic mean_upper_ci95: límite superior del IC95 (bootstrap por sesión) del coste medio de ida y vuelta. La decisión la toma un script que solo lee métricas de ejecución; el P&L de la demo no se mira.",
+              "description": "H24. Condición de ejecución medida en la demo. La versión por defecto se preregistra primero y la cumple para seguir; si no la cumple, se retira, y su alternativa (fallback_id) solo se preregistra si cumple la suya (DE_LA_MESA_AL_MOTOR.md §8). Coste de cada sesión = spread medio de los minutos de window_et + slippage medio de las entradas stop. statistic mean_upper_ci95: límite superior del IC95 (bootstrap por sesión) del coste medio de ida y vuelta. La decisión la toma un script que solo lee métricas de ejecución; el P&L de la demo no se mira.",
               "properties": {
                 "statistic": {
                   "const": "mean_upper_ci95"
@@ -2227,7 +2228,7 @@
                       "pattern": "^[a-z0-9][a-z0-9_]{2,63}$"
                     }
                   ],
-                  "description": "Combinación que se preregistra si la condición no se cumple (p. ej., C11 si falla la de C2). null: no se preregistra ninguna."
+                  "description": "Alternativa que se puede preregistrar si esta versión no cumple su condición, y solo si la alternativa cumple la suya (p. ej., C2 si falla la de C11). null: no hay alternativa."
                 }
               }
             }
@@ -2264,7 +2265,7 @@
         "max_drawdown_capital_pct",
         "execution_triggers"
       ],
-      "description": "H21. Regla objetiva de retirada en vivo (demo o real). Se suspende la combinación (status retired, revisión humana) si: la media neta en R de un bloque de block_trades operaciones consecutivas, sin solapar, queda por debajo de block_floor_r; o su pérdida desde el máximo llega a max_drawdown_capital_pct del capital; o salta un disparador de ejecución. Obligatoria desde status preregistered.",
+      "description": "H21. Regla objetiva de retirada en vivo (demo o real). Se retira la combinación (status retired, revisión humana; no vuelve sin un preregistro nuevo) si: la media neta en R de un bloque de block_trades operaciones consecutivas, sin solapar, queda por debajo de block_floor_r; o su pérdida desde el máximo llega a max_drawdown_capital_pct del capital; o salta un disparador de ejecución (sus estadísticos y ventanas están en DE_LA_MESA_AL_MOTOR.md §6). Un problema de ejecución corregible solo la suspende; dos suspensiones en 6 meses la retiran. Obligatoria desde status preregistered.",
       "properties": {
         "block_trades": {
           "type": "integer",

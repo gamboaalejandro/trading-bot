@@ -155,7 +155,7 @@ costs:
     min_sessions: 20
     min_stop_fills: 20
     includes: spread_and_entry_slippage
-    fallback_id: null
+    fallback_id: mt5_us100_orb5_brk_gap
   robustness: [costs_x2, stop_worst_price, drop_top_1pct]
 
 retirement:
@@ -167,7 +167,7 @@ retirement:
 
 preregistration:
   trials_log: data/trials/daytrade
-  trials_n: 242
+  trials_n: 259
   counts_as_trials: 0
   primary_metric: {name: net_mean_per_trade, unit: R, cost_scenario: measured_spread}
   gate: docs/daytrade/catalogo/GATE_INTRADIA.md
@@ -181,9 +181,11 @@ preregistration:
     para esta combinación.
 
 notes: >-
-  Versión recomendada en MT5 y versión por defecto: C2 o C12 solo la sustituyen si se cumple su condición de coste
-  medida (DE_LA_MESA_AL_MOTOR.md §8). 0.64 pb es una cota optimista sin slippage: antes de preregistrar se sustituye
-  por el coste medido entre las 09:45 y las 09:50 ET, slippage de las órdenes stop incluido. counts_as_trials es 0
-  porque la configuración ya está en el log (familia ORB_INDICE del verificador A): la prueba fuera de muestra es la de
-  ese ensayo. trials_n es el N del log de day trading el 2026-12-02; se actualiza al preregistrar. El IPC y el NFP no se
-  vetan (H28): se publican aparte como subgrupo vigilado.
+  Versión recomendada en MT5 y versión por defecto: se preregistra primero, sin esperar al motor ni a la demo. C2 (o
+  C12, si el usuario la prefiere antes de ver resultados) solo entra si C11 no cumple su condición de coste en la demo y
+  la alternativa cumple la suya (DE_LA_MESA_AL_MOTOR.md §8). 0.64 pb es una cota optimista sin slippage: el coste x1
+  del gate será el medido en la demo entre las 09:45 y las 09:50 ET, slippage de las órdenes stop incluido
+  (GATE_INTRADIA.md §6.2). counts_as_trials es 0 porque la configuración ya está en el log (familia ORB_INDICE del
+  verificador A): la prueba fuera de muestra es la de ese ensayo. trials_n es el N del log de day trading al escribir
+  este ejemplo (2026-12-02); el validador avisa si el log crece, y al preregistrar se usa el N de ese momento. El IPC y
+  el NFP no se vetan (H28): se publican aparte como subgrupo vigilado.

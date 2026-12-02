@@ -74,8 +74,10 @@ joint_budget:
     allocation: priority_reservation
     reserve_at_et: "09:30"
     pending_stop_orders_count: true         # una orden stop pendiente de entrada ya es riesgo comprometido
-    # Orden de prioridad (el primero reserva primero). Solo cuentan las combinaciones preregistradas;
-    # de cada grupo de alternativas (C11/C2/C12 y C13/C4b) se preregistra una.
+    # Orden de prioridad (el primero reserva primero). Solo cuentan las combinaciones preregistradas.
+    # De cada grupo de alternativas (C11/C2/C12 y C13/C4b) opera una sola a la vez: la versión por defecto
+    # (C11, C13) se preregistra primero, y la alternativa solo si la por defecto no cumple su condición de
+    # ejecución en la demo (docs/daytrade/catalogo/DE_LA_MESA_AL_MOTOR.md §8).
     priority:
       - mt5_us100_orb15_brk_gap
       - mt5_us100_orb5_brk_gap

@@ -155,7 +155,7 @@ retirement:
 
 preregistration:
   trials_log: data/trials/daytrade
-  trials_n: 242
+  trials_n: 259
   counts_as_trials: 0
   primary_metric: {name: net_mean_per_session, unit: R, cost_scenario: mixed_with_fill_model}
   gate: docs/daytrade/catalogo/GATE_INTRADIA.md
@@ -169,8 +169,8 @@ preregistration:
     gate para esta combinación.
 
 notes: >-
-  Alternativa a C13 (mismo fenómeno): se preregistra una sola. C13 es la versión por defecto; C4b solo la sustituye si
-  C13 no cumple su condición de ejecución en la demo y C4b sí (DE_LA_MESA_AL_MOTOR.md §8). 0.10 % de riesgo queda por
-  debajo del techo P4 con el edge medio (0.164 %); en el límite inferior del IC95 el techo es negativo. El tope de 1.5x
-  recorta los días de rango estrecho: es un coste aceptado. counts_as_trials es 0: la configuración ya está en el log
-  (ORB_NY_EJEC-02).
+  Alternativa a C13 (mismo fenómeno): opera una sola a la vez. C13 es la versión por defecto y se preregistra primero;
+  C4b solo se preregistra si C13 no cumple su condición de ejecución en la demo y C4b sí (DE_LA_MESA_AL_MOTOR.md §8), y
+  su reloj del gate empieza de cero. 0.10 % de riesgo queda por debajo del techo P4 con el edge medio (0.164 %); en el
+  límite inferior del IC95 el techo es negativo. El tope de 1.5x recorta los días de rango estrecho: es un coste
+  aceptado. counts_as_trials es 0: la configuración ya está en el log (ORB_NY_EJEC-02).

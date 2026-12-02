@@ -311,7 +311,7 @@ sustituye a una versión por defecto que también la cumple: el cambio no aporta
 | Versión | Condición (medida en la demo) | Estadístico | n mínimo |
 |---|---|---|---|
 | **C11** (ORB-15 de ruptura) | Coste de ida y vuelta entre las 09:45 y las 09:50 ET ≤ 1.5 pb (F2). Si no la cumple, C11 se retira | Límite superior del IC95 (bootstrap por sesión) del coste medio: spread de esos minutos + slippage de las entradas stop | 20 sesiones y 20 fills |
-| **C2** (ORB-5 de ruptura) | Solo si C11 no cumple la suya y el coste entre las 09:35 y las 09:40 ET es ≤ 0.64 pb, por debajo del límite inferior del IC95 de su coste de equilibrio (0.7 pb). Es la condición del catálogo ("úsala solo si la demo mide ≤ 0.64 pb") | Ídem, con el spread de 09:35-09:40 | 20 sesiones y 20 fills |
+| **C2** (ORB-5 de ruptura) | Solo si C11 no cumple la suya (`fallback_id` de la plantilla de C11) y el coste entre las 09:35 y las 09:40 ET es ≤ 0.64 pb, por debajo del límite inferior del IC95 de su coste de equilibrio (0.7 pb). Es la condición del catálogo ("úsala solo si la demo mide ≤ 0.64 pb") | Ídem, con el spread de 09:35-09:40 | 20 sesiones y 20 fills |
 | **C12** (ORB-5 de dirección) | Nunca por defecto: es ⚠️ y decae en el CFD. Solo en lugar de C2 (es decir, si C11 no cumple y la condición de C2 se cumple) y si el usuario la prefiere antes de ver resultados | Ídem, con el slippage de sus entradas a mercado | 20 sesiones |
 
 [CÁLCULO] Aunque C2 o C12 cumplieran su condición, su primera mirada del gate llegaría a los 22.6 y 17.0 años

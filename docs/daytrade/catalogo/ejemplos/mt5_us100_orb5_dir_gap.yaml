@@ -147,7 +147,7 @@ costs:
     min_sessions: 20
     min_stop_fills: 0
     includes: spread_and_entry_slippage
-    fallback_id: mt5_us100_orb15_brk_gap
+    fallback_id: null
   robustness: [costs_x2, delay_1_bar, stop_worst_price, drop_top_1pct]
 
 retirement:
@@ -158,7 +158,8 @@ retirement:
   execution_triggers: [incident_grave, measured_cost_above_breakeven_ci95_low]
 
 notes: >-
-  Alternativa a C11 y C2: se preregistra una sola, y C11 es la versión por defecto. Con el riesgo del catálogo (0.20 %)
-  superaba el techo de Kelly P4 con el edge medio (0.181 %); por eso el riesgo declarado es 0.18 %. Entra a mercado, así
-  que min_stop_fills es 0: su coste es el spread de 09:35-09:40 más el slippage de la orden a mercado, que se mide en sus
-  propios fills de la demo.
+  Alternativa a C2 cuando C11, la versión por defecto, no cumple su condición: solo si el usuario la prefiere a C2 antes
+  de ver resultados y cumple la misma condición de coste (DE_LA_MESA_AL_MOTOR.md §8). Con el riesgo del catálogo
+  (0.20 %) superaba el techo de Kelly P4 con el edge medio (0.181 %); por eso el riesgo declarado es 0.18 %. Entra a
+  mercado, así que min_stop_fills es 0: su coste es el spread de 09:35-09:40 más el slippage de la orden a mercado, que
+  se mide en sus propios fills de la demo.

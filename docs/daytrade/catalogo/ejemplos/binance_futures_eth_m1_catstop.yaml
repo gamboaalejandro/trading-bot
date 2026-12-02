@@ -159,7 +159,7 @@ retirement:
 
 preregistration:
   trials_log: data/trials/daytrade
-  trials_n: 242
+  trials_n: 259
   counts_as_trials: 0
   primary_metric: {name: net_mean_per_session, unit: pb, cost_scenario: mixed_with_fill_model}
   gate: docs/daytrade/catalogo/GATE_INTRADIA.md
@@ -173,8 +173,9 @@ preregistration:
     gate para esta combinación. La muestra spot de 2017-2020 solo confirma la señal bruta (es spot y otro régimen).
 
 notes: >-
-  Alternativa a C4b (mismo fenómeno): se preregistra una sola, y C13 es la versión por defecto porque aguanta una vela
-  de retraso (+12.4 pb [+1.8; +23.8]) y C4b no (DE_LA_MESA_AL_MOTOR.md §8). 9 pb = entrada maker 2 + salida taker 5 + 2 de
-  slippage en la salida; el funding de cada liquidación cruzada va aparte. working_type contract_price es el precio del
-  backtest. El techo P4 en R (1.628 %) queda muy por encima del 0.10 % declarado; en el límite inferior del IC95 es
-  negativo: el validador lo avisa. counts_as_trials es 0 porque la configuración ya está en el log (M1_OPER-01).
+  Alternativa a C4b (mismo fenómeno): opera una sola a la vez. C13 es la versión por defecto y se preregistra primero,
+  porque aguanta una vela de retraso (+12.4 pb [+1.8; +23.8]) y C4b no (DE_LA_MESA_AL_MOTOR.md §8). 9 pb = entrada maker
+  2 + salida taker 5 + 2 de slippage en la salida; el funding de cada liquidación cruzada va aparte. working_type
+  contract_price es el precio del backtest. El techo P4 en R (1.628 %) queda muy por encima del 0.10 % declarado; en el
+  límite inferior del IC95 es negativo: el validador lo avisa. counts_as_trials es 0 porque la configuración ya está en
+  el log (M1_OPER-01).
