@@ -9,9 +9,11 @@
 > Mesa, pregunta 5).
 >
 > **Verificación.** En la v0.2, tres verificadores independientes revisaron cada afirmación del borrador: A (acciones
-> y US100), B (cripto) y C (riesgo, costes, salidas y noticias). En la v0.3, seis agentes cerraron los 35 huecos que
-> la crítica de la v0.2 encontró (`catalogo/CRITICA_v02.md`, H01-H35). El estado de cada hueco, con su evidencia, está
-> en `catalogo/VERIFICACION.md`, sección v0.3.
+> y US100), B (cripto) y C (riesgo, costes, salidas y noticias). En la v0.3, seis agentes trabajaron los 35 huecos que
+> la crítica de la v0.2 encontró (`catalogo/CRITICA_v02.md`, H01-H35): 30 quedan cerrados y 5 parciales (H01, H16,
+> H17, H19 y H20), porque lo que falta queda fuera del catálogo: una web bloqueada, la demo, la revisión de 5
+> perspectivas o textos de otros archivos (§9). El estado de cada hueco, con su evidencia, está en
+> `catalogo/VERIFICACION.md`, sección v0.3.
 
 **Plataformas**
 - **Binance**: plataforma principal. Spot y futuros USDT-M (perpetuos liquidados en USDT). Las pruebas se hacen en
