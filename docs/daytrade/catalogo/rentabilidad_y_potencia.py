@@ -279,19 +279,19 @@ META = {
            "unidad": "rentabilidad diaria"},
 }
 VARIANTS = {
-    "M1_BNB": {"nombre": "BNB · M1 (reglas de 09)", "nivel": "⚠️ (Holm 0.40)", "ensayo": "MOM-16", "clase": "M1",
+    "M1_BNB": {"corto": "M1 en BNB", "nombre": "BNB · M1 (reglas de 09)", "nivel": "⚠️, Holm 0.40", "ensayo": "MOM-16", "clase": "M1",
                "simbolo": "BNBUSDT", "archivo": "trades_M1_BNBUSDT.csv", "unidad": "pb por sesión"},
-    "M1_XRP": {"nombre": "XRP · M1 (reglas de 09)", "nivel": "🗑️", "ensayo": "MOM-17", "clase": "M1",
+    "M1_XRP": {"corto": "M1 en XRP", "nombre": "XRP · M1 (reglas de 09)", "nivel": "🗑️", "ensayo": "MOM-17", "clase": "M1",
                "simbolo": "XRPUSDT", "archivo": "trades_M1_XRPUSDT.csv", "unidad": "pb por sesión"},
-    "ORBDIR_BNB": {"nombre": "BNB · ORB-DIR de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-19", "clase": "ORB",
+    "ORBDIR_BNB": {"corto": "ORB-DIR en BNB", "nombre": "BNB · ORB-DIR de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-19", "clase": "ORB",
                    "simbolo": "BNBUSDT", "archivo": "trades_ORB-DIR_BNBUSDT.csv", "unidad": "R por sesión"},
-    "ORBBRK_BNB": {"nombre": "BNB · ORB-BRK de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-20", "clase": "ORB",
+    "ORBBRK_BNB": {"corto": "ORB-BRK en BNB", "nombre": "BNB · ORB-BRK de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-20", "clase": "ORB",
                    "simbolo": "BNBUSDT", "archivo": "trades_ORB-BRK_BNBUSDT.csv", "unidad": "R por sesión"},
-    "ORBDIR_XRP": {"nombre": "XRP · ORB-DIR de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-21", "clase": "ORB",
+    "ORBDIR_XRP": {"corto": "ORB-DIR en XRP", "nombre": "XRP · ORB-DIR de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-21", "clase": "ORB",
                    "simbolo": "XRPUSDT", "archivo": "trades_ORB-DIR_XRPUSDT.csv", "unidad": "R por sesión"},
-    "ORBBRK_XRP": {"nombre": "XRP · ORB-BRK de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-22", "clase": "ORB",
+    "ORBBRK_XRP": {"corto": "ORB-BRK en XRP", "nombre": "XRP · ORB-BRK de NY (reglas de 09)", "nivel": "🗑️", "ensayo": "ORB_NY-22", "clase": "ORB",
                    "simbolo": "XRPUSDT", "archivo": "trades_ORB-BRK_XRPUSDT.csv", "unidad": "R por sesión"},
-    "H35": {"nombre": "ETH + BTC · mantener las ganadoras de M1 (diferencia frente a cerrar)", "nivel": "⚠️ (sin efecto)",
+    "H35": {"corto": "H35", "nombre": "ETH + BTC · mantener las ganadoras de M1 (diferencia frente a cerrar)", "nivel": "⚠️, sin efecto",
             "ensayo": "M1_OPER-02", "clase": "H35", "simbolo": "ETHUSDT+BTCUSDT", "archivo": "trades_H35_hold_*.csv",
             "unidad": "pb por sesión"},
 }
@@ -716,7 +716,9 @@ def crypto_pair(tpl13: dict, tpl4b: dict, p1: dict) -> dict:
         tr = pd.read_csv(CRYPTO11_RES / fname, parse_dates=["fecha"])
         r, cap = tpl["risk_pct"] / 100.0, tpl["lev_cap"]
         f_exact = np.minimum(r / (tr["stop_pb"].to_numpy() / 1e4), cap)
-        if not np.allclose(f_exact, tr["nocional_x_P1_0.10_P3_1.5"], atol=1e-5):
+        # stop_pb is rounded to 0.001 pb and the notional to 1e-5 in the file: below the cap (stop >= 6.67 pb) the
+        # relative error of the recomputed notional is at most 0.0005 / 6.67 = 7.5e-5
+        if (np.abs(f_exact - tr["nocional_x_P1_0.10_P3_1.5"].to_numpy()) > 1e-4 * f_exact + 6e-6).any():
             raise RuntimeError(f"{key}: notional in {fname} does not match the template size")
         if not np.allclose(tr["coste_ida_vuelta_pb_mixto"], tpl["round_trip_bp"]):
             raise RuntimeError(f"{key}: round trip in {fname} does not match the template")
@@ -729,7 +731,7 @@ def crypto_pair(tpl13: dict, tpl4b: dict, p1: dict) -> dict:
         fn = m["f_exact"].fillna(0.0).to_numpy()
         x_chk = fn * m["pb_neto_mixto"].fillna(0.0).to_numpy() / 1e4
         dev = float(np.max(np.abs(x - x_chk)))
-        if dev > 1e-6:                                               # 0.01 bp of equity
+        if (np.abs(x - x_chk) > 1e-4 * np.abs(x_chk) + 1e-8).any():  # same rounding bound as the notional
             raise RuntimeError(f"{key}: capital series differs from notional x net ({dev:.2e})")
         ref = p1["comparacion"]["equity_bp_per_session"][key]["mean"]
         if abs(x.mean() * 1e4 - ref) > 1e-4:
@@ -865,6 +867,13 @@ def usd(v: float) -> str:
     if abs(v) >= 100:
         return f"{v:+,.0f}".replace(",", " ")
     return f"{v:+.1f}" if abs(v) >= 1 else f"{v:+.2f}"
+
+
+def plus_demo(first_look: str | None) -> str:
+    """Earliest month with real money: first look of the gate plus the 3-month demo of level B (GATE §8.2)."""
+    if not first_look:
+        return "—"
+    return (date.fromisoformat(first_look) + timedelta(days=92)).isoformat()[:7]
 
 
 def excludes_zero(c) -> bool:
@@ -1078,6 +1087,10 @@ def main() -> None:
             ent["referencia_p3_pb_por_sesion"] = p3["delta_por_sesion"]["mixed"]
         variants[key] = ent
 
+    for d_ in (combos, variants):
+        for k_, e_ in d_.items():
+            e_["conclusion"] = conclusion_for(k_, e_)
+
     # ---------------- C0
     yrs_btc = years_span(hist_days)
     rng = np.random.default_rng(seeds["C0_DCA"] + 1)
@@ -1272,7 +1285,8 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
       f"el 0.10 % con ese stop da un nocional medio de {c13['descomposicion']['nocional_medio_x']:.3f} veces el "
       f"capital, {c4b['descomposicion']['nocional_medio_x'] / c13['descomposicion']['nocional_medio_x']:.0f} veces "
       "menos que C4b [CÁLCULO].")
-    best = max(order, key=lambda k: C[k]["rentabilidad"]["media_pct_ano"])
+    intraday = ("C11", "C2", "C12", "C12_CFD", "C13", "C4b")
+    best = max(intraday, key=lambda k: C[k]["rentabilidad"]["media_pct_ano"])
     more = fx["media_pct_ano"] > C[best]["rentabilidad"]["media_pct_ano"]
     w(f"3. **Frente a C0.** El efectivo rinde 0 % (la letra del Tesoro a 3 meses daba {TBILL_REF['tasa_pct']:.2f} % "
       f"anual el {TBILL_REF['fecha_dato']} [EVIDENCIA: Fed, H.15]). BTC con un 26 % fijo del capital dio "
@@ -1280,11 +1294,11 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
       f"{c0['btc26_fijo']['ventana'][1][:7]}, con un MaxDD histórico del {fx['maxdd_historico_pct']:.1f} % y un MaxDD "
       f"de un año p95 del {fx['maxdd_1ano_p50_p95_p99_pct'][1]:.1f} % [CÁLCULO]. Da "
       + ("más" if more else "menos") + f" rentabilidad media que la mejor combinación intradía ({best}, "
-      f"{f2(C[best]['rentabilidad']['media_pct_ano'])} %), con "
+      f"{f2(C[best]['rentabilidad']['media_pct_ano'])} % {ci(C[best]['rentabilidad']['ic95_pct_ano'])}), con "
       + ("mucho más" if fx["maxdd_1ano_p50_p95_p99_pct"][1] > 2 * C[best]["rentabilidad"]["maxdd_1ano_p50_p95_p99_pct"][1]
          else "más") + " riesgo y un IC "
       f"{(fx['ic95_pct_ano'][1] - fx['ic95_pct_ano'][0]) / max(1e-9, C[best]['rentabilidad']['ic95_pct_ano'][1] - C[best]['rentabilidad']['ic95_pct_ano'][0]):.0f} "
-      "veces más ancho.")
+      "veces más ancho [CÁLCULO].")
     w(f"4. **Potencia con 1 año de datos nuevos** (probabilidad de llegar a t ≥ 2 si el edge histórico es real) "
       f"[CÁLCULO]: C11 {pc(p11['historico']['P_t_ge_2_1a'])}, C13 {pc(p13['historico']['P_t_ge_2_1a'])}. Hasta "
       f"E[t] = 2 hacen falta {yrs(p11['historico']['anos_E_t_2'])} años (C11) y {yrs(p13['historico']['anos_E_t_2'])} "
@@ -1294,8 +1308,9 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
       f"80 %; con el recorte de Harvey y Liu para N = {N['N']:.0f} ensayos, {yrs(p11['harvey_liu']['anos_80pct'])} y "
       f"{yrs(p13['harvey_liu']['anos_80pct'])}.")
     k1, k2 = g13["K1"], g13["K2"]
-    w(f"6. **Dinero real basado en el edge: no antes de ~{(k1['fecha_primera_mirada_si_preregistro_hoy'] or '—')[:4]}, "
-      "y solo en Binance.** Si C13 se preregistra hoy, la primera mirada del gate llega hacia "
+    w(f"6. **Dinero real basado en el edge: no antes de {plus_demo(k1['fecha_primera_mirada_si_preregistro_hoy'])} "
+      "en el mejor caso, y solo en Binance** (primera mirada del gate y después 3 meses de demo). Si C13 se "
+      "preregistra hoy, la primera mirada llega hacia "
       f"{(k1['fecha_primera_mirada_si_preregistro_hoy'] or '—')[:7]} si se prueba sola (K = 1) y hacia "
       f"{(k2['fecha_primera_mirada_si_preregistro_hoy'] or '—')[:7]} si se prueba a la vez que C11 (K = 2, el plan "
       f"por defecto del gate); la final, hacia {(k1['fecha_final_si_preregistro_hoy'] or '—')[:7]} o "
@@ -1306,8 +1321,8 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
       "no hay dinero real: es solo demo por ahora (DECISIONES, 2026-11-13 y 2026-11-30).")
     w("7. **Mientras tanto** (constitución, principio I): con dinero real, solo C0 (efectivo, o BTC con un máximo del "
       "26 %, a elección del usuario) y, tras 4 semanas de demo sin incidencias, la excepción de 100 USD por mercado, sin "
-      "apalancamiento y solo para validar la ejecución. Y preregistrar ya una combinación por plataforma, para que "
-      "empiece a contar el reloj de los datos nuevos (§6).")
+      "apalancamiento y solo para validar la ejecución. Y preregistrar ya C13 (y C11, si el usuario acepta K = 2; "
+      "§6.2), para que empiece a contar el reloj de los datos nuevos (§6).")
     w("")
 
     # ---------------------------------------------------------------- 1
@@ -1545,7 +1560,7 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
     w("Tamaño de la plantilla hermana y tope de `config/daytrade_risk.yml`. Series de las reglas de 09 (sin stop de "
       "catástrofe ni modelo de llenado) [CÁLCULO].")
     w("")
-    w("| Variante | Ensayo | Nivel | Tamaño | Métrica neta media | % del capital al año [IC95] | Costes ×2 | MaxDD de un año p95 | n sesiones |")
+    w("| Variante | Ensayo | Nivel | Tamaño | Métrica neta media | % del capital al año [IC95] | Costes ×2 (% al año) | MaxDD de un año p95 | n sesiones |")
     w("|---|---|---|---|---|---|---|---|---|")
     for key, e in V.items():
         r = e["rentabilidad"]
@@ -1556,7 +1571,7 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
     w("")
     bn, h35 = V["M1_BNB"], V["H35"]
     pwb = bn.get("potencia")
-    w(f"- **M1 en BNB ({bn['nivel']}):** {f2(bn['rentabilidad']['media_pct_ano'], 3)} % al año "
+    w(f"- **M1 en BNB** ({bn['nivel']}): {f2(bn['rentabilidad']['media_pct_ano'], 3)} % al año "
       f"{ci(bn['rentabilidad']['ic95_pct_ano'], 3)} [CÁLCULO]. "
       + (f"80 % de potencia en {yrs(pwb['edges']['historico']['anos_80pct'])} años con el edge histórico [CÁLCULO]. "
          if pwb else "")
@@ -1568,7 +1583,8 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
       "[CÁLCULO]. S3 (salida por tiempo al cierre de NY) sigue siendo la regla [EVIDENCIA: `11_cripto_pendientes.md`].")
     trash = [k for k, e in V.items() if e["rentabilidad"]["media_pct_ano"] <= 0]
     if trash:
-        w(f"- **{', '.join(trash)}:** neto ≤ 0 al tamaño prescrito; no se prueban [CÁLCULO].")
+        w("- **" + ", ".join(f"{V[k]['corto']} ({V[k]['ensayo']})" for k in trash)
+          + ":** neto ≤ 0 al tamaño prescrito; no se prueban [CÁLCULO].")
     w("")
 
     # ---------------------------------------------------------------- 4
@@ -1597,7 +1613,8 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
             ev = rr["edge"] * (100 if key == "C6" else 1)
             un = "% diario" if key == "C6" else unit
             cells = " | ".join(f"{pc(rr[f'P_t_ge_2_{Y}a'])} ({pc(rr[f'P_t_ge_2_{Y}a_bootstrap'])})" for Y in HORIZONS_Y)
-            w(f"| {key if nm == 'historico' else ''} | {lab} | {ev:+.{nd}f} {un} | {rr['mu_sobre_sigma']:+.4f} | {cells} | "
+            name = key if key in C else e["corto"]
+            w(f"| {name if nm == 'historico' else ''} | {lab} | {ev:+.{nd}f} {un} | {rr['mu_sobre_sigma']:+.4f} | {cells} | "
               f"{yrs(rr['anos_E_t_2'])} | {yrs(rr['anos_80pct'])} |")
     w("")
     hl11, hl13 = c11["potencia"]["harvey_liu"], c13["potencia"]["harvey_liu"]
@@ -1627,6 +1644,7 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
       f"un bruto de {pw13['bruto_media']:.1f}), así que recortar el bruto se come casi todo el neto.")
     slow = [k for k, e in rows if k != "C6" and (e["potencia"]["edges"]["historico"]["anos_80pct"] is None
                                                  or e["potencia"]["edges"]["historico"]["anos_80pct"] > 15)]
+    slow = [k if k in C else V[k]["corto"] for k in slow]
     w(f"- Más de 15 años hasta el 80 % incluso con el edge histórico: {', '.join(slow) if slow else 'ninguna'}. C6 no "
       "busca edge [CÁLCULO].")
     diffs = [rr[f"P_t_ge_2_{Y}a"] - rr[f"P_t_ge_2_{Y}a_bootstrap"] for _, e in rows
@@ -1692,7 +1710,7 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
     same = [k for k, r in R_.items() if abs(r["mu_sobre_sigma_aqui"] / r["publicado_sharpe"] - 1) < 0.01
             and abs(r["ritmo_aqui"] / r["publicado_ritmo"] - 1) < 0.01]
     other = [k for k in R_ if k not in same]
-    r11 = R_["C11"]
+    rc11 = R_["C11"]
     w("Las diferencias tienen tres causas, y ninguna es un error de uno de los dos cálculos:")
     w("1. **Prueba fija frente a diseño secuencial.** H06 y las plantillas usan una sola mirada con t ≥ 2: el 80 % pide "
       f"E[t] = 2 + 0.84 = 2.84. El gate usa dos miradas de O'Brien-Fleming; su umbral final es más bajo ({gk1[1]:.3f} "
@@ -1703,9 +1721,9 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
     w("3. **Edge y ritmo.** El script publicado usa cifras fijas de los archivos de resultados; aquí se recalculan desde "
       "la serie. "
       + (f"En {', '.join(same)} coinciden (diferencia < 1 %). " if same else "")
-      + (f"En {', '.join(other)} difieren: por ejemplo, en C11 el publicado usa {r11['publicado_ritmo']:.1f} "
+      + (f"En {', '.join(other)} difieren: por ejemplo, en C11 el publicado usa {rc11['publicado_ritmo']:.1f} "
          "operaciones al año (la fracción de días con gap × 252) y aquí sale "
-         f"{r11['ritmo_aqui']:.1f} (operaciones reales / sesiones de la muestra × 252) [CÁLCULO; OPINIÓN: la diferencia "
+         f"{rc11['ritmo_aqui']:.1f} (operaciones reales / sesiones de la muestra × 252) [CÁLCULO; OPINIÓN: la diferencia "
          "son sobre todo días con gap en que no llega a romperse el rango]." if other else ""))
     w("")
     w("### 4.4 Muestras intactas: confirmar o vetar pronto")
@@ -1717,7 +1735,8 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
     ez, ez2 = g_theta * math.sqrt(n_spot), g_theta / 2 * math.sqrt(n_spot)
     w("- **Spot de ETH de 15 min, 2017-08 a 2020-08** (bloqueado por `HOLDOUT_LOCK.md`): 765 sesiones "
       f"[EVIDENCIA: GATE_INTRADIA.md §5.3], unas {n_spot:.0f} operables con las reglas de C13 [CÁLCULO aproximado: la "
-      f"fracción operable de los perpetuos, {c13['sesiones']} de {n_perp} sesiones]. Según el gate, solo puede "
+      f"fracción operable de los perpetuos, {thousands(c13['sesiones'])} de {thousands(n_perp)} sesiones]. Según el "
+      "gate, solo puede "
       "confirmar o vetar la **señal bruta** de C13 o C4b (veto si el IC95 del bruto queda entero por debajo de 0); no "
       "sirve para el neto, porque es spot y otro régimen. Con el bruto histórico de C13 (μ/σ "
       f"{g_theta:.3f} por sesión), E[z] ≈ {ez:.1f} y la probabilidad de confirmarlo (z ≥ 1.96) es ≈{pc(ND.cdf(ez - 1.96))}; "
@@ -1792,9 +1811,11 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
             yy = " · ".join(yrs(pw["edges"][nm]["anos_80pct"]) for nm in ("historico", "mitad_neto", "harvey_liu"))
         else:
             pp, yy = "—", "nunca (neto ≤ 0)"
-        w(f"| {key} | {f2(r['media_pct_ano'], 3)} {ci(r['ic95_pct_ano'], 3)} | {pp} | {yy} | {conclusion_for(key, e)} |")
+        lab = key if key in C else f"{e['corto']} ({e['ensayo']})"
+        w(f"| {lab} | {f2(r['media_pct_ano'], 3)} {ci(r['ic95_pct_ano'], 3)} | {pp} | {yy} | {e['conclusion']} |")
     w(f"| C0 | efectivo 0; BTC 26 % fijo {f2(fx['media_pct_ano'])} {ci(fx['ic95_pct_ano'])} | — | — | Estado por defecto "
-      "y única opción con dinero real hoy. Efectivo o BTC ≤ 26 %: elige el usuario. |")
+      "y única opción con dinero real hoy. Efectivo o BTC ≤ 26 %: elige el usuario. Con rebalanceo mensual o recompras, "
+      f"el 26 % tuvo un MaxDD histórico del {fx['maxdd_historico_pct']:.1f} % (§3.3). |")
     w("")
     w("### 6.2 ¿Cuándo podría haber dinero real basado en el edge?")
     w("")
@@ -1809,8 +1830,9 @@ def render_md(o: dict) -> str:  # noqa: C901  (long but linear: one block per se
           f"{pc(kk['P_aprobar_harvey_liu']['total_con_inutilidad'])} con Harvey-Liu [CÁLCULO].")
     w("- Si aprueba, sería nivel B, no A: después vendría una demo de al menos 3 meses y, solo si el usuario lo decide, "
       "dinero real escalado desde poco [EVIDENCIA: GATE_INTRADIA.md §8.2 y §3.2]. **Dinero real basado en el edge: no "
-      f"antes de ~{(g13['K1']['fecha_primera_mirada_si_preregistro_hoy'] or '—')[:4]} en el mejor caso, y lo más "
-      "probable es que más tarde o nunca** [CÁLCULO y OPINIÓN].")
+      f"antes de {plus_demo(g13['K1']['fecha_primera_mirada_si_preregistro_hoy'])} en el mejor caso (C13 sola) ni de "
+      f"{plus_demo(g13['K2']['fecha_primera_mirada_si_preregistro_hoy'])} con el plan por defecto (primera mirada más 3 "
+      "meses de demo); lo más probable es que más tarde o nunca** [CÁLCULO y OPINIÓN].")
     w("- **MT5 (C11, C2 o C12):** con las decisiones actuales, no: MT5 es solo demo por ahora y no hay broker real "
       "(DECISIONES, 2026-11-13 y 2026-11-30). Aunque eso cambiara, C11 no llegaría a su primera mirada antes de "
       f"{(g11['K1']['fecha_primera_mirada_si_preregistro_hoy'] or '—')[:7]} (K = 1) o de "
