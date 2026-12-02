@@ -1,0 +1,98 @@
+{
+ "provenance": {
+  "data_root": "/home/user/harness/data",
+  "files": {
+   "funding/BNBUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "3688e7af69dfe174358a5ea2c34c750e5d5f477583cd3bca227e2f530d32a6d0"
+   },
+   "funding/BTCUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "bed68ff8e480c6dc987dff31080cff2c612fa292bb33faa27db15b8146fd8b4a"
+   },
+   "funding/ETHUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "16542a31bca233c366d64dd054b5c9fe313362943db77d230aeacb4e0d2138fd"
+   },
+   "funding/XRPUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "05071ac0c27a260619896a1497cfd691aa5ef2cd856dbb84c837e229fd8341cc"
+   },
+   "futures/BNBUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "b893162fca380c5fef63a8c548959b78d77654d300722dfd684c6786262dff74"
+   },
+   "futures/BTCUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "578793aeaffd8b0bac9623339a527b763a8ea5fa7be030dffeca95b656eed968"
+   },
+   "futures/ETHUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "bf94f1ac1ac4a2826037d647581ae09e4ee0c335968fa189ef4dfaa203dbea70"
+   },
+   "futures/XRPUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "e5c5ed2200811496335d29ad4f298504624338359370e3c55003a6b37f4d27f7"
+   }
+  },
+  "source": "github.com/kbsingh1399/Backtesting_Data@735eb87ffafb5c431162d7fec0d9bb3bf88d6d47"
+ },
+ "series": {
+  "BNBUSDT": {
+   "M1": {
+    "filas": 1498,
+    "sha256": "53186a02bd3ad01215dec6d3d589b920cabfd7b4c2d15b671ff03f5bd298c18f"
+   },
+   "ORB-BRK": {
+    "filas": 1510,
+    "sha256": "63c7e97aebf1efbbf9ade537724fc3e0e15286eeac6bc29d56fe46dddea4d7c9"
+   },
+   "ORB-DIR": {
+    "filas": 1504,
+    "sha256": "ed8826f125a103587c1e23c7decbe9341f75757e232d70e5cd8f7cfffc76f860"
+   }
+  },
+  "BTCUSDT": {
+   "M1": {
+    "filas": 1497,
+    "sha256": "c47f08523ff54733dcb9b429aebe1bae444ed22fc15fc14f8e5f1a89d50b56d8"
+   },
+   "ORB-BRK": {
+    "filas": 1507,
+    "sha256": "dc58f1b8705079c1675966846c489423295912ca2753d935e6b16a67aff4214f"
+   },
+   "ORB-DIR": {
+    "filas": 1509,
+    "sha256": "41c23f4ca8ee4a2561c177c5d9247d5062eab0ffe9f1e8d11e1ff5d86015fe35"
+   }
+  },
+  "ETHUSDT": {
+   "M1": {
+    "filas": 1498,
+    "sha256": "5459fd2fcdcd7aa6249c5482d562670f5cf25b28eab4f1b2c3dbc61b8177b813"
+   },
+   "ORB-BRK": {
+    "filas": 1510,
+    "sha256": "0973c3bb8082098a40487c78a6ecd0fab4c6bc74146c1f7200db68440ca6550b"
+   },
+   "ORB-DIR": {
+    "filas": 1509,
+    "sha256": "760cfc2f52bbae14289d6f9201b85145198a83cc11bfc3812912880d9bd7a362"
+   }
+  },
+  "XRPUSDT": {
+   "M1": {
+    "filas": 1498,
+    "sha256": "69b1b33a8670b78f32bf809fe467175c05229a80a8b321434a0e7e814cf5fad1"
+   },
+   "ORB-BRK": {
+    "filas": 1509,
+    "sha256": "081f060c330ebe8f339301b0d063efc57c22013ddf524aa27e337a36fe0e8f66"
+   },
+   "ORB-DIR": {
+    "filas": 1486,
+    "sha256": "eb546b1f808ab20fd9bed4b9f74f1d8298e0b03b5de69a39228387baee75f403"
+   }
+  }
+ }
+}
