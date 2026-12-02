@@ -55,8 +55,9 @@ def weekly_funding(f: dict, starts: pd.DatetimeIndex, symbols: list[str]) -> pd.
         if len(x) == 0:
             continue
         cs = np.r_[0.0, np.cumsum(x.to_numpy())]
-        a = np.searchsorted(x.index.asi8, starts.asi8, side="right")
-        b = np.searchsorted(x.index.asi8, (starts + pd.Timedelta(days=7)).asi8, side="right")
+        xi = x.index.as_unit("ns").asi8                   # same time unit on both sides (pandas 3 mixes ms and us)
+        a = np.searchsorted(xi, starts.as_unit("ns").asi8, side="right")
+        b = np.searchsorted(xi, (starts + pd.Timedelta(days=7)).as_unit("ns").asi8, side="right")
         out[s] = cs[b] - cs[a]
     return out
 
@@ -186,6 +187,8 @@ def main() -> None:
             "costes_x2": r["costs_x2"]["net_bp_week"], "un_dia_retraso": r["delay_1day"],
             "subperiodos_bruto": r["by_period_gross_bp_week"],
             "universo_con_monedas_muertas": out["U18_mas_muertas"][name]["gross_bp_week"],
+            "nota": ("sustituye al registro de métricas anterior, cuyo neto tenía funding 0 por un error de unidades de "
+                     "tiempo (ms frente a us) en weekly_funding; el bruto, el placebo y el IC del bruto no cambian"),
             "resultados": "12_basura/results/t6_transversal.json"}))
     lines = ["# t6 · Momentum y reversión transversal (perpetuos USDT-M, semanal)", "",
              ("| Ensayo | Semanas | Bruto, pb/semana [IC95] | Placebo: media y p | Neto, pb/semana [IC95] | Sharpe neto anual | "

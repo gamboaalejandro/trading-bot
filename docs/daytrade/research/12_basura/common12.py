@@ -292,7 +292,7 @@ def funding_per_bar(ts: pd.DatetimeIndex, funding: pd.Series | None) -> np.ndarr
     if funding is None or len(funding) == 0:
         return fb
     f = funding[(funding.index > ts[0]) & (funding.index <= ts[-1])]
-    k = np.searchsorted(ts.asi8, f.index.asi8, side="left") - 1
+    k = np.searchsorted(ts.as_unit("ns").asi8, f.index.as_unit("ns").asi8, side="left") - 1
     ok = k >= 0
     np.add.at(fb, k[ok], f.to_numpy()[ok])
     return fb
