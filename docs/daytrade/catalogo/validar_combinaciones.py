@@ -357,14 +357,10 @@ def semantic(doc: dict, stem: str, ctx: Context) -> tuple[list[str], list[str]]:
     platform = doc.get("platform")
     if platform not in PLATFORMS:
         return errors, warnings  # the schema layer already reported it
-    dt, limits = ctx.dt, ctx.limits
+    dt = ctx.dt
     horizon = doc.get("horizon")
     intraday = horizon == "intraday"
     instruments = doc.get("instruments") or []
-    setup = doc.get("setup") or {}
-    exits = doc.get("exits") or {}
-    sizing = doc.get("sizing") or {}
-    costs = doc.get("costs") or {}
     purpose = doc.get("purpose")
     status = doc.get("status")
     shadow = bool(doc.get("shadow"))
