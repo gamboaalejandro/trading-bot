@@ -80,7 +80,9 @@ por regla.
   citadas en `RESUMEN_INVESTIGACION.md` (lista en el propio registro) y `n_cota_superior` = 62 [OPINIÓN].
 - Después se añadieron los 8 ensayos nuevos de este informe (etiqueta `preregistrado`).
 
-**Resultado.** `TrialsLog.verify()` pasa en los dos archivos. N, según el README §6:
+**Resultado.** `TrialsLog.verify()` pasa en los dos archivos. N, según el README §6, a 2026-12-02 y antes de que
+existan `indices_intradia.jsonl` y `ta_minorista.jsonl` (de otros agentes; `trials_daytrade.py` los suma en cuanto
+aparezcan):
 
 | Medida | N |
 |---|---|
