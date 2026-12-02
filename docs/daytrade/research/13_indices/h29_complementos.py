@@ -37,6 +37,40 @@ def spearman_ci(a: np.ndarray, b: np.ndarray, n_boot: int = 5000) -> dict:
     return {"n": int(n), "rho": round(rho, 3), "lo": round(float(lo), 3), "hi": round(float(hi), 3)}
 
 
+def dsr_block(series: dict, grids: dict, keep: dict) -> dict:
+    """Illustrative in-sample Deflated Sharpe Ratio (Bailey and López de Prado 2014) of the noise area, with the N of
+    all day-trading logs (README §6, read with the helper of 11_cripto_pendientes). Not the constitution gate, which
+    needs an out-of-sample walk-forward Sharpe. V = variance of the per-session Sharpe of the 8 H29 trials (same unit);
+    sensitivity with V = 1/T (null variance of one per-session Sharpe estimate)."""
+    import math
+    from statistics import NormalDist
+    sys.path.insert(0, str(cm.REPO / "docs" / "daytrade" / "research" / "11_cripto_pendientes"))
+    from trials_daytrade import n_for_dsr
+    z, gam = NormalDist(), 0.5772156649
+    ns = n_for_dsr()
+    log = cm.open_log()
+    srs = [float(m["sharpe"]) for tr in log.trials() for m in log.metrics_records(tr["id"])
+           if tr["family"] != "NIVELES_H31" and m.get("sharpe") is not None]
+    v = float(np.var(srs, ddof=1))
+    out = {"N_daytrade": ns["N_daytrade"], "N_daytrade_alto": ns["N_daytrade_alto"], "V_sharpe_H29": v,
+           "n_sharpes": len(srs), "nota": "ilustrativo, dentro de muestra; no es el gate de la constitución"}
+    for key in ("NOISE_SPY", "NOISE_US100"):
+        r, ok = series[key]
+        for lab, x in (("bruto", r["gross"][ok]), ("neto_0.64pb", r["gross"][ok] - r["turnover"][ok] * 0.32)):
+            sr = x.mean() / x.std(ddof=1)
+            sk, ku = float(pd.Series(x).skew()), float(pd.Series(x).kurt() + 3)
+            den = math.sqrt(max(1e-12, 1 - sk * sr + (ku - 1) / 4 * sr ** 2))
+            for vlab, vv in (("V_H29", v), ("V_nula_1_T", 1.0 / len(x))):
+                for nlab in ("N_daytrade", "N_daytrade_alto"):
+                    n = ns[nlab]
+                    star = math.sqrt(vv) * ((1 - gam) * z.inv_cdf(1 - 1 / n) + gam * z.inv_cdf(1 - 1 / (n * math.e)))
+                    out[f"{key}|{lab}|{vlab}|{nlab}"] = {
+                        "SR_sesion": round(float(sr), 4), "SR_estrella": round(star, 4), "T": int(len(x)),
+                        "asimetria": round(sk, 2), "curtosis": round(ku, 1),
+                        "DSR": round(z.cdf((sr - star) * math.sqrt(len(x) - 1) / den), 4)}
+    return out
+
+
 def main() -> None:
     calx = cm.xnys()
     prov = cm.provenance(["spy_1m", "qqq_1m", "us100_15m"])
@@ -100,6 +134,7 @@ def main() -> None:
         "spearman_resultado_diario_pb": spearman_ci(nzs.loc[common].to_numpy(), c11_pb.to_numpy()),
         "noise_en_dias_C11_pb": cm.summ(nzs.loc[common].to_numpy()),
         "noise_en_dias_sin_C11_pb": cm.summ(nzs.loc[nzs.index.difference(c11.index)].to_numpy())}
+    out["dsr_ilustrativo"] = dsr_block(series, grids, keep)
     cm.save_json(out, "h29_complementos.json")
     print(out["equilibrio_pb_ida_y_vuelta"])
     print({k: (v["largos_pb"]["mean"], v["cortos_pb"]["mean"], v["mejor_anio"], v["sin_mejor_anio_pb"]["mean"],
