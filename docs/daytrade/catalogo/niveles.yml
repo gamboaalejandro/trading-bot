@@ -3,7 +3,7 @@
 # FUENTE ÚNICA para el código (constitución, principio V). validar_combinaciones.py lee este archivo; no
 # guarda ninguna copia de la tabla. Cierra la parte técnica de H20 (docs/daytrade/catalogo/CRITICA_v02.md).
 #
-# Origen de cada nivel: docs/daytrade/CATALOGO_ESTRATEGIAS.md, versión 0.2 (2026-11-30):
+# Origen de cada nivel: docs/daytrade/CATALOGO_ESTRATEGIAS.md, versión 0.3 (2026-12-02):
 #   - §5.2 "Pieza × plataforma" (claves mt5, binance_futures y binance_spot de las piezas con
 #     tabla_plataformas: true);
 #   - las tablas por familia: §2.3 (U), §2.4 (B), §4.3 (F), §4.4 (S), §4.5 (P) y §4.6 (N), columna "Nivel";
@@ -47,7 +47,7 @@
 #   tipos_stop, tipos_trailing  (salidas) tipos de stop o de trailing del esquema que implementan la pieza.
 
 version: 1
-catalogo: "docs/daytrade/CATALOGO_ESTRATEGIAS.md v0.2 (2026-11-30)"
+catalogo: "docs/daytrade/CATALOGO_ESTRATEGIAS.md v0.3 (2026-12-02)"
 actualizado: "2026-12-02"
 
 leyenda:
@@ -90,7 +90,7 @@ piezas:
     eventos: [FOMC]
     mt5: candidato
   U5:
-    nombre: "Día de IPC o empleo"
+    nombre: "Día de IPC o de empleo (NFP): medido, sin veto y vigilado"
     ficha: [debil]
     detectores: [event_day]
     eventos: [CPI, NFP]
@@ -121,6 +121,24 @@ piezas:
     ficha: [candidato]
     detectores: [xnys_closed]
     mt5: candidato
+  # U11-U14 (H27): medidos y sin efecto en el ORB-15 con gap. No tienen detector en combination.schema.json,
+  # así que ninguna plantilla puede usarlos; convertirlos en regla exige su propio preregistro.
+  U11:
+    nombre: "Opex mensual"
+    ficha: [debil]
+    mt5: debil
+  U12:
+    nombre: "Cuádruple hechicería"
+    ficha: [debil]
+    mt5: debil
+  U13:
+    nombre: "Cambio de mes"
+    ficha: [debil]
+    mt5: debil
+  U14:
+    nombre: "Víspera de festivo"
+    ficha: [debil]
+    mt5: debil
 
   # ---------------------------------------------------------------- tipos de día de Binance (§2.4)
   B1:
@@ -169,11 +187,9 @@ piezas:
     binance_futures: candidato
   B9:
     nombre: "Funding extremo"
-    ficha: [debil, no_comprobable]
+    ficha: [debil]
     detectores: [funding_extreme]
-    binance_futures:
-      - {nivel: debil, texto: "con el funding verificado", operativo: false}
-      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
+    binance_futures: debil   # H14: funding idéntico al oficial de data.binance.vision
   B10:
     nombre: "Tras un shock ≥ 4σ"
     ficha: [debil]
@@ -184,6 +200,17 @@ piezas:
     ficha: [basura]
     detectores: [funding_window]
     binance_futures: basura
+  B12:
+    nombre: "Vencimiento de derivados de cripto (CME y Deribit)"
+    ficha: [debil]
+    # Sin detector en combination.schema.json: descriptivo, ninguna plantilla puede usarlo (H27).
+    binance_futures: debil
+  B13:
+    nombre: "NFP: medido, sin veto"
+    ficha: [debil]
+    detectores: [event_day]
+    eventos: [NFP]
+    binance_futures: debil
 
   # ---------------------------------------------------------------- tipos de día del motor diario (§2.5)
   R0:
@@ -244,22 +271,21 @@ piezas:
     binance_spot: debil
   D7:
     nombre: "Apertura de NY frente a 00:00 UTC"
-    ficha: [candidato, basura]
+    ficha: [candidato, debil, basura, no_comprobable]
     tabla_plataformas: true
     mt5: candidato
     binance_futures:
       - {nivel: candidato, texto: "BTC/ETH", instrumentos: [BTCUSDT, ETHUSDT]}
-      - {nivel: basura, texto: "SOL", instrumentos: [SOLUSDT]}
-      - {nivel: no_comprobable, texto: "otras"}
+      - {nivel: debil, texto: "BNB (M1 sin Holm)", instrumentos: [BNBUSDT]}
+      - {nivel: basura, texto: "SOL y XRP", instrumentos: [SOLUSDT, XRPUSDT]}
+      - {nivel: no_comprobable, texto: "otras (sin datos intradía locales)"}
     binance_spot: no_aplica
   D8:
     nombre: "Funding y crowding"
-    ficha: [debil, no_comprobable]
+    ficha: [debil]
     tabla_plataformas: true
     mt5: no_aplica
-    binance_futures:
-      - {nivel: debil, texto: "con el funding verificado", operativo: false}
-      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
+    binance_futures: debil   # H14: funding idéntico al oficial
     binance_spot: debil
   D9:
     nombre: "Shock de 15 minutos ≥ 4σ"
@@ -314,7 +340,7 @@ piezas:
     binance_spot: no_aplica
   E3:
     nombre: "ORB de la apertura de NY en BTC y ETH (velas de 15 min)"
-    ficha: [debil, candidato, basura]
+    ficha: [debil, candidato, basura, basura]
     tabla_plataformas: true
     variantes_setup:
       E3-DIR-LIMIT-CLOSE:
@@ -334,12 +360,13 @@ piezas:
           setup.entry.price: range_extreme
     mt5: no_aplica
     binance_futures:
-      - {nivel: debil, texto: "solo dirección con límite al cierre del rango", variantes: [E3-DIR-LIMIT-CLOSE]}
+      - {nivel: debil, texto: "solo dirección con límite al cierre del rango (BTC y ETH)", instrumentos: [BTCUSDT, ETHUSDT], variantes: [E3-DIR-LIMIT-CLOSE]}
       - {nivel: basura, texto: "ruptura con maker", variantes: [E3-BRK-LIMIT-LEVEL]}
+      - {nivel: basura, texto: "SOL, BNB y XRP", instrumentos: [SOLUSDT, BNBUSDT, XRPUSDT]}
     binance_spot: basura
   E4:
     nombre: "M1: momentum de la primera hora de EE. UU."
-    ficha: [candidato, debil, debil]
+    ficha: [candidato, debil, debil, basura]
     tabla_plataformas: true
     variantes_setup:
       E4-M1-CATSTOP:
@@ -357,7 +384,8 @@ piezas:
     binance_futures:
       - {nivel: candidato, texto: "bruto en ETH", instrumentos: [ETHUSDT], solo_evidencia: true}
       - {nivel: debil, texto: "con stop", instrumentos: [ETHUSDT], variantes: [E4-M1-CATSTOP]}
-      - {nivel: debil, texto: "BTC", instrumentos: [BTCUSDT]}
+      - {nivel: debil, texto: "BTC y BNB", instrumentos: [BTCUSDT, BNBUSDT]}
+      - {nivel: basura, texto: "XRP", instrumentos: [XRPUSDT]}
     binance_spot: basura
   E5:
     nombre: "Tendencia diaria T3 (Donchian + TSMOM con volatilidad objetivo)"
@@ -381,11 +409,11 @@ piezas:
     binance_spot: debil
   E7:
     nombre: "Carry delta-neutral condicional"
-    ficha: [no_comprobable]
+    ficha: [debil]
     tabla_plataformas: true
     mt5: no_aplica
-    binance_futures: no_comprobable
-    binance_spot: no_comprobable
+    binance_futures: debil   # sin ventaja: Sharpe 0.145, PBO 1.000; solo paper
+    binance_spot: debil
   E8:
     nombre: "Rebote tras un shock bajista"
     ficha: [debil]
@@ -403,6 +431,23 @@ piezas:
     mt5: basura
     binance_futures: no_aplica
     binance_spot: no_aplica
+  E11:
+    nombre: "Noise area de índices (pendiente de reproducción independiente)"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: debil
+    binance_futures: no_probado
+    binance_spot: no_aplica
+  E12:
+    nombre: "Momentum de la última media hora (Gao)"
+    ficha: [basura]
+    mt5: basura
+    binance_futures: basura
+    binance_spot: basura
+  E13:
+    nombre: "Tendencia con VWAP en velas de 1 minuto"
+    ficha: [basura]
+    mt5: basura
 
   # ---------------------------------------------------------------- filtros de no entrar (§4.3)
   F1:
@@ -433,7 +478,7 @@ piezas:
     binance_futures: candidato
     binance_spot: candidato
   F5:
-    nombre: "IPC: no operar la apertura (cripto)"
+    nombre: "IPC (cripto): no se abre el setup de apertura; con un setup al día equivale al día completo"
     ficha: [candidato]
     via_veto: CPI   # se declara en news_vetoes, no en filters
     binance_futures: candidato
@@ -550,7 +595,7 @@ piezas:
     binance_futures: basura
     binance_spot: no_aplica
   S7:
-    nombre: "Kill-switch diario"
+    nombre: "Kill-switch diario: -2 % bloquea entradas; -5 % cierra lo apalancado, los cortos y todo lo intradía"
     ficha: [candidato]
     mt5: candidato
     binance_futures: candidato
@@ -580,6 +625,11 @@ piezas:
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato
+  S12:
+    nombre: "Mantener las ganadoras de M1 después del cierre de NY (sin efecto)"
+    ficha: [debil]
+    tipos_trailing: [chandelier_atr]
+    binance_futures: debil
 
   # ---------------------------------------------------------------- tamaño (§4.5)
   P1:
@@ -637,7 +687,7 @@ piezas:
 
   # ---------------------------------------------------------------- noticias y sentimiento (§4.6)
   N1:
-    nombre: "Calendario macro (FOMC, IPC)"
+    nombre: "Calendario macro (FOMC, IPC, NFP)"
     ficha: [candidato]
     tabla_plataformas: true
     mt5: candidato
@@ -665,13 +715,9 @@ piezas:
     binance_spot: basura
   N5:
     nombre: "Funding o basis extremo"
-    ficha: [debil, no_comprobable]
-    binance_futures:
-      - {nivel: debil, texto: "con el funding verificado", operativo: false}
-      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
-    binance_spot:
-      - {nivel: debil, texto: "con el funding verificado", operativo: false}
-      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
+    ficha: [debil]
+    binance_futures: debil   # H14: funding verificado
+    binance_spot: debil
   N6:
     nombre: "Fear & Greed > 80"
     ficha: [debil]
