@@ -1,0 +1,165 @@
+{
+ "C13": {
+  "daytrade": {
+   "bruto": {
+    "DSR": 0.000182,
+    "N": 231.0,
+    "SR_estrella": 0.200508,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "bruto_V_nula": {
+    "DSR": 0.877857,
+    "N": 231.0,
+    "SR_estrella": 0.075953,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "neto_mixto": {
+    "DSR": 0.0,
+    "N": 231.0,
+    "SR_estrella": 0.200508,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   },
+   "neto_mixto_V_nula": {
+    "DSR": 0.346331,
+    "N": 231.0,
+    "SR_estrella": 0.075953,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   }
+  },
+  "daytrade_alto": {
+   "bruto": {
+    "DSR": 0.000114,
+    "N": 266.0,
+    "SR_estrella": 0.203728,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "bruto_V_nula": {
+    "DSR": 0.868223,
+    "N": 266.0,
+    "SR_estrella": 0.077172,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "neto_mixto": {
+    "DSR": 0.0,
+    "N": 266.0,
+    "SR_estrella": 0.203728,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   },
+   "neto_mixto_V_nula": {
+    "DSR": 0.329544,
+    "N": 266.0,
+    "SR_estrella": 0.077172,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   }
+  },
+  "proyecto": {
+   "bruto": {
+    "DSR": 0.000136,
+    "N": 252.0,
+    "SR_estrella": 0.202499,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "bruto_V_nula": {
+    "DSR": 0.87196,
+    "N": 252.0,
+    "SR_estrella": 0.076707,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "neto_mixto": {
+    "DSR": 0.0,
+    "N": 252.0,
+    "SR_estrella": 0.202499,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   },
+   "neto_mixto_V_nula": {
+    "DSR": 0.335913,
+    "N": 252.0,
+    "SR_estrella": 0.076707,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   }
+  },
+  "solo_cripto_intradia": {
+   "bruto": {
+    "DSR": 0.001267,
+    "N": 126,
+    "SR_estrella": 0.186147,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "bruto_V_nula": {
+    "DSR": 0.914793,
+    "N": 126,
+    "SR_estrella": 0.070513,
+    "SR_sesion": 0.10662,
+    "T": 1371,
+    "asimetria": 0.588309,
+    "curtosis": 5.626126
+   },
+   "neto_mixto": {
+    "DSR": 3e-06,
+    "N": 126,
+    "SR_estrella": 0.186147,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   },
+   "neto_mixto_V_nula": {
+    "DSR": 0.424488,
+    "N": 126,
+    "SR_estrella": 0.070513,
+    "SR_sesion": 0.065455,
+    "T": 1371,
+    "asimetria": 0.589113,
+    "curtosis": 5.633659
+   }
+  }
+ },
+ "N": {
+  "N_daytrade": 231.0,
+  "N_daytrade_alto": 266.0,
+  "N_proyecto": 252.0
+ },
+ "N_solo_cripto_intradia": 126,
+ "V_nula_1_entre_T": 0.000729,
+ "V_sharpe_ensayos_cripto": 0.005083,
+ "n_sharpes": 126
+}
