@@ -18,7 +18,7 @@ date,event,time_et,time_utc,ref_period,sep,source_url,status,method,note
 2021-03-05,NFP,08:30,13:30,2021-02,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x7.44, volumen x22.66, p93.3 (pico)",
 2021-03-10,CPI,08:30,13:30,2021-02,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x7.49, volumen x22.7, p93.3 (pico)",
 2021-03-17,FOMC,14:00,18:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2021-04-02,NFP,08:30,12:30,2021-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,"SPY 08:30: rango xnan, volumen xnan, pnan (sin_datos)","Viernes Santo: NYSE cerrada, sin datos de SPY"
+2021-04-02,NFP,08:30,12:30,2021-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,SPY: sin barras a las 08:30 (mercado cerrado),"Viernes Santo: NYSE cerrada, sin datos de SPY"
 2021-04-13,CPI,08:30,12:30,2021-03,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x4.12, volumen x4.91, p85.0 (pico)",
 2021-04-28,FOMC,14:00,18:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
 2021-05-07,NFP,08:30,12:30,2021-04,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x24.67, volumen x54.01, p100.0 (pico)",
@@ -82,7 +82,7 @@ date,event,time_et,time_utc,ref_period,sep,source_url,status,method,note
 2023-03-10,NFP,08:30,13:30,2023-02,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x13.21, volumen x31.22, p91.7 (pico)",
 2023-03-14,CPI,08:30,12:30,2023-02,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x13.37, volumen x16.91, p93.3 (pico)",
 2023-03-22,FOMC,14:00,18:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2023-04-07,NFP,08:30,12:30,2023-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,"SPY 08:30: rango xnan, volumen xnan, pnan (sin_datos)","Viernes Santo: NYSE cerrada, sin datos de SPY"
+2023-04-07,NFP,08:30,12:30,2023-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,SPY: sin barras a las 08:30 (mercado cerrado),"Viernes Santo: NYSE cerrada, sin datos de SPY"
 2023-04-12,CPI,08:30,12:30,2023-03,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x26.4, volumen x57.3, p98.3 (pico)",
 2023-05-03,FOMC,14:00,18:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
 2023-05-05,NFP,08:30,12:30,2023-04,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x6.06, volumen x28.08, p80.0 (pico)",
@@ -130,53 +130,53 @@ date,event,time_et,time_utc,ref_period,sep,source_url,status,method,note
 2024-09-06,NFP,08:30,12:30,2024-08,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x13.44, volumen x22.05, p95.0 (pico)",
 2024-09-11,CPI,08:30,12:30,2024-08,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x11.74, volumen x37.65, p88.3 (pico)",
 2024-09-18,FOMC,14:00,18:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2024-10-04,NFP,08:30,12:30,2024-09,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x9.13, volumen x66.55, p85.0 (pico)",
-2024-10-10,CPI,08:30,12:30,2024-09,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x17.23, volumen x40.25, p98.3 (pico)",
-2024-11-01,NFP,08:30,12:30,2024-10,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x7.87, volumen x29.43, p86.7 (pico)",
+2024-10-04,NFP,08:30,12:30,2024-09,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x8.58, volumen x36.53, p93.3 (pico); SPY 08:30: rango x9.13, volumen x66.55, p85.0 (pico)",
+2024-10-10,CPI,08:30,12:30,2024-09,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x19.93, volumen x21.02, p100.0 (pico); SPY 08:30: rango x17.23, volumen x40.25, p98.3 (pico)",
+2024-11-01,NFP,08:30,12:30,2024-10,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x11.88, volumen x12.32, p96.0 (pico); SPY 08:30: rango x7.87, volumen x29.43, p86.7 (pico)",
 2024-11-07,FOMC,14:00,19:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2024-11-13,CPI,08:30,13:30,2024-10,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x7.43, volumen x32.8, p91.7 (pico)",
-2024-12-06,NFP,08:30,13:30,2024-11,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x15.7, volumen x36.79, p98.3 (pico)",
-2024-12-11,CPI,08:30,13:30,2024-11,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x10.79, volumen x22.39, p96.7 (pico)",
+2024-11-13,CPI,08:30,13:30,2024-10,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x7.08, volumen x24.1, p89.7 (pico); SPY 08:30: rango x7.43, volumen x32.8, p91.7 (pico)",
+2024-12-06,NFP,08:30,13:30,2024-11,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x13.64, volumen x25.86, p98.3 (pico); SPY 08:30: rango x15.7, volumen x36.79, p98.3 (pico)",
+2024-12-11,CPI,08:30,13:30,2024-11,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x9.21, volumen x29.66, p95.0 (pico); SPY 08:30: rango x10.79, volumen x22.39, p96.7 (pico)",
 2024-12-18,FOMC,14:00,19:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-01-10,NFP,08:30,13:30,2024-12,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x13.07, volumen x56.76, p96.7 (pico)",
-2025-01-15,CPI,08:30,13:30,2024-12,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x25.88, volumen x61.81, p98.3 (pico)",
+2025-01-10,NFP,08:30,13:30,2024-12,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x16.65, volumen x31.6, p100.0 (pico); SPY 08:30: rango x13.07, volumen x56.76, p96.7 (pico)",
+2025-01-15,CPI,08:30,13:30,2024-12,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x26.41, volumen x46.89, p100.0 (pico); SPY 08:30: rango x25.88, volumen x61.81, p98.3 (pico)",
 2025-01-29,FOMC,14:00,19:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-02-07,NFP,08:30,13:30,2025-01,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x17.63, volumen x89.62, p96.7 (pico)",
-2025-02-12,CPI,08:30,13:30,2025-01,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x33.12, volumen x113.25, p98.3 (pico)",
-2025-03-07,NFP,08:30,13:30,2025-02,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x13.89, volumen x42.4, p91.7 (pico)",
-2025-03-12,CPI,08:30,12:30,2025-02,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x13.74, volumen x37.59, p91.7 (pico)",
+2025-02-07,NFP,08:30,13:30,2025-01,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x24.8, volumen x47.28, p98.3 (pico); SPY 08:30: rango x17.63, volumen x89.62, p96.7 (pico)",
+2025-02-12,CPI,08:30,13:30,2025-01,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x34.29, volumen x42.03, p100.0 (pico); SPY 08:30: rango x33.12, volumen x113.25, p98.3 (pico)",
+2025-03-07,NFP,08:30,13:30,2025-02,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x9.56, volumen x16.42, p88.3 (pico); SPY 08:30: rango x13.89, volumen x42.4, p91.7 (pico)",
+2025-03-12,CPI,08:30,12:30,2025-02,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x12.5, volumen x20.07, p93.3 (pico); SPY 08:30: rango x13.74, volumen x37.59, p91.7 (pico)",
 2025-03-19,FOMC,14:00,18:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-04-04,NFP,08:30,12:30,2025-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,"QQQ 08:30: rango x1.84, volumen x1.79, p53.3 (sin_pico)",
-2025-04-10,CPI,08:30,12:30,2025-03,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x5.64, volumen x7.9, p81.7 (pico)",
-2025-05-02,NFP,08:30,12:30,2025-04,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x6.95, volumen x20.72, p86.7 (pico)",
+2025-04-04,NFP,08:30,12:30,2025-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,"QQQ 08:30: rango x1.84, volumen x1.79, p53.3 (sin_pico); SPY 08:30: rango x1.46, volumen x3.28, p41.7 (debil)",
+2025-04-10,CPI,08:30,12:30,2025-03,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x5.85, volumen x7.05, p88.3 (pico); SPY 08:30: rango x5.64, volumen x7.9, p81.7 (pico)",
+2025-05-02,NFP,08:30,12:30,2025-04,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x7.1, volumen x22.26, p90.0 (pico); SPY 08:30: rango x6.95, volumen x20.72, p86.7 (pico)",
 2025-05-07,FOMC,14:00,18:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-05-13,CPI,08:30,12:30,2025-04,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x14.63, volumen x22.56, p98.3 (pico)",
-2025-06-06,NFP,08:30,12:30,2025-05,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x7.59, volumen x22.42, p90.0 (pico)",
-2025-06-11,CPI,08:30,12:30,2025-05,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x11.0, volumen x75.03, p98.3 (pico)",
+2025-05-13,CPI,08:30,12:30,2025-04,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x10.1, volumen x14.97, p98.3 (pico); SPY 08:30: rango x14.63, volumen x22.56, p98.3 (pico)",
+2025-06-06,NFP,08:30,12:30,2025-05,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x8.27, volumen x15.51, p96.7 (pico); SPY 08:30: rango x7.59, volumen x22.42, p90.0 (pico)",
+2025-06-11,CPI,08:30,12:30,2025-05,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x12.0, volumen x38.96, p100.0 (pico); SPY 08:30: rango x11.0, volumen x75.03, p98.3 (pico)",
 2025-06-18,FOMC,14:00,18:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-07-03,NFP,08:30,12:30,2025-06,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x6.96, volumen x26.96, p88.3 (pico)",jueves: el 4 de julio caía en viernes
+2025-07-03,NFP,08:30,12:30,2025-06,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x6.41, volumen x25.75, p88.3 (pico); SPY 08:30: rango x6.96, volumen x26.96, p88.3 (pico)",jueves: el 4 de julio caía en viernes
 2025-07-15,CPI,08:30,12:30,2025-06,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x5.74, volumen x10.31, p86.7 (pico)",
 2025-07-30,FOMC,14:00,18:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-08-01,NFP,08:30,12:30,2025-07,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x5.92, volumen x14.5, p86.7 (pico)",
-2025-08-12,CPI,08:30,12:30,2025-07,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x10.34, volumen x47.15, p96.7 (pico)",
-2025-09-05,NFP,08:30,12:30,2025-08,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x13.5, volumen x23.91, p96.7 (pico)",
-2025-09-11,CPI,08:30,12:30,2025-08,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x20.69, volumen x77.3, p98.3 (pico)",
+2025-08-01,NFP,08:30,12:30,2025-07,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x4.64, volumen x7.73, p81.7 (pico); SPY 08:30: rango x5.92, volumen x14.5, p86.7 (pico)",
+2025-08-12,CPI,08:30,12:30,2025-07,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x9.91, volumen x38.51, p98.3 (pico); SPY 08:30: rango x10.34, volumen x47.15, p96.7 (pico)",
+2025-09-05,NFP,08:30,12:30,2025-08,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x12.87, volumen x49.15, p98.3 (pico); SPY 08:30: rango x13.5, volumen x23.91, p96.7 (pico)",
+2025-09-11,CPI,08:30,12:30,2025-08,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x28.73, volumen x28.79, p100.0 (pico); SPY 08:30: rango x20.69, volumen x77.3, p98.3 (pico)",
 2025-09-17,FOMC,14:00,18:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-10-24,CPI,08:30,12:30,2025-09,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x26.63, volumen x67.65, p100.0 (pico)",retrasado por el cierre del Gobierno (1-oct a 12-nov-2025)
+2025-10-24,CPI,08:30,12:30,2025-09,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x23.2, volumen x23.87, p96.7 (pico); SPY 08:30: rango x26.63, volumen x67.65, p100.0 (pico)",retrasado por el cierre del Gobierno (1-oct a 12-nov-2025)
 2025-10-29,FOMC,14:00,18:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-11-20,NFP,08:30,13:30,2025-09,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x6.59, volumen x9.12, p88.3 (pico)",retrasado por el cierre del Gobierno (1-oct a 12-nov-2025)
+2025-11-20,NFP,08:30,13:30,2025-09,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x4.76, volumen x7.99, p90.0 (pico); SPY 08:30: rango x6.59, volumen x9.12, p88.3 (pico)",retrasado por el cierre del Gobierno (1-oct a 12-nov-2025)
 2025-12-10,FOMC,14:00,19:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2025-12-16,NFP,08:30,13:30,2025-10/2025-11,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x6.68, volumen x32.52, p95.0 (pico)","octubre (solo encuesta de empresas) y noviembre juntos, tras el cierre"
-2025-12-18,CPI,08:30,13:30,2025-11,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x11.72, volumen x20.72, p98.3 (pico)",el IPC de octubre de 2025 no se publicó (cierre del Gobierno)
-2026-01-09,NFP,08:30,13:30,2025-12,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x5.0, volumen x14.64, p90.0 (pico)",
-2026-01-13,CPI,08:30,13:30,2025-12,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x18.93, volumen x99.73, p98.3 (pico)",
+2025-12-16,NFP,08:30,13:30,2025-10/2025-11,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x5.68, volumen x11.12, p98.3 (pico); SPY 08:30: rango x6.68, volumen x32.52, p95.0 (pico)","octubre (solo encuesta de empresas) y noviembre juntos, tras el cierre"
+2025-12-18,CPI,08:30,13:30,2025-11,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x6.88, volumen x19.13, p98.3 (pico); SPY 08:30: rango x11.72, volumen x20.72, p98.3 (pico)",el IPC de octubre de 2025 no se publicó (cierre del Gobierno)
+2026-01-09,NFP,08:30,13:30,2025-12,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x4.79, volumen x17.55, p95.0 (pico); SPY 08:30: rango x5.0, volumen x14.64, p90.0 (pico)",
+2026-01-13,CPI,08:30,13:30,2025-12,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x13.23, volumen x30.53, p98.3 (pico); SPY 08:30: rango x18.93, volumen x99.73, p98.3 (pico)",
 2026-01-28,FOMC,14:00,19:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2026-02-11,NFP,08:30,13:30,2026-01,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x8.7, volumen x35.82, p95.0 (pico)",movido del 6-feb por el cierre parcial del Gobierno de feb-2026
-2026-02-13,CPI,08:30,13:30,2026-01,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x4.31, volumen x8.69, p88.3 (pico)",movido del 11-feb por el cierre parcial del Gobierno de feb-2026
-2026-03-06,NFP,08:30,13:30,2026-02,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"SPY 08:30: rango x6.32, volumen x20.96, p93.3 (pico)",
-2026-03-11,CPI,08:30,12:30,2026-02,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"SPY 08:30: rango x4.56, volumen x9.87, p88.3 (pico)",
+2026-02-11,NFP,08:30,13:30,2026-01,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x7.14, volumen x42.48, p98.3 (pico); SPY 08:30: rango x8.7, volumen x35.82, p95.0 (pico)",movido del 6-feb por el cierre parcial del Gobierno de feb-2026
+2026-02-13,CPI,08:30,13:30,2026-01,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x3.54, volumen x18.69, p83.3 (pico); SPY 08:30: rango x4.31, volumen x8.69, p88.3 (pico)",movido del 11-feb por el cierre parcial del Gobierno de feb-2026
+2026-03-06,NFP,08:30,13:30,2026-02,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x6.0, volumen x11.83, p95.0 (pico); SPY 08:30: rango x6.32, volumen x20.96, p93.3 (pico)",
+2026-03-11,CPI,08:30,12:30,2026-02,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x5.03, volumen x5.93, p91.7 (pico); SPY 08:30: rango x4.56, volumen x9.87, p88.3 (pico)",
 2026-03-18,FOMC,14:00,18:00,,si,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
-2026-04-03,NFP,08:30,12:30,2026-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,"QQQ 08:30: rango xnan, volumen xnan, pnan (sin_datos)","Viernes Santo: NYSE cerrada, sin datos de SPY"
+2026-04-03,NFP,08:30,12:30,2026-03,,https://www.bls.gov/bls/news-release/empsit.htm,verificar,QQQ: sin barras a las 08:30 (mercado cerrado); SPY: sin barras a las 08:30 (mercado cerrado),"Viernes Santo: NYSE cerrada, sin datos de SPY"
 2026-04-10,CPI,08:30,12:30,2026-03,,https://www.bls.gov/bls/news-release/cpi.htm,verificado,"QQQ 08:30: rango x5.41, volumen x5.6, p95.0 (pico)",
 2026-04-29,FOMC,14:00,18:00,,no,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,verificado,federalreserve.gov (lectura directa),
 2026-05-08,NFP,08:30,12:30,2026-04,,https://www.bls.gov/bls/news-release/empsit.htm,verificado,"QQQ 08:30: rango x3.57, volumen x5.81, p90.0 (pico)",

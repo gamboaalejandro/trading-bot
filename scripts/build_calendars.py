@@ -409,11 +409,15 @@ def cmd_verify(_: argparse.Namespace) -> None:
 def build_events(sessions: pd.DataFrame) -> pd.DataFrame:
     nyse = set(sessions.date)
     evidence = pd.read_csv(EVIDENCE) if EVIDENCE.exists() else pd.DataFrame(columns=["date", "event", "verdict"])
-    best = {}
+    found: dict[tuple[str, str], list[tuple[str, str]]] = {}
     for r in evidence.itertuples():
-        txt = f"{r.source} 08:30: rango x{r.ratio_range}, volumen x{r.ratio_vol}, p{r.pct60} ({r.verdict})"
-        if r.verdict == "pico" or (r.date, r.event) not in best:
-            best[(r.date, r.event)] = (r.verdict, txt)
+        txt = (f"{r.source}: sin barras a las 08:30 (mercado cerrado)" if r.verdict == "sin_datos" else
+               f"{r.source} 08:30: rango x{r.ratio_range}, volumen x{r.ratio_vol}, p{r.pct60} ({r.verdict})")
+        found.setdefault((r.date, r.event), []).append((r.verdict, txt))
+    best = {}
+    for key, items in found.items():
+        picos = [t for v, t in items if v == "pico"]
+        best[key] = ("pico", "; ".join(picos)) if picos else (items[0][0], "; ".join(t for _, t in items))
     rows = []
     for ds, sep in FOMC.items():
         future = ds > "2026-12-02"
