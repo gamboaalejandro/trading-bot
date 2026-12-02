@@ -1,7 +1,10 @@
-# Verificación del catálogo de estrategias (v0.1 → v0.2)
+# Verificación del catálogo de estrategias (v0.1 → v0.2 → v0.3)
 
 **Fecha:** 2026-11-30. **Alcance:** cada afirmación con cifra o fuente del borrador 0.1 de
 `docs/daytrade/CATALOGO_ESTRATEGIAS.md`. **Resultado:** el catálogo 0.2 ya incorpora todas las correcciones.
+
+**v0.3 (2026-12-02):** el estado de cada hueco de `CRITICA_v02.md` (H01-H35), con su evidencia, está en la
+última sección, [v0.3 · Estado de los huecos de la crítica](#v03--estado-de-los-huecos-de-la-crítica-h01-h35).
 
 ## Cómo se verificó
 
@@ -166,3 +169,65 @@ Las refutadas cambian el catálogo:
 | C51 | MT5: sin entradas en los primeros 60 s, última a las 22:30, plano a las 22:55, tick ≤ 5 s | Confirmado | — | `03_metatrader5.md` (OPINIÓN calibrable) | `03_metatrader5.md` |
 | S1 | Stop en el exchange: `STOP_MARKET` reduceOnly en futuros, `STOP_LOSS` en spot | Confirmado | ✅ | Desde ~2025-12 va por `POST /fapi/v1/algoOrder` (por `/fapi/v1/order` devuelve −4120); en spot hay que confirmar `STOP_LOSS` por símbolo | Búsqueda web, PLAN |
 | C4 · seg. | C4 acota riesgo y apalancamiento con P1 y P5, sin F1 ni P3 | **Refutado** | 🗑️ (C4) | El coste llega a 6.6 R y el nocional a 8-10x; P4 exige 0.05-0.26 %. C4 pasa a 🗑️; C4b usa P3 (1.5x) y 0.10 % | `verify_c_risk_exits.py` |
+
+## v0.3 · Estado de los huecos de la crítica (H01-H35)
+
+**Fecha:** 2026-12-02. **Alcance:** los 35 huecos de `CRITICA_v02.md`. **Resultado:** el catálogo v0.3 los recoge
+todos; 30 quedan cerrados y 5 parciales. Ninguno queda abierto.
+
+**Estados:**
+- *cerrado*: el hueco ya no existe, y la columna "Evidencia" dice qué archivo lo prueba;
+- *parcial*: se hizo lo que se podía hacer desde este contenedor; la última columna dice qué falta y por qué;
+- *abierto*: no se hizo (no hay ninguno).
+
+**Ensayos.** Un ensayo es cada configuración probada sobre datos; cuantos más se prueban, más fácil es encontrar un
+resultado bueno por azar. El log de day trading suma **N = 259** (`data/trials/daytrade/`; N alto 294; con los 21 del
+motor diario de cripto, 280 en todo el proyecto) [CÁLCULO, `python3 -I
+docs/daytrade/research/11_cripto_pendientes/trials_daytrade.py`]. El editor de la v0.3 no registró ningún ensayo: solo
+reescribió textos con las cifras de los informes.
+
+**Comprobaciones del 2026-12-02** [CÁLCULO]: `python3 -m pytest tests/daytrade -q` da 95 aprobados;
+`python3 docs/daytrade/catalogo/validar_combinaciones.py` da "6/6 combinaciones válidas" con N del log 259; y
+`python3 -I scripts/build_calendars.py check` da "OK: calendarios válidos hasta 2027-12-31".
+
+| Hueco | Qué faltaba | Estado | Evidencia | Qué se hizo · qué queda y por qué |
+|---|---|---|---|---|
+| H01 | Los calendarios habían caducado: el fallo seguro bloqueaba todas las sesiones | parcial | `config/calendars/` (`meta.json`, `README.md`); `scripts/build_calendars.py check`; catálogo D1 y §9.5 | Regenerados con `exchange_calendars` 4.11.1: válidos hasta el 2027-12-31, con revisión antes del 2027-01-02. Las 59 filas del FOMC están verificadas en federalreserve.gov. **Queda:** 21 fechas de IPC y 21 de NFP en estado "verificar", porque bls.gov devuelve 403 a este contenedor (cuentan como evento real, así que el veto se aplica igual); el IPC de septiembre de 2027, el 14 o el 19 de octubre [VERIFICAR]; y que el motor llame a `check` cada día (spec 011, que aún no existe) |
+| H02 | S7 contradecía al código del kill-switch | cerrado | `DE_LA_MESA_AL_MOTOR.md` §2; `config/daytrade_risk.yml` (`flatten_closes_all_intraday: true`, `flatten_keeps_daily_spot_longs: true`); catálogo S7 | S7 recoge la decisión del usuario del 2026-12-02 y dice qué hace hoy el código: solo cierra lo apalancado (L > 1) y los cortos. Cerrar todo lo intradía es un requisito de la spec 006. Alinear el texto de la constitución (principio III) lo decide el usuario |
+| H03 | Plantilla en texto libre; "la plantilla que el motor ejecuta" era inexacto | cerrado | `combination.schema.json` v2 (con tipos); catálogo, cabecera y §6.0; `COMO_DISENAR_COMBINACIONES.md` | Reglas y parámetros con campos de tipo fijo que el validador comprueba. El catálogo y la guía dicen que la plantilla es un documento de preregistro hasta la spec 006 |
+| H04 | Faltaba "qué existe y qué hay que construir" | cerrado | `DE_LA_MESA_AL_MOTOR.md` §1; catálogo, Mesa, pregunta 5, y §7.1 | Pieza por pieza, con las specs y su criterio de hecho. Que el motor no exista todavía es trabajo pendiente, no un hueco del catálogo |
+| H05 | El gate de §7.5 era el del motor diario de cripto | cerrado | `GATE_INTRADIA.md`; catálogo §7.5 | Gate intradía preregistrado: niveles A, B y C, y dos miradas con límites de O'Brien-Fleming. Si el nivel B puede llevar a dinero real lo decide el usuario |
+| H06 | Sin respuesta a "¿cuándo se opera con dinero?" | cerrado | `catalogo/results/rentabilidad_y_potencia.md` §6; `GATE_INTRADIA.md` §7; catálogo, Mesa, pregunta 4 | Dinero real por el edge: no antes de 2031, y solo en Binance. Mientras tanto, C0, C10 y la demo |
+| H07 | No había log de ensayos de day trading | cerrado | `data/trials/daytrade/` (README y 4 archivos jsonl); `research/11_cripto_pendientes/trials_daytrade.py` | N = 259. Las plantillas citan `trials_n: 259` y el validador comprueba el log |
+| H08 | No había config de riesgo de day trading | cerrado | `config/daytrade_risk.yml` | Los valores salen del catálogo y el validador los lee. Siguen con `user_confirmed: false` hasta que el usuario los confirme |
+| H09 | Sin veredicto sobre "¿conviene Binance?" | cerrado | Catálogo, Mesa, pregunta 1 | Veredicto por modalidad: spot intradía no; futuros solo ETH, como hipótesis en demo; T3 solo para validar la ejecución; carry sin ventaja. Con dinero real, hoy, C0 o C10 |
+| H10 | Sin rentabilidad en % del capital al tamaño prescrito | cerrado | `catalogo/rentabilidad_y_potencia.py`; `results/rentabilidad_y_potencia.md`; catálogo, Mesa, pregunta 3 | % al año con IC95, frente a C0, en 100, 1 000 y 10 000 USD, y % de operaciones ejecutables. No es un ensayo |
+| H11 | Sin veredicto sobre elegir la estrategia según el mercado | cerrado | Catálogo, Mesa, pregunta 2, y §6.12 | Hoy se reduce a "operar, no operar o mitad de riesgo", y el catálogo explica por qué |
+| H12 | Stop de catástrofe y llenado maker de C13 sin probar | cerrado | `research/11_cripto_pendientes.md` §3; `11_cripto_pendientes/results/p1_c13_c4b.md` | Probados como ensayos preregistrados, junto con C4b en las mismas condiciones. C13 pasa a "versión por defecto" con tres avisos. Su reproducción independiente es un pendiente aparte (catálogo §9.3) |
+| H13 | BNB y XRP eran comprobables y no se habían probado | cerrado | `11_cripto_pendientes.md` §4; `results/p2_bnb_xrp.md`; catálogo D7, E3 y E4 | BNB ⚠️ y XRP 🗑️. Las demás monedas del top 10 siguen 🔒: no hay datos intradía locales |
+| H14 | Datos de 15 min sin contrastar con la fuente oficial | cerrado | `catalogo/CONTRASTE_DATOS_OFICIALES.md` | OHLC y funding idénticos a data.binance.vision en los 5 perpetuos. Fuera del catálogo queda una consecuencia: la exclusión de BNB en `config/research.yml` ya no se justifica por la calidad del dato |
+| H15 | Gap de US100 ambiguo (ATR de velas de 24 h o de la sesión regular) | cerrado | `combination.schema.json` (`atr_definition`: `atr14_rth_wilder`, `cfd_rth_open_m1`, `cfd_rth_prev_close_m1`); validador; catálogo U1 y D2 | Una sola definición, sobre la sesión regular. El validador rechaza otra en MT5 |
+| H16 | No se identificaban muestras sin tocar | parcial | `catalogo/HOLDOUT_LOCK.md` | Bloqueados, sin mirar: spot de BTC y ETH en 15 min de 2017-08 a 2020-08, y los perpetuos de BTC y ETH desde el 2026-09-11 (solo control estructural; no es un ensayo). **Queda:** US100 posterior a 2023-09; desde este contenedor no hay ruta (Dukascopy está bloqueado). La vía es exportar las velas M1 del broker desde la demo |
+| H17 | La demo puede no medir lo que se le pide | parcial | `DE_LA_MESA_AL_MOTOR.md` §4; catálogo §9.6 y §9.8 | Lista de lo que la demo puede no medir y prueba de humo del primer día. **Queda:** confirmarlo en una demo real (llenado maker, slippage de las órdenes stop, `algoOrder` y post-only); no hay cuenta demo en este contenedor |
+| H18 | Faltaban las precondiciones de credenciales del principio VI | cerrado | `DE_LA_MESA_AL_MOTOR.md` §11; catálogo §7.1 | Claves separadas por entorno, sin permiso de retiro, con lista de IP, y rotación antes del dinero real. Hacerlo es tarea del usuario |
+| H19 | El validador no tenía tests y faltaba la revisión de 5 perspectivas | parcial | `tests/daytrade/` (95 tests en verde); catálogo §7.1, paso 2, y §9.4 | **Queda:** la revisión de 5 perspectivas de las seis plantillas y del catálogo. La pide el principio VII antes del preregistro, y no la puede hacer el editor, que escribió los textos |
+| H20 | Duplicaciones que ya divergían | parcial | `catalogo/niveles.yml` (fuente única que leen el validador y los tests); catálogo S7 y F5; banner de `RESUMEN_INVESTIGACION.md` | Los niveles salen de un solo archivo, S7 sigue la decisión del usuario y el texto de F5 está unificado en el catálogo. RESUMEN lleva un aviso "SUPERADO" con las cifras refutadas, en vez de moverse a `docs/archive/`. **Queda,** fuera de las rutas del editor: el aviso de F5 del validador y el comentario de `config/daytrade_risk.yml`, y su `source_catalog`, que aún cita la v0.2 |
+| H21 | Sin regla de retirada por combinación | cerrado | `DE_LA_MESA_AL_MOTOR.md` §6; `combination.schema.json` (`retirement`) | Condiciones objetivas que retiran una combinación en vivo |
+| H22 | Capital consolidado sin definir | cerrado | `DE_LA_MESA_AL_MOTOR.md` §7; `config/daytrade_risk.yml` (`never_sum_demo_and_real: true`, `reference_capital_usd`) | Demo y real nunca se suman; capital de referencia por plataforma y modo; corte a las 00:00 UTC. El capital de referencia lo fija el usuario |
+| H23 | Kelly (P4) sin insumos en la plantilla | cerrado | `combination.schema.json` (`sizing.kelly_p4`); `config/daytrade_risk.yml` (`kelly_p4`); validador | La plantilla lleva edge, desviación y límite inferior del IC, y el validador avisa si el techo queda por debajo del riesgo |
+| H24 | Elección de versión imprecisa | cerrado | `DE_LA_MESA_AL_MOTOR.md` §8; catálogo §6.0 | C11 y C13 por defecto; el cambio de versión tiene estadístico y n mínimo fijados antes |
+| H25 | Costes ambiguos en la plantilla | cerrado | `combination.schema.json` (`costs`) | Coste por lado en campos separados; `round_trip_bp` es su suma y el validador la comprueba |
+| H26 | Sin criterios para elegir el broker de MT5 | cerrado | `DE_LA_MESA_AL_MOTOR.md` §10; catálogo §9.7 | Lista para elegir. La elección es del usuario |
+| H27 | Faltaban tipos de día de calendario | cerrado | `research/13_indices_intradia.md` §4; `11_cripto_pendientes.md` §6 y `results/p5_h27_vencimientos.md`; `config/calendars/expiries.csv`; catálogo U5, U11-U14, B12, B13 y "No evaluados" | Medidos: opex, cuádruple hechicería, cambio de mes, víspera de festivo, vencimientos de CME y Deribit, y NFP. Ningún setup cambia de forma detectable: todos los IC95 incluyen el 0, y son anchos. No tienen detector en el esquema, así que ninguna plantilla puede usarlos. Lo no evaluado está marcado como "no evaluado" |
+| H28 | Asimetría sin explicar: el IPC se veta en cripto y no en US100 | cerrado | `research/13_indices_intradia.md` §4; catálogo §6.12, U5 y F5 | Explicada en §6.12: en US100 el dato llega antes de la apertura y crea el gap que el edge necesita, y el ORB con gap no empeora de forma detectable esos días. Se vigila aparte |
+| H29 | Noise area, Gao y tendencia con VWAP sin ficha | cerrado | `research/13_indices_intradia.md` §2; catálogo E11, E12 y E13 | Noise area ⚠️, a la espera de una reproducción independiente; Gao 🗑️ (≈0 desde 2014); VWAP 🗑️ (gana solo con menos de 0.3 pb de coste) |
+| H30 | Sin veredicto sobre la "basura" minorista | cerrado | `research/12_basura_minorista.md`; catálogo §4.7 | Tres tablas (niveles e indicadores; setups y contextos; monedas, bots y copy trading) y diez señales de alarma. Triángulos y banderas, sin prueba propia; copy trading y canales, sin prueba directa (🔒) |
+| H31 | Veredictos de basura sin prueba propia | cerrado | `research/13_indices_intradia.md` §3; `12_basura_minorista.md` §3.5 | Pivotes, Camarilla y bandas de VWAP re-probados con placebo; Bollinger y RSI en 1 minuto, medidos: pierden neto |
+| H32 | Métricas solo con t, sin IC95 | cerrado | `11_cripto_pendientes/results/p4_h32_ic.md`; `research/13_indices_intradia.md` §5; catálogo D2, E1 y U1-U3 | IC95 por bootstrap de sesiones, o de Wilson en las proporciones. Lo que aún no lo tiene está marcado [VERIFICAR] (por ejemplo, la cartera de acciones de E10) |
+| H33 | Reparto de P7 sin definir | cerrado | `DE_LA_MESA_AL_MOTOR.md` §9 | Reserva por prioridad a las 09:30 ET, sin prorrateo; las órdenes stop pendientes cuentan como riesgo comprometido |
+| H34 | Éxito de la demo sin criterios cerrados | cerrado | `DE_LA_MESA_AL_MOTOR.md` §5 | Lista cerrada de incidencias, n mínimo por métrica y qué hacer si una métrica no reúne muestra |
+| H35 | No se evaluaba mantener las ganadoras después del cierre | cerrado | `11_cripto_pendientes.md` §5; `results/p3_h35_hold_winners.md`; catálogo S12 | Probado como ensayo: +5.7 pb [−10.7; +22.4], sin efecto. S12 queda ⚠️ |
+
+**Qué decide el usuario** (no son huecos del catálogo): confirmar `config/daytrade_risk.yml`; el capital de referencia
+de cada plataforma; el broker de MT5; si el nivel B del gate puede llevar a dinero real; si se prueban C11 y C13 juntas
+(K = 2) o solo C13 (K = 1); y el texto de la constitución, principio III (`DE_LA_MESA_AL_MOTOR.md` §12).
