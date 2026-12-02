@@ -79,6 +79,17 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
+def wilson(k: int, n: int, z: float = 1.959964) -> list[float] | None:
+    """Wilson 95 % interval of a proportion, in % (the counts here are a census of every bar; see the report)."""
+    if n == 0:
+        return None
+    p = k / n
+    den = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / den
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return [round(100 * (mid - half), 4), round(100 * (mid + half), 4)]
+
+
 def iso(ms: int | float | None) -> str | None:
     if ms is None or (isinstance(ms, float) and not np.isfinite(ms)):
         return None
@@ -322,7 +333,11 @@ def compare_klines(sym: str) -> dict:
     all_same = np.logical_and.reduce([eq[c] for c in OHLCV])
     res["ohlcv_identical_pct"] = round(float(all_same.mean() * 100), 4)
     res["ohlcv_identical_n"] = int(all_same.sum())
-    res["ohlc_identical_pct"] = round(float(np.logical_and.reduce([eq[c] for c in OHLCV[:4]]).mean() * 100), 4)
+    res["ohlcv_identical_wilson95"] = wilson(int(all_same.sum()), len(all_same))
+    ohlc_same = np.logical_and.reduce([eq[c] for c in OHLCV[:4]])
+    res["ohlc_identical_pct"] = round(float(ohlc_same.mean() * 100), 4)
+    res["ohlc_identical_n"] = int(ohlc_same.sum())
+    res["ohlc_identical_wilson95"] = wilson(int(ohlc_same.sum()), len(ohlc_same))
     # volume: how much of the difference is a reassignment between two adjacent bars (sum conserved)?
     b2 = both.sort_values("timestamp").reset_index(drop=True)
     dv = (b2.volume_loc - b2.volume_off).to_numpy(float)
@@ -409,6 +424,7 @@ def compare_funding(sym: str) -> dict:
         "matched": int(len(both)),
         "identical_pct": round(float((a == b).mean() * 100), 4) if len(a) else None,
         "equal_within_1e-12_pct": round(float((np.abs(a - b) <= 1e-12).mean() * 100), 4) if len(a) else None,
+        "equal_within_1e-12_wilson95": wilson(int((np.abs(a - b) <= 1e-12).sum()), len(a)),
         "n_diff": int((a != b).sum()),
         "max_abs_diff": float(np.max(np.abs(a - b))) if len(a) else None,
         "missing_in_local": int(len(only_off)),
