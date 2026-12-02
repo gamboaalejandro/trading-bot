@@ -1,7 +1,9 @@
 # Gate intradía preregistrado
 
-**Versión 1.0, 2026-12-02.** Agente: diseno-ejecutable. Rama `feature/catalogo-estrategias`. Cierra el hueco **H05** de
-`docs/daytrade/catalogo/CRITICA_v02.md`.
+**Versión 1.1, 2026-12-02.** Agente: diseno-ejecutable. Rama `feature/catalogo-estrategias`. Cierra el hueco **H05** de
+`docs/daytrade/catalogo/CRITICA_v02.md`. La 1.1 solo aclara la 1.0 (plazos de C2, C12 y C4b; coste ×1 sin muestra
+suficiente; K cuando entra una sustituta) y llega antes de cualquier preregistro: ninguna combinación se juzgó con la
+1.0.
 
 > **Qué es.** La regla, fijada antes de ver ningún dato nuevo, que decide si una combinación intradía (C11, C2, C12,
 > C13, C4b o una nueva) puede pasar de la demo a dinero real. Sustituye, solo para el intradía, al gate del PLAN §5.6
@@ -27,9 +29,9 @@ y `tests/daytrade/test_aritmetica_daytrade.py` comprueba que coinciden con lo qu
    dos colas) [CÁLCULO]. Si hay K combinaciones a la vez en prueba, cada una usa 2.5 %/K (§6.3).
 4. **Tiempos, si el edge real es el histórico** [CÁLCULO, §7]: C11 llega a su primera mirada tras ≈542 operaciones
    (≈4.3 años) y a la final tras ≈1 084 (≈8.6 años); C13, tras ≈923 y ≈1 846 sesiones (≈4.0 y ≈8.1 años). Si las dos
-   se prueban a la vez (K = 2), las primeras miradas llegan a los ≈5.2 y ≈4.9 años. C2, C12 y C4b necesitan de 17 a
-   45 años. **Con dinero real basado en el edge, no antes de ~2031**, y más tarde si el edge real
-   es menor que el histórico (lo normal: sesgo del ganador).
+   se prueban a la vez (K = 2), las primeras miradas llegan a los ≈5.2 y ≈4.9 años. C2, C12 y C4b necesitan de 8 a
+   23 años para la primera mirada y de 17 a 45 para la final. **Con dinero real basado en el edge, no antes de
+   ~2031**, y más tarde si el edge real es menor que el histórico (lo normal: sesgo del ganador).
 5. **El DSR con el N del log deja el nivel A fuera de alcance.** Con N = 259 ensayos, el Sharpe mínimo que exige el
    DSR es 0.24 por operación o sesión (0.16 con la varianza nula). C11 tiene 0.085 y C13, 0.065: no llegan a
    DSR ≥ 0.95 en ningún plazo [CÁLCULO, §6.4]. Como en el PLAN, el único camino posible es el nivel B: prueba hacia
@@ -89,7 +91,7 @@ y `tests/daytrade/test_aritmetica_daytrade.py` comprueba que coinciden con lo qu
 
 | Principio I pide | Este gate |
 |---|---|
-| Gate preregistrado | Este documento (versión 1.0) y la plantilla con `status: preregistered`, ambos en git antes de ver datos nuevos. El gate no cambia después: una versión nueva solo vale para combinaciones preregistradas después de ella |
+| Gate preregistrado | Este documento (versión 1.1) y la plantilla con `status: preregistered`, ambos en git antes de ver datos nuevos. El gate no cambia después: una versión nueva solo vale para combinaciones preregistradas después de ella |
 | Validación walk-forward fuera de muestra | WF por bloques de sesiones con selección dentro de la familia (§6.1) y, sobre todo, la muestra hacia delante (§5.2) |
 | Costes reales ×1 y ×2 (comisión, spread, slippage, funding) | Coste ×1 = el medido en la demo; ×2 = el doble (§6.2) |
 | DSR con el número total de ensayos del log | DSR con el N de `data/trials/daytrade/*.jsonl` al evaluar, publicado siempre; obligatorio ≥ 0.95 para el nivel A (§6.4) |
@@ -135,7 +137,7 @@ Todo va en la plantilla preregistrada (esquema v2) y en un solo commit:
 - la familia del PBO: la lista de ensayos del log (sus `id`) que compiten por la misma decisión (§6.5);
 - la muestra hacia delante (`out_of_sample.forward_source`) y las muestras intactas que se abrirán como confirmación;
 - K, el número de combinaciones en prueba hacia delante al mismo tiempo (§6.3), y el n de cada mirada (§7);
-- la versión de este gate (1.0).
+- la versión de este gate (hoy, 1.1).
 
 Ninguna de estas cosas cambia después. Cambiar una regla es una variante nueva: un ensayo más y un preregistro nuevo.
 
@@ -195,7 +197,8 @@ muestra intacta **no** sustituye a la muestra hacia delante.
 - **×1 = el coste medido en la demo**: el límite superior del IC95 del coste medio de ida y vuelta (mismo estadístico
   que la elección de versión, H24), con al menos 20 sesiones. En Binance, además, la comisión real de
   `/fapi/v1/commissionRate`. Mientras no haya medida, el coste de la plantilla, que no puede ser menor que los pisos de
-  `config/daytrade_risk.yml`.
+  `config/daytrade_risk.yml`. Si la demo termina (tope de 26 semanas) sin el n mínimo, el ×1 es el mayor entre el
+  coste de la plantilla × 2 y el medido, si hay al menos 5 observaciones (`DE_LA_MESA_AL_MOTOR.md` §5.4).
 - **×2 = el doble del coste ×1**, incluido el funding en los perpetuos.
 - El **llenado** de las entradas post-only se simula con el modelo de la plantilla. Como robustez (no es un ensayo
   nuevo), se repite con la tasa medida en la demo, quitando las sesiones llenadas de mayor resultado hasta igualarla:
@@ -218,6 +221,9 @@ muestra intacta **no** sustituye a la muestra hacia delante.
 
 - **K** es el número de combinaciones preregistradas que están a la vez en prueba hacia delante (por ejemplo, C11 en
   MT5 y C13 en Binance: K = 2). Se fija en el preregistro y no baja aunque una combinación se retire.
+- **Sustitutas por ejecución** (C4b en lugar de C13; C2 o C12 en lugar de C11; `DE_LA_MESA_AL_MOTOR.md` §8): si la
+  sustituida se retiró por ejecución antes de su primera mirada, no gastó error, y la sustituta ocupa su lugar con la
+  misma K. Si se retiró en una mirada o después, la sustituta cuenta como una combinación más y K sube en 1.
 - **Parada por inutilidad:** si en la primera mirada el neto medio es ≤ 0, la combinación pasa a C y se retira. No
   hace la prueba más fácil; solo ahorra tiempo.
 - La mirada final con z ≥ umbral implica un IC95 del neto que excluye el 0.
