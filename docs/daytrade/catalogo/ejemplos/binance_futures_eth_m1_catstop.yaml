@@ -167,7 +167,7 @@ preregistration:
   out_of_sample:
     forward_source: binance_futures_15m
     starts: after_preregistration_commit
-    intact_confirmation: [spot_15m_2017_2020]
+    intact_confirmation: [spot_15m_2017_2020, futures_15m_locked_pre_registration]
   decision_rule: >-
     La del gate intradía (GATE_INTRADIA.md), con el coste mixto x1 y x2, el modelo de llenado y el n mínimo que fija el
     gate para esta combinación. La muestra spot de 2017-2020 solo confirma la señal bruta (es spot y otro régimen).

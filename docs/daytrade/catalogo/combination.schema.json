@@ -2404,6 +2404,7 @@
               "items": {
                 "enum": [
                   "spot_15m_2017_2020",
+                  "futures_15m_locked_pre_registration",
                   "mt5_broker_m1_intact"
                 ]
               }
