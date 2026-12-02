@@ -153,3 +153,97 @@ def fmt(s: dict, nd: int = 1, scale: float = 1.0) -> str:
 
 def fmt_w(w: dict) -> str:
     return f"{100 * w['p']:.1f} % [{100 * w['lo']:.1f}; {100 * w['hi']:.1f}] ({w['k']}/{w['n']})"
+
+
+# ------------------------------------------------------------------------------------------- market data
+class Bars:
+    """15m OHLC of one perpetual on a complete 15m grid (missing bars = NaN), plus cumulative funding.
+
+    cumf[j] = sum of the funding settlements (00/08/16 UTC) whose time is the start of a bar <= j, as in
+    09_cripto/b_orb.Bars: a position held from bar a (entered during a) to bar z (left during or at the end of z) pays
+    cumf[z] - cumf[a].
+    """
+
+    def __init__(self, symbol: str):
+        df = c09.load_15m(symbol)
+        self.symbol = symbol
+        self.grid = df.index
+        self.o, self.h, self.l, self.c = (df[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close"))
+        fund = c09.load_funding(symbol)
+        fg = np.zeros(len(df))
+        pos = c09.bar_index(self.grid, fund.index)
+        keep = (pos >= 0) & np.isin(fund.index.hour, (0, 8, 16)) & (fund.index.minute == 0)
+        fg[pos[keep]] = fund.to_numpy()[keep]
+        self.cumf = np.cumsum(fg)
+
+    def idx(self, ts) -> np.ndarray:
+        return c09.bar_index(self.grid, pd.DatetimeIndex(ts))
+
+    def complete(self, a: int, b: int) -> bool:
+        """True if every bar a..b (inclusive) exists."""
+        if a < 0 or b >= len(self.c) or b < a:
+            return False
+        return bool(np.isfinite(self.o[a:b + 1]).all() and np.isfinite(self.c[a:b + 1]).all()
+                    and np.isfinite(self.h[a:b + 1]).all() and np.isfinite(self.l[a:b + 1]).all())
+
+    def funding(self, a: int, z: int) -> float:
+        """Funding rate summed over settlements strictly after the start of bar a and up to bar z (fraction)."""
+        return float(self.cumf[z] - self.cumf[a]) if z > a else 0.0
+
+
+def wilder_atr_daily(symbol: str, n: int = 14) -> pd.Series:
+    """Wilder ATR(n) of the UTC daily bars of a perpetual, indexed by the UTC day of the bar it closes.
+
+    Exact ex-ante definition (C13 preregistration): TR_t = max(H_t, C_prev) - min(L_t, C_prev), where C_prev is the
+    close of the previous existing daily bar (TR_t = H_t - L_t for the first bar); ATR = simple mean of the first n TR,
+    then ATR_t = ATR_prev + (TR_t - ATR_prev) / n. Missing daily bars (NaN rows) are skipped, never filled; the value
+    of a missing day is NaN.
+    """
+    d = c09.load_1d(symbol)
+    out = pd.Series(np.nan, index=d.index)
+    prev_c, atr, trs = np.nan, np.nan, []
+    for ts, row in d.iterrows():
+        if not np.isfinite(row.close):
+            continue
+        tr = row.high - row.low if not np.isfinite(prev_c) else max(row.high, prev_c) - min(row.low, prev_c)
+        prev_c = row.close
+        if not np.isfinite(atr):
+            trs.append(tr)
+            if len(trs) == n:
+                atr = float(np.mean(trs))
+                out[ts] = atr
+            continue
+        atr = atr + (tr - atr) / n
+        out[ts] = atr
+    return out
+
+
+def nyse_sessions(veto_events: bool = True, full_days_only: bool = True) -> pd.DataFrame:
+    """NYSE sessions of the 09 calendar (exchange_calendars XNYS) with FOMC/CPI flags from 09 events_us.csv."""
+    cal = c09.load_calendar()
+    ev = c09.load_events()
+    fomc = set(ev.loc[ev.event == "FOMC", "date"])
+    cpi = set(ev.loc[ev.event == "CPI", "date"])
+    t = cal.copy()
+    t["fomc"] = t.index.isin(fomc)
+    t["cpi"] = t.index.isin(cpi)
+    if full_days_only:
+        t = t[~t.early_close]
+    if veto_events:
+        t = t[~(t.fomc | t.cpi)]
+    return t
+
+
+def first_hit(lo_or_hi: np.ndarray, level: float, side: int, start: int, stop: int) -> int:
+    """First bar k in [start, stop] whose low <= level (side > 0, long stop) or high >= level (side < 0); -1 if none."""
+    seg = lo_or_hi[start:stop + 1]
+    hit = seg <= level if side > 0 else seg >= level
+    k = int(np.argmax(hit)) if hit.any() else -1
+    return start + k if k >= 0 else -1
+
+
+SUBPERIODS = c09.SUBPERIODS
+
+
+def subperiod_of(dates) -> np.ndarray:
+    return c09.subperiod(pd.DatetimeIndex(dates))
