@@ -3,12 +3,13 @@
 > **SUPERADO (2026-12-02). No uses este documento para decidir.** Es un registro histórico de la investigación de
 > noviembre. Para decidir, usa [`CATALOGO_ESTRATEGIAS.md` v0.3](CATALOGO_ESTRATEGIAS.md), y para ver cómo se comprobó
 > cada cifra, [`catalogo/VERIFICACION.md`](catalogo/VERIFICACION.md) (tablas A-C y sección v0.3). Se deja en esta
-> carpeta, en vez de moverlo a `docs/archive/`, para no romper los enlaces que lo citan (hueco H20).
+> carpeta con este aviso, en vez de moverlo a `docs/archive/` (hueco H20).
 >
 > **Cifras de este resumen que no se sostienen.** R es lo que se arriesga en una operación (la distancia al stop); pb
-> es un punto básico (0.01 %); IC95 es el intervalo de confianza del 95 %, por bootstrap de sesiones. Las t de este
-> resumen no corrigen por el número de pruebas: el log de ensayos de day trading suma hoy N = 259
-> (`data/trials/daytrade/`). La última columna remite a la ficha del catálogo y a la fila de `VERIFICACION.md`.
+> es un punto básico (0.01 %); IC95 es el intervalo de confianza del 95 %, por bootstrap de sesiones (Wilson en las
+> proporciones). Las t de este resumen no corrigen por el número de pruebas: el log de ensayos de day trading suma hoy
+> N = 259 (`data/trials/daytrade/`). La última columna remite a la ficha del catálogo y a la fila de
+> `VERIFICACION.md`. Lo enlazan scripts de verificación y otros informes; por eso no se mueve.
 >
 > | Aquí dice | Lo verificado [CÁLCULO salvo donde se indica] | Dónde |
 > |---|---|---|
