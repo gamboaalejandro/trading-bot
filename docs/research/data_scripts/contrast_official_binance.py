@@ -207,8 +207,28 @@ def contrast_files() -> list[str]:
     return rels
 
 
+def incomplete_days(sym: str) -> list[str]:
+    """UTC days of the contrast window with fewer than 96 bars in the MONTHLY official files of ``sym``."""
+    have = pd.concat([read_klines(OFFICIAL / kline_path("futures", "monthly", sym, m)).open_time
+                      for m in months(*MONTHS)])
+    per_day = pd.to_datetime(have, unit="ms", utc=True).dt.date.value_counts()
+    # from the first archived day of the symbol (SOLUSDT was listed on 2020-09-14): earlier days do not exist
+    first = max(dt.date.fromisoformat(MONTHS[0] + "-01"), min(per_day.index))
+    y, m = map(int, MONTHS[1].split("-"))
+    last = dt.date(y, m, pycal_monthrange(y, m))
+    return [d for d in days(first, last) if per_day.get(dt.date.fromisoformat(d), 0) < 96]
+
+
+def pycal_monthrange(y: int, m: int) -> int:
+    return (dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)).day
+
+
 def cmd_fetch(_: argparse.Namespace) -> None:
     res = fetch_many(contrast_files(), OFFICIAL)
+    # a monthly file can miss days (e.g. SOLUSDT and XRPUSDT 2022-02-26..28): complete with the daily files
+    gaps = {sym: incomplete_days(sym) for sym in SYMBOLS}
+    print("days with < 96 bars in the monthly files:", {s: len(v) for s, v in gaps.items()})
+    res += fetch_many([kline_path("futures", "daily", s, d) for s, v in gaps.items() for d in v], OFFICIAL)
     manifest = {
         "source": "https://data.binance.vision (Binance public data archive)",
         "fetched_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -220,15 +240,21 @@ def cmd_fetch(_: argparse.Namespace) -> None:
 
 
 # ----------------------------------------------------------------------------------------------- compare (H14)
-def official_klines(sym: str) -> pd.DataFrame:
-    parts = []
-    for m in months(*MONTHS):
-        parts.append(read_klines(OFFICIAL / kline_path("futures", "monthly", sym, m)))
-    for d in days(dt.date(2026, 9, 1), local_last_day(sym)):
-        p = OFFICIAL / kline_path("futures", "daily", sym, d)
-        if p.exists():
-            parts.append(read_klines(p))
-    return pd.concat(parts, ignore_index=True)
+def official_klines(sym: str, report: dict | None = None) -> pd.DataFrame:
+    """Monthly files first; daily files only add bars that the monthly files do not have."""
+    monthly = pd.concat([read_klines(OFFICIAL / kline_path("futures", "monthly", sym, m)) for m in months(*MONTHS)],
+                        ignore_index=True)
+    daily_files = sorted((OFFICIAL / f"futures/um/daily/klines/{sym}/15m").glob(f"{sym}-15m-*.zip"))
+    daily = pd.concat([read_klines(p) for p in daily_files], ignore_index=True) if daily_files else monthly.iloc[:0]
+    both = monthly.merge(daily, on="open_time", suffixes=("_m", "_d"))
+    if report is not None:
+        report["official_daily_files"] = len(daily_files)
+        report["official_daily_monthly_overlap_bars"] = int(len(both))
+        report["official_daily_monthly_conflicts"] = int(sum(
+            (both[f"{c}_m"].to_numpy(float) != both[f"{c}_d"].to_numpy(float)).sum() for c in OHLCV))
+        report["official_bars_from_daily_only"] = int((~daily.open_time.isin(monthly.open_time)).sum())
+    out = pd.concat([monthly, daily[~daily.open_time.isin(monthly.open_time)]], ignore_index=True)
+    return out.sort_values("open_time").reset_index(drop=True)
 
 
 def official_funding(sym: str) -> pd.DataFrame:
@@ -244,9 +270,10 @@ def nyse_mask(ms: pd.Series) -> pd.Series:
     """True for 15m bars inside a NYSE regular session (config/calendars/xnys_sessions.csv)."""
     cal_path = Path(__file__).resolve().parents[3] / "config" / "calendars" / "xnys_sessions.csv"
     cal = pd.read_csv(cal_path)
-    o = pd.to_datetime(cal.open_utc, utc=True).astype("int64") // 10**6
-    c = pd.to_datetime(cal.close_utc, utc=True).astype("int64") // 10**6
-    v = ms.to_numpy()
+    # pandas 3 infers second/microsecond resolution: convert explicitly to milliseconds
+    o = pd.to_datetime(cal.open_utc, utc=True).dt.as_unit("ms").astype("int64")
+    c = pd.to_datetime(cal.close_utc, utc=True).dt.as_unit("ms").astype("int64")
+    v = ms.to_numpy(dtype="int64")
     idx = np.searchsorted(o.to_numpy(), v, side="right") - 1
     ok = idx >= 0
     inside = np.zeros(len(v), dtype=bool)
@@ -256,10 +283,11 @@ def nyse_mask(ms: pd.Series) -> pd.Series:
 
 def compare_klines(sym: str) -> dict:
     loc = pd.read_csv(LOCAL_FUT / f"{sym}_15m.csv")
-    off = official_klines(sym)
+    res: dict = {}
+    off = official_klines(sym, res)
     lo, hi = int(loc.timestamp.min()), int(loc.timestamp.max())
     dup_off = int(off.open_time.duplicated().sum())
-    off = off.drop_duplicates("open_time", keep="last")
+    off = off.drop_duplicates("open_time", keep="first")
     off_all = off.copy()
     off = off[(off.open_time >= lo) & (off.open_time <= hi)]
     m = loc.merge(off, left_on="timestamp", right_on="open_time", how="outer", indicator=True,
@@ -267,7 +295,7 @@ def compare_klines(sym: str) -> dict:
     both = m[m._merge == "both"].copy()
     only_loc = m[m._merge == "left_only"]
     only_off = m[m._merge == "right_only"]
-    res: dict = {
+    res.update({
         "local_file": f"futures/{sym}_15m.csv",
         "local_sha256": sha256_file(LOCAL_FUT / f"{sym}_15m.csv"),
         "window_utc": [iso(lo), iso(hi)],
@@ -279,7 +307,7 @@ def compare_klines(sym: str) -> dict:
         "matched": int(len(both)),
         "missing_in_local": int(len(only_off)),
         "extra_in_local": int(len(only_loc)),
-    }
+    })
     eq = {}
     for c in OHLCV:
         a, b = both[f"{c}_loc"].to_numpy(float), both[f"{c}_off"].to_numpy(float)
@@ -295,6 +323,28 @@ def compare_klines(sym: str) -> dict:
     res["ohlcv_identical_pct"] = round(float(all_same.mean() * 100), 4)
     res["ohlcv_identical_n"] = int(all_same.sum())
     res["ohlc_identical_pct"] = round(float(np.logical_and.reduce([eq[c] for c in OHLCV[:4]]).mean() * 100), 4)
+    # volume: how much of the difference is a reassignment between two adjacent bars (sum conserved)?
+    b2 = both.sort_values("timestamp").reset_index(drop=True)
+    dv = (b2.volume_loc - b2.volume_off).to_numpy(float)
+    contiguous = np.diff(b2.timestamp.to_numpy()) == BAR_MS
+    nz = np.abs(dv) > 1e-9
+    pair_next = np.zeros(len(dv), dtype=bool)
+    pair_next[:-1] = contiguous & nz[:-1] & nz[1:] & (np.abs(dv[:-1] + dv[1:]) < 1e-6)
+    paired = pair_next | np.r_[False, pair_next[:-1]]
+    res["volume_diffs_paired_adjacent_opposite"] = int((paired & nz).sum())
+    res["volume_diffs_unpaired"] = int((nz & ~paired).sum())
+    day = pd.to_datetime(b2.timestamp, unit="ms", utc=True).dt.date
+    g = pd.DataFrame({"day": day, "l": b2.volume_loc, "o": b2.volume_off}).groupby("day")[["l", "o"]].sum()
+    dd = (g.l - g.o).abs()
+    res["volume_daily_sum_days"] = int(len(g))
+    res["volume_daily_sum_days_diff_gt_1e-6"] = int((dd > 1e-6).sum())
+    res["volume_daily_sum_days_rel_diff_gt_1pct"] = int((dd / g.o > 0.01).sum())
+    res["volume_total_rel_diff"] = float((b2.volume_loc.sum() - b2.volume_off.sum()) / b2.volume_off.sum())
+    rel_v = np.abs(dv) / np.maximum(b2.volume_off.to_numpy(float), 1e-12)
+    top = np.argsort(-rel_v)[:10]
+    res["volume_top_rel_diffs"] = [
+        {"utc": iso(b2.timestamp[i]), "local": float(b2.volume_loc[i]), "official": float(b2.volume_off[i]),
+         "official_trades": int(b2["count"][i]), "rel_diff": round(float(rel_v[i]), 4)} for i in top]
     diff_rows = both[~all_same]
     if len(diff_rows):
         res["first_diffs"] = [
@@ -334,8 +384,14 @@ def compare_funding(sym: str) -> dict:
     off["t"] = off.calc_time.astype("int64")
     jitter = off.t % 60_000
     off["t_min"] = (off.t + 30_000) // 60_000 * 60_000   # nearest minute
+    # the monthly archive covers MONTHS only (there is no daily fundingRate archive): compare inside it
+    y, mo = map(int, MONTHS[1].split("-"))
+    archive_end = int(pd.Timestamp(dt.date(y, mo, pycal_monthrange(y, mo))).tz_localize("UTC").value // 10**6) \
+        + 86_400_000 - 1
+    n_local_after = int((loc.timestamp > archive_end).sum())
+    loc = loc[loc.timestamp <= archive_end]
     lo, hi = int(loc.timestamp.min()), int(loc.timestamp.max())
-    off_w = off[(off.t_min >= lo) & (off.t_min <= hi)].drop_duplicates("t_min", keep="last")
+    off_w = off[(off.t_min >= lo) & (off.t_min <= archive_end)].drop_duplicates("t_min", keep="last")
     m = loc.merge(off_w, left_on="timestamp", right_on="t_min", how="outer", indicator=True)
     both = m[m._merge == "both"]
     a, b = both.funding_rate.to_numpy(float), both.last_funding_rate.to_numpy(float)
@@ -344,13 +400,15 @@ def compare_funding(sym: str) -> dict:
     res = {
         "local_file": f"funding/{sym}.csv",
         "local_sha256": sha256_file(LOCAL_FUND / f"{sym}.csv"),
-        "window_utc": [iso(lo), iso(hi)],
-        "rows_local": int(len(loc)),
+        "window_utc": [iso(lo), iso(archive_end)],
+        "rows_local_in_window": int(len(loc)),
+        "rows_local_after_archive_not_contrasted": n_local_after,
         "rows_official_in_window": int(len(off_w)),
         "official_calc_time_not_on_minute": int((jitter != 0).sum()),
         "official_interval_hours": {str(k): int(v) for k, v in off_w.funding_interval_hours.value_counts().sort_index().items()},
         "matched": int(len(both)),
         "identical_pct": round(float((a == b).mean() * 100), 4) if len(a) else None,
+        "equal_within_1e-12_pct": round(float((np.abs(a - b) <= 1e-12).mean() * 100), 4) if len(a) else None,
         "n_diff": int((a != b).sum()),
         "max_abs_diff": float(np.max(np.abs(a - b))) if len(a) else None,
         "missing_in_local": int(len(only_off)),
@@ -367,10 +425,12 @@ def compare_funding(sym: str) -> dict:
     if len(only_loc):
         res["extra_in_local_detail"] = [iso(t) for t in only_loc.timestamp.head(30)]
         # a local row off the official event grid carries the value of the previous official event?
-        prev = pd.merge_asof(only_loc[["timestamp", "funding_rate"]].sort_values("timestamp"),
-                             off_w[["t_min", "last_funding_rate"]].sort_values("t_min"),
-                             left_on="timestamp", right_on="t_min", direction="backward")
+        left = only_loc[["timestamp", "funding_rate"]].astype({"timestamp": "int64"}).sort_values("timestamp")
+        right = off_w[["t_min", "last_funding_rate"]].astype({"t_min": "int64"}).sort_values("t_min")
+        prev = pd.merge_asof(left, right, left_on="timestamp", right_on="t_min", direction="backward")
         res["extra_in_local_equal_previous_official"] = int((prev.funding_rate == prev.last_funding_rate).sum())
+        hrs = pd.to_datetime(left.timestamp, unit="ms", utc=True)
+        res["extra_in_local_on_00_08_16"] = int(hrs.dt.hour.isin([0, 8, 16]).sum())
     if (a != b).any():
         d = both[a != b].head(10)
         res["first_diffs"] = [{"utc": iso(r.timestamp), "local": float(r.funding_rate),
