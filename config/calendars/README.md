@@ -125,6 +125,20 @@ Cuándo regenerar [OPINIÓN]:
 4. `docs/daytrade/catalogo/` y las plantillas citan todavía `09_cripto/calendar_xnys.csv` y `events_us.csv`. Quien
    mantenga el catálogo debe cambiar esas referencias a esta carpeta.
 
+## Procedencia de lo leído y descargado (2026-12-02)
+
+| Qué | Origen | sha256 |
+|---|---|---|
+| Calendario del FOMC 2021-2027 (última actualización de la página: 2026-11-18) | https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm | `7b8d6f50b9071c086e9090fc69fdfa26451f77bfa2a673feb29dc97d44a54da8` |
+| Reuniones del FOMC de 2020 | https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm | `2dde871ca36b38b7fb3c15c15473ffec0e20e5cf7a432c958869d5b89d8fe4e4` |
+| Calendario revisado de 2027 (2026-11-12) | https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm | `96b28b7781ec27a49c16bedf05b70994ec40b52e935f7c31d8fa4d128e51518b` |
+| Calendario inicial de 2027 y hora del comunicado, 14:00 ET (2025-09-05) | https://www.federalreserve.gov/newsevents/pressreleases/monetary20250905a.htm | `7a6828ba8643fae2ac4dbf10abd52c26bd58f889df79d67a6956fb12366a129e` |
+| SPY 1 min (comprobación de las 08:30) | github.com/prsdro/spy @ `36c18e584a32cd3b4f119a15ef786e3a023fdcb7`, `data/candles_1m.csv.gz` | `371ed38b698322bd0119f2de34a984da524145b356c4dc8578dedc4db9406dc8` |
+| QQQ 1 min (comprobación de las 08:30) | github.com/ramires666/rtharb @ `3c95880f5b9977f84e042a4076b96669f2f8f895`, normalizado (`DATOS_REGENERADOS.md`) | `4a2931526ea75c6f44eb3bc7939ed0d6106f0bf7dda0075390c0c3439d0422e0` |
+| Sesiones de NYSE y de Londres | paquete `exchange_calendars==4.11.1` (PyPI) | — |
+
+Las páginas HTML cambian con el tiempo: el sha256 identifica la versión que se leyó. No se guardan en el repo.
+
 ## Límites
 
 - No hay eventos no programados (reuniones de urgencia, discursos de la Fed) ni datos de las 10:00 ET: siguen 🔒 en el
