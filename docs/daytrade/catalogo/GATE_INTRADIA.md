@@ -129,8 +129,8 @@ quiere dejarlo escrito en la constitución, sería un cambio PATCH (aclaración)
 Todo va en la plantilla preregistrada (esquema v2) y en un solo commit:
 - las reglas con tipo: tipos de día, setup, filtros, salidas, tamaño y costes (sin prosa que el motor tenga que
   interpretar);
-- la versión elegida (C11, C2 o C12; C13 o C4b) con la regla de elección de `DE_LA_MESA_AL_MOTOR.md` §8, que solo lee
-  datos de ejecución;
+- la versión: primero la por defecto (C11 o C13); una sustituta (C2 o C12; C4b) solo con la regla de
+  `DE_LA_MESA_AL_MOTOR.md` §8, que solo lee datos de ejecución, y con su propio preregistro;
 - la métrica principal (`preregistration.primary_metric`): neto medio por operación o por sesión, en R o en pb, con
   el escenario de coste de decisión;
 - `trials_n`: el N del log en el momento del commit;

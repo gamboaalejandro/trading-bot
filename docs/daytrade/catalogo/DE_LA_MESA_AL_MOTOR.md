@@ -220,8 +220,9 @@ coste de equilibrio. Con menos fills que el n mínimo, el criterio no se evalúa
   ejecución básicas (stop tras cada fill, reconciliación, kill-switch). No necesita la tasa de llenado ni el slippage:
   esos deciden la versión y el coste del gate, no la seguridad.
 - **Si a las 26 semanas una métrica no llega a su n:** se marca "sin muestra suficiente" y no decide nada. La versión
-  se queda en la de por defecto (§8) y el coste ×1 del gate es el mayor entre el de la plantilla × 2 y el medido (si
-  hay al menos 5 observaciones).
+  por defecto sigue (§8): sin muestra no se puede decir que no cumpla, y tampoco entra la alternativa. El coste ×1 del
+  gate es el mayor entre el de la plantilla × 2 y el medido (si hay al menos 5 observaciones; `GATE_INTRADIA.md`
+  §6.2).
 - **El P&L de la demo no es criterio de nada.** Tras 4 semanas, la probabilidad de que la prueba principal del gate
   saliera positiva con un edge real es del 3.7-5.7 % [CÁLCULO].
 
@@ -281,7 +282,9 @@ el edge existe es el gate; la retirada evita seguir operando algo que pierde cla
    - uno por plataforma y modo, sobre su equity medida contra su capital de referencia;
    - uno consolidado por modo, sobre la suma de las pérdidas en USD dividida por la suma de los capitales de
      referencia de ese modo. Hoy, en real solo hay Binance; en demo, MT5 y Binance.
-   Con −5 % consolidado, FLATTEN cierra lo intradía de todas las plataformas de ese modo.
+   Con −5 % consolidado, el motor de sesión cierra todo lo intradía de todas las plataformas de ese modo. Lo
+   apalancado y los cortos del motor diario los cierra su propio kill-switch, que no cambia; sus largos spot 1x siguen
+   con su stop (decisión del 2026-12-02, §2).
 5. **P7** usa el capital consolidado del mismo modo (§9).
 6. **Divisas.** MT5 en USD y Binance en USDT: se cuentan 1 a 1 [OPINIÓN]; si USDT se separa de USD más de un 0.5 %, el
    motor alerta.
@@ -410,7 +413,7 @@ La pregunta de qué cierra el −5 % ya está respondida (decisión del 2026-12-
    cripto intradía, P7 de 0.5 %, horas, vetos, pisos de coste y regla de retirada)? Hasta entonces sigue con
    `user_confirmed: false`.
 3. **Capital de referencia** por plataforma y modo (`reference_capital_usd`), en demo y en real. Con menos de ≈1 090
-   USDT, C13 no llega al mínimo de ETH casi ningún día (§7).
+   USDT, C13 no llega al mínimo de 20 USDT de ETH en más de la mitad de los días (§7).
 4. **Broker de MT5:** con la lista de §10.
 5. **Constitución, principio III:** tu decisión del 2026-12-02 ya manda. ¿Quieres además que el texto de la
    constitución, que aún dice "−5 % cierra y bloquea", se alinee con ella mediante una aclaración PATCH (1.1.1)?
