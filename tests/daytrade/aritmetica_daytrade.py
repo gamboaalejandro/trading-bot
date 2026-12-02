@@ -236,9 +236,16 @@ def compute() -> dict:
     c11 = next(c for c in CANDIDATES if c.key == "C11")
     c13 = next(c for c in CANDIDATES if c.key == "C13")
     gap_share = 0.487
+    n_fill = out["fill"]["sessions_p098_floor090"]
     out["demo"] = {
         "c11_trades_in_4_weeks": WEEKS_DEMO * SESSIONS_PER_WEEK * gap_share,
         "weeks_for_20_c11_fills": 20 / (SESSIONS_PER_WEEK * gap_share),
+        # C13 places one order per operable session (≈229 a year, without FOMC, CPI and half days).
+        "weeks_for_fill_check_c13": n_fill / (c13.per_year / 52.0),
+        # Minimum reference capital so that the notional reaches the exchange minimum (F15).
+        "c13_min_capital_usdt": 20.0 * 5.4493347 / 0.10,
+        "c11_min_capital_usd_001_lot": 282.0 * 0.437 / 100 / 0.002,
+        "c11_min_capital_usd_01_lot": 2820.0 * 0.437 / 100 / 0.002,
     }
     out["retirement"] = {}
     for cand, per_trade_sd in ((c11, c11.sd), (c13, None)):
@@ -288,7 +295,10 @@ def main() -> int:
           f"{f['sessions_p098_floor090']} (con 60: {f['power_60_p098_floor090']:.2f}; con 20: {f['power_20_p098_floor090']:.2f})")
     d = out["demo"]
     print(f"C11 en 4 semanas: ≈{d['c11_trades_in_4_weeks']:.1f} operaciones; 20 fills de órdenes stop: "
-          f"≈{d['weeks_for_20_c11_fills']:.1f} semanas")
+          f"≈{d['weeks_for_20_c11_fills']:.1f} semanas; {f['sessions_p098_floor090']} sesiones de C13: "
+          f"≈{d['weeks_for_fill_check_c13']:.1f} semanas")
+    print(f"Capital mínimo: C13 ≈{d['c13_min_capital_usdt']:.0f} USDT; C11 ≈{d['c11_min_capital_usd_001_lot']:.0f} USD "
+          f"(0.01 lotes) y ≈{d['c11_min_capital_usd_01_lot']:.0f} USD (0.1 lotes)")
     for key, r in out["retirement"].items():
         print(f"Retirada {key}: suelo {r['floor']:.3f}; P(salta | edge histórico) = {r['p_trigger_if_edge_true']:.3f}; "
               f"P(salta | edge 0) = {r['p_trigger_if_edge_zero']:.3f}; en 5 bloques: {r['p_trigger_5_blocks_if_zero']:.2f} "
