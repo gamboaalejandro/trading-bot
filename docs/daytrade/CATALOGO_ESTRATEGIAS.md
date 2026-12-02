@@ -211,7 +211,7 @@ Orden: 011 → 005 y 006 en paralelo → 012 → demo. No existe el directorio `
 | First-candle rule como disparador | Acierta el 52.1 % [50.8; 53.4], pero como operación da −0.047 R con 0.01 USD por acción y lado |
 | "Los gaps siempre se llenan" | Con \|gap\| ≥ 1 ATR solo se llena el 14 % el mismo día (SPY) |
 | Inside day sin gap (US100) | +0.069 R [−0.207; +0.374] en SPY y −0.029 R en el CFD: no añade nada |
-| ORB-5 por acción megacap | Cartera neta −0.058 R al día (t −2.1); AAPL significativamente negativa |
+| ORB-5 por acción megacap | Cartera neta −0.058 R al día (t −2.1; sin IC95 publicado [VERIFICAR]); AAPL significativamente negativa |
 | Filtro de gap en cripto | Peor que días al azar (p de filtro 0.78-0.98) |
 | ORB de las 00:00 UTC en cripto | Neto taker de −0.43 a −0.94 R |
 | ORB de ruptura en cripto con entrada maker (C4 original) | La orden límite se llena en el 27 % de las sesiones y esas pierden (ETH −0.027 R [−0.083; +0.038] por sesión) |
@@ -285,7 +285,8 @@ Sharpe lo cobra. Para diseñar o modificar una combinación: `catalogo/COMO_DISE
    mantener las ganadoras de M1 (⚠️), U11-U14 y B12-B13 de calendario (⚠️ descriptivos) (H27, H29, H35).
 9. **§4.7 con la basura minorista medida** (H30) y pivotes, Camarilla, bandas de VWAP y Bollinger/RSI en 1 min
    re-probados (H31).
-10. **IC95 en las cifras que solo tenían t** (H32), y N = 259 del log de ensayos de day trading (H07).
+10. **IC95 en las cifras centrales que solo tenían t** (H32); las pocas que siguen sin él llevan [VERIFICAR]. Y N = 259
+    del log de ensayos de day trading (H07).
 11. **La plantilla es un documento de preregistro** hasta la spec 006 (H03). El gate intradía (H05) y el plan de demo
     (H34) tienen documentos propios: `GATE_INTRADIA.md` y `DE_LA_MESA_AL_MOTOR.md`.
 12. **Muestras intactas bloqueadas** (H16): spot de BTC y ETH de 2017-08 a 2020-08 y perpetuos desde el 2026-09-11.
@@ -983,6 +984,8 @@ filtros de NO entrar; **S**, salidas y gestión de pérdidas; **P**, tamaño de 
   - ninguna de las 9 acciones es significativamente positiva en neto (la mejor, TSLA en ruptura, +0.110 R con t 1.6);
     AAPL es significativamente negativa (t −3.5 y −4.2);
   - cartera equiponderada neta: −0.058 R al día (t −2.11) en ruptura y −0.099 R (t −2.86) en dirección;
+  - estas cifras solo tienen t: el script de acciones no publica IC95 por bootstrap [VERIFICAR]. El veredicto no
+    depende de ello: ninguna acción tiene un neto positivo significativo;
   - el universo se eligió con la lista de hoy, un sesgo de supervivencia a favor, y aun así no hay edge.
 - **Uso:** registrar señales (NVDA, AAPL, MSFT, GOOGL, AMZN, AVGO, TSLA, META, AMD) sin enviar órdenes, si se quiere.
   ESMA limita el apalancamiento minorista en acciones a 5:1 [EVIDENCIA].
@@ -1165,7 +1168,7 @@ preregistradas y suman 17 ensayos en el log (`12_basura_minorista.md`).
 |---|---|---|---|
 | "Los gaps siempre se llenan" | Con \|gap\| ≥ 1 ATR solo se llena el 14 % el mismo día | D2 [CÁLCULO] | 🗑️ |
 | Inside day sin gap como contexto (US100) | +0.069 R [−0.207; +0.374] en SPY y −0.029 R [−0.258; +0.208] en el CFD | D3 [CÁLCULO] | 🗑️ |
-| ORB-5 por acción individual | Ninguna de 9 es significativamente positiva en neto; cartera −0.058 R al día (t −2.11: el IC95 excluye el 0 por abajo) | E10 [CÁLCULO] | 🗑️ |
+| ORB-5 por acción individual | Ninguna de 9 es significativamente positiva en neto; cartera −0.058 R al día (t −2.11; sin IC95 por bootstrap publicado [VERIFICAR]) | E10 [CÁLCULO] | 🗑️ |
 | Momentum de la última media hora en índices (Gao) | +2.55 pb en SPY 2001-13 y −0.23 pb [−1.30; +0.85] desde 2014; nada en QQQ ni en el CFD | E12; 13 §2 [CÁLCULO] | 🗑️ medida |
 | Tendencia con VWAP en velas de 1 minuto | Coste de equilibrio 0.26-0.29 pb con 15-17 giros al día: neto −6.37 pb [−8.70; −4.01] en SPY | E13; 13 §2 [CÁLCULO] | 🗑️ medida |
 | ORB de las 00:00 UTC en cripto | Percentil 3-10 entre horas; neto taker de −0.43 a −0.94 R. Entre semana el bruto es ≈0: la pérdida viene del fin de semana y de stops estrechos (26-48 pb) frente al coste | 09 §4.2; verif. B [CÁLCULO] | 🗑️ |
