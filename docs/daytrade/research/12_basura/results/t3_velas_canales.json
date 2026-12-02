@@ -1,0 +1,579 @@
+{
+ "HA_menos_normales_neto_taker_bp_dia": {
+  "hi": 62.852258,
+  "lo": 33.339036,
+  "mean": 48.433393,
+  "n": 2200,
+  "p": 0.0,
+  "sd": 346.454279,
+  "sharpe_obs": 0.139797,
+  "t": 6.557077
+ },
+ "HEIKIN-ASHI": {
+  "delay_1bar": {
+   "sharpe_gross": {
+    "hi": 1.346329,
+    "lo": -0.222317,
+    "mean_bp_day": 9.325425,
+    "n_days": 2200,
+    "sharpe": 0.594733,
+    "total_bp": 20515.9356
+   },
+   "sharpe_net_taker": {
+    "hi": 0.01149,
+    "lo": -1.593307,
+    "mean_bp_day": -12.153486,
+    "n_days": 2200,
+    "sharpe": -0.76746,
+    "total_bp": -26737.6692
+   }
+  },
+  "diagnostico_backtest_ingenuo_precios_HA": {
+   "sharpe_gross": {
+    "hi": 18.855968,
+    "lo": 17.350406,
+    "mean_bp_day": 180.092966,
+    "n_days": 2200,
+    "sharpe": 18.097012,
+    "total_bp": 396204.525756
+   },
+   "sharpe_net_taker": {
+    "hi": 16.123881,
+    "lo": 14.813142,
+    "mean_bp_day": 158.621298,
+    "n_days": 2200,
+    "sharpe": 15.455738,
+    "total_bp": 348966.855056
+   },
+   "trade_gross_bp": {
+    "hi": 128.590308,
+    "lo": 111.950543,
+    "mean": 120.28067,
+    "n": 3294,
+    "p": 0.0,
+    "sd": 246.170667,
+    "sharpe_obs": 0.488607,
+    "t": 28.042797
+   }
+  },
+  "exposure": 0.999848,
+  "funding_total_bp": 1121.6707,
+  "long_share": 0.516713,
+  "maxdd_net_taker_bp": 33152.732788,
+  "mean_bars_per_trade": 4.004554,
+  "n_trades": 3294,
+  "placebo_sharpe": {
+   "n_sets": 300,
+   "p_ge": 0.126246,
+   "p_le": 0.877076,
+   "placebo_mean": 0.01433,
+   "placebo_p05": -0.661375,
+   "placebo_p95": 0.719859
+  },
+  "placebo_trade_mean": {
+   "n_sets": 300,
+   "p_ge": 0.122924,
+   "p_le": 0.880399,
+   "placebo_mean": 0.145294,
+   "placebo_p05": -7.036515,
+   "placebo_p95": 7.585647
+  },
+  "sharpe_gross": {
+   "hi": 1.276938,
+   "lo": -0.287583,
+   "mean_bp_day": 8.208093,
+   "n_days": 2200,
+   "sharpe": 0.513993,
+   "total_bp": 18057.804298
+  },
+  "sharpe_net_mixed": {
+   "hi": 0.399808,
+   "lo": -1.167434,
+   "mean_bp_day": -5.777212,
+   "n_days": 2200,
+   "sharpe": -0.356986,
+   "total_bp": -12709.866402
+  },
+  "sharpe_net_taker": {
+   "hi": -0.063206,
+   "lo": -1.626324,
+   "mean_bp_day": -13.263576,
+   "n_days": 2200,
+   "sharpe": -0.812837,
+   "total_bp": -29179.866402
+  },
+  "sharpe_net_taker_x2": {
+   "hi": -1.284123,
+   "lo": -2.86621,
+   "mean_bp_day": -34.225394,
+   "n_days": 2200,
+   "sharpe": -2.048146,
+   "total_bp": -75295.866402
+  },
+  "subperiods_sharpe_gross": {
+   "2020-21": {
+    "hi": 2.256125,
+    "lo": -1.217815,
+    "mean_bp_day": 10.20022,
+    "n_days": 487,
+    "sharpe": 0.477971,
+    "total_bp": 4967.506961
+   },
+   "2022-23": {
+    "hi": 1.8752,
+    "lo": -0.89151,
+    "mean_bp_day": 8.633211,
+    "n_days": 730,
+    "sharpe": 0.551185,
+    "total_bp": 6302.244102
+   },
+   "2024-26": {
+    "hi": 1.713528,
+    "lo": -0.647885,
+    "mean_bp_day": 6.905446,
+    "n_days": 983,
+    "sharpe": 0.539989,
+    "total_bp": 6788.053234
+   }
+  },
+  "total_net_taker_bp": -29179.866402,
+  "trade_gross_bp": {
+   "hi": 13.823719,
+   "lo": -3.036861,
+   "mean": 5.482029,
+   "n": 3294,
+   "p": 0.204307,
+   "sd": 247.863932,
+   "sharpe_obs": 0.022117,
+   "t": 1.269375
+  },
+  "trade_net_taker_bp": {
+   "hi": -0.556577,
+   "lo": -17.353696,
+   "mean": -8.85849,
+   "n": 3294,
+   "p": 0.039375,
+   "sd": 246.776227,
+   "sharpe_obs": -0.035897,
+   "t": -2.060242
+  }
+ },
+ "ICHIMOKU": {
+  "benchmark_comprar_y_mantener": {
+   "maxdd_bp": 12830.976537,
+   "sharpe_gross": {
+    "hi": 1.633735,
+    "lo": 0.044515,
+    "mean_bp_day": 13.254165,
+    "n_days": 2194,
+    "sharpe": 0.841036,
+    "total_bp": 29079.637509
+   },
+   "sharpe_net": {
+    "hi": 1.45007,
+    "lo": -0.149885,
+    "mean_bp_day": 10.202127,
+    "n_days": 2194,
+    "sharpe": 0.648257,
+    "total_bp": 22383.465809
+   }
+  },
+  "delay_1bar": {
+   "sharpe_gross": {
+    "hi": 1.467124,
+    "lo": -0.073972,
+    "mean_bp_day": 9.938466,
+    "n_days": 2194,
+    "sharpe": 0.69372,
+    "total_bp": 21804.995069
+   },
+   "sharpe_net_taker": {
+    "hi": 1.29207,
+    "lo": -0.25232,
+    "mean_bp_day": 7.34864,
+    "n_days": 2194,
+    "sharpe": 0.51384,
+    "total_bp": 16122.916569
+   }
+  },
+  "exposure": 0.801732,
+  "funding_total_bp": 4284.6766,
+  "long_share": 0.442571,
+  "maxdd_net_taker_bp": 9460.127864,
+  "mean_bars_per_trade": 17.245098,
+  "n_trades": 102,
+  "pata_larga_sola": {
+   "exposure": 0.442571,
+   "maxdd_net_taker_bp": 4612.701031,
+   "sharpe_net_taker": {
+    "hi": 1.705613,
+    "lo": 0.17817,
+    "mean_bp_day": 9.529431,
+    "n_days": 2194,
+    "sharpe": 0.941249,
+    "total_bp": 20907.571645
+   }
+  },
+  "placebo_sharpe": {
+   "n_sets": 300,
+   "p_ge": 0.039867,
+   "p_le": 0.963455,
+   "placebo_mean": 0.075324,
+   "placebo_p05": -0.652665,
+   "placebo_p95": 0.787694
+  },
+  "placebo_trade_mean": {
+   "n_sets": 300,
+   "p_ge": 0.039867,
+   "p_le": 0.963455,
+   "placebo_mean": 22.971023,
+   "placebo_p05": -198.709876,
+   "placebo_p95": 244.161854
+  },
+  "sharpe_gross": {
+   "hi": 1.61781,
+   "lo": 0.086454,
+   "mean_bp_day": 11.918935,
+   "n_days": 2194,
+   "sharpe": 0.834925,
+   "total_bp": 26150.142739
+  },
+  "sharpe_net_mixed": {
+   "hi": 1.449363,
+   "lo": -0.091731,
+   "mean_bp_day": 9.547614,
+   "n_days": 2194,
+   "sharpe": 0.670089,
+   "total_bp": 20947.466139
+  },
+  "sharpe_net_taker": {
+   "hi": 1.432846,
+   "lo": -0.107987,
+   "mean_bp_day": 9.315162,
+   "n_days": 2194,
+   "sharpe": 0.653762,
+   "total_bp": 20437.466139
+  },
+  "sharpe_net_taker_x2": {
+   "hi": 1.389903,
+   "lo": -0.153723,
+   "mean_bp_day": 8.664296,
+   "n_days": 2194,
+   "sharpe": 0.608024,
+   "total_bp": 19009.466139
+  },
+  "subperiods_sharpe_gross": {
+   "2020-21": {
+    "hi": 3.439698,
+    "lo": 0.090385,
+    "mean_bp_day": 32.874813,
+    "n_days": 486,
+    "sharpe": 1.761255,
+    "total_bp": 15977.159265
+   },
+   "2022-23": {
+    "hi": 1.895965,
+    "lo": -0.850159,
+    "mean_bp_day": 7.462674,
+    "n_days": 727,
+    "sharpe": 0.551914,
+    "total_bp": 5425.364358
+   },
+   "2024-26": {
+    "hi": 1.57359,
+    "lo": -0.772596,
+    "mean_bp_day": 4.839571,
+    "n_days": 981,
+    "sharpe": 0.398636,
+    "total_bp": 4747.619117
+   }
+  },
+  "total_net_taker_bp": 20437.466139,
+  "trade_gross_bp": {
+   "hi": 640.048731,
+   "lo": -14.109941,
+   "mean": 256.373948,
+   "n": 102,
+   "p": 0.113088,
+   "sd": 1634.148272,
+   "sharpe_obs": 0.156885,
+   "t": 1.584465
+  },
+  "trade_net_taker_bp": {
+   "hi": 529.107869,
+   "lo": -40.501118,
+   "mean": 200.367315,
+   "n": 102,
+   "p": 0.157655,
+   "sd": 1432.134988,
+   "sharpe_obs": 0.139908,
+   "t": 1.413003
+  }
+ },
+ "KELTNER": {
+  "delay_1bar": {
+   "sharpe_gross": {
+    "hi": 1.194861,
+    "lo": -0.378116,
+    "mean_bp_day": 4.066932,
+    "n_days": 2200,
+    "sharpe": 0.396521,
+    "total_bp": 8947.250687
+   },
+   "sharpe_net_taker": {
+    "hi": 0.536209,
+    "lo": -1.055537,
+    "mean_bp_day": -2.789901,
+    "n_days": 2200,
+    "sharpe": -0.269382,
+    "total_bp": -6137.782513
+   }
+  },
+  "exposure": 0.36327,
+  "funding_total_bp": 1124.5306,
+  "long_share": 0.194544,
+  "maxdd_net_taker_bp": 11193.102137,
+  "mean_bars_per_trade": 19.292757,
+  "n_trades": 994,
+  "placebo_sharpe": {
+   "n_sets": 300,
+   "p_ge": 0.202658,
+   "p_le": 0.800664,
+   "placebo_mean": 0.102744,
+   "placebo_p05": -0.515189,
+   "placebo_p95": 0.820536
+  },
+  "placebo_trade_mean": {
+   "n_sets": 300,
+   "p_ge": 0.182724,
+   "p_le": 0.820598,
+   "placebo_mean": 2.147045,
+   "placebo_p05": -10.415017,
+   "placebo_p95": 17.348785
+  },
+  "sharpe_gross": {
+   "hi": 1.232894,
+   "lo": -0.349747,
+   "mean_bp_day": 4.696852,
+   "n_days": 2200,
+   "sharpe": 0.45037,
+   "total_bp": 10333.073321
+  },
+  "sharpe_net_mixed": {
+   "hi": 0.812035,
+   "lo": -0.803349,
+   "mean_bp_day": 0.119338,
+   "n_days": 2200,
+   "sharpe": 0.011385,
+   "total_bp": 262.542721
+  },
+  "sharpe_net_taker": {
+   "hi": 0.606906,
+   "lo": -1.027097,
+   "mean_bp_day": -2.139753,
+   "n_days": 2200,
+   "sharpe": -0.203312,
+   "total_bp": -4707.457279
+  },
+  "sharpe_net_taker_x2": {
+   "hi": 0.031468,
+   "lo": -1.620316,
+   "mean_bp_day": -8.465208,
+   "n_days": 2200,
+   "sharpe": -0.794939,
+   "total_bp": -18623.457279
+  },
+  "subperiods_sharpe_gross": {
+   "2020-21": {
+    "hi": 2.168739,
+    "lo": -1.052497,
+    "mean_bp_day": 8.096118,
+    "n_days": 487,
+    "sharpe": 0.617614,
+    "total_bp": 3942.809636
+   },
+   "2022-23": {
+    "hi": 2.02007,
+    "lo": -0.641353,
+    "mean_bp_day": 7.913755,
+    "n_days": 730,
+    "sharpe": 0.743085,
+    "total_bp": 5777.041198
+   },
+   "2024-26": {
+    "hi": 1.269053,
+    "lo": -1.179561,
+    "mean_bp_day": 0.623828,
+    "n_days": 983,
+    "sharpe": 0.072409,
+    "total_bp": 613.222487
+   }
+  },
+  "total_net_taker_bp": -4707.457279,
+  "trade_gross_bp": {
+   "hi": 28.548034,
+   "lo": -6.519464,
+   "mean": 10.395446,
+   "n": 994,
+   "p": 0.252937,
+   "sd": 286.680046,
+   "sharpe_obs": 0.036261,
+   "t": 1.143244
+  },
+  "trade_net_taker_bp": {
+   "hi": 13.3481,
+   "lo": -21.487066,
+   "mean": -4.735873,
+   "n": 994,
+   "p": 0.600705,
+   "sd": 285.279069,
+   "sharpe_obs": -0.016601,
+   "t": -0.523387
+  }
+ },
+ "VELAS-NORMALES": {
+  "delay_1bar": {
+   "sharpe_gross": {
+    "hi": 1.516482,
+    "lo": -0.057982,
+    "mean_bp_day": 11.027884,
+    "n_days": 2200,
+    "sharpe": 0.727457,
+    "total_bp": 24261.343713
+   },
+   "sharpe_net_taker": {
+    "hi": -1.494149,
+    "lo": -3.147916,
+    "mean_bp_day": -34.942959,
+    "n_days": 2200,
+    "sharpe": -2.305723,
+    "total_bp": -76874.510287
+   }
+  },
+  "exposure": 0.999848,
+  "funding_total_bp": 558.4045,
+  "long_share": 0.511862,
+  "maxdd_net_taker_bp": 136246.462664,
+  "mean_bars_per_trade": 1.836931,
+  "n_trades": 7181,
+  "placebo_sharpe": {
+   "n_sets": 300,
+   "p_ge": 0.990033,
+   "p_le": 0.013289,
+   "placebo_mean": 0.018175,
+   "placebo_p05": -0.564491,
+   "placebo_p95": 0.712123
+  },
+  "placebo_trade_mean": {
+   "n_sets": 300,
+   "p_ge": 0.990033,
+   "p_le": 0.013289,
+   "placebo_mean": 0.090677,
+   "placebo_p05": -2.793878,
+   "placebo_p95": 3.423413
+  },
+  "sharpe_gross": {
+   "hi": -0.178024,
+   "lo": -1.815468,
+   "mean_bp_day": -15.745875,
+   "n_days": 2200,
+   "sharpe": -0.986004,
+   "total_bp": -34640.926095
+  },
+  "sharpe_net_mixed": {
+   "hi": -1.985285,
+   "lo": -3.606432,
+   "mean_bp_day": -45.376514,
+   "n_days": 2200,
+   "sharpe": -2.787508,
+   "total_bp": -99828.330595
+  },
+  "sharpe_net_taker": {
+   "hi": -2.950948,
+   "lo": -4.572009,
+   "mean_bp_day": -61.696968,
+   "n_days": 2200,
+   "sharpe": -3.749081,
+   "total_bp": -135733.330595
+  },
+  "sharpe_net_taker_x2": {
+   "hi": -5.495702,
+   "lo": -7.202494,
+   "mean_bp_day": -107.394241,
+   "n_days": 2200,
+   "sharpe": -6.326628,
+   "total_bp": -236267.330595
+  },
+  "subperiods_sharpe_gross": {
+   "2020-21": {
+    "hi": -0.692816,
+    "lo": -4.087862,
+    "mean_bp_day": -52.492217,
+    "n_days": 487,
+    "sharpe": -2.366645,
+    "total_bp": -25563.709807
+   },
+   "2022-23": {
+    "hi": 1.38181,
+    "lo": -1.297587,
+    "mean_bp_day": 0.841842,
+    "n_days": 730,
+    "sharpe": 0.057078,
+    "total_bp": 614.544945
+   },
+   "2024-26": {
+    "hi": 0.382597,
+    "lo": -1.914661,
+    "mean_bp_day": -9.859371,
+    "n_days": 983,
+    "sharpe": -0.770775,
+    "total_bp": -9691.761233
+   }
+  },
+  "total_net_taker_bp": -135733.330595,
+  "trade_gross_bp": {
+   "hi": -1.133876,
+   "lo": -8.659562,
+   "mean": -4.82397,
+   "n": 7181,
+   "p": 0.014685,
+   "sd": 167.531655,
+   "sharpe_obs": -0.028794,
+   "t": -2.440058
+  },
+  "trade_net_taker_bp": {
+   "hi": -15.221234,
+   "lo": -22.740117,
+   "mean": -18.901731,
+   "n": 7181,
+   "p": 0.0,
+   "sd": 167.345414,
+   "sharpe_obs": -0.11295,
+   "t": -9.571505
+  }
+ },
+ "provenance": {
+  "funding/BTCUSDT.csv": {
+   "matches_documented": true,
+   "sha256": "bed68ff8e480c6dc987dff31080cff2c612fa292bb33faa27db15b8146fd8b4a"
+  },
+  "futures/BTCUSDT_1d.csv": {
+   "matches_documented": true,
+   "sha256": "c268e7bca56fd228b669f64b414a193e252d306c07dd285d558f15b0274e2283"
+  },
+  "futures/BTCUSDT_1h.csv": {
+   "matches_documented": true,
+   "sha256": "8410af3185579520ddf9fea9b31b50185fae4e6eb5c2553a83602c67e97bb36d"
+  },
+  "futures/BTCUSDT_4h.csv": {
+   "matches_documented": true,
+   "sha256": "c0443ed70140b5862f75b1e4e2ec2d03f6d9b5b40cce1b66a7145afa295633df"
+  }
+ },
+ "trial_ids": {
+  "HEIKIN-ASHI": "VELAS-01",
+  "ICHIMOKU": "CANALES-01",
+  "KELTNER": "CANALES-02",
+  "VELAS-NORMALES": "VELAS-02"
+ }
+}
