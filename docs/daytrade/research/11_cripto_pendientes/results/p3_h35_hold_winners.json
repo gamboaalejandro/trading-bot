@@ -1,0 +1,390 @@
+{
+ "B0_mixed_por_sesion": {
+  "hi": 33.795644,
+  "lo": -2.374925,
+  "mean": 15.731291,
+  "n": 1498,
+  "p": 0.095176,
+  "sd": 364.871751,
+  "sharpe_obs": 0.043115,
+  "t": 1.668707
+ },
+ "H1_mixed_por_sesion": {
+  "hi": 46.658095,
+  "lo": -2.559717,
+  "mean": 21.45615,
+  "n": 1498,
+  "p": 0.085106,
+  "sd": 482.308329,
+  "sharpe_obs": 0.044486,
+  "t": 1.721801
+ },
+ "criterios": {
+  "holm": "p9_holm_familia.py",
+  "ic95_mixto_excluye_0": false,
+  "media_mixta_positiva": true,
+  "mismo_signo_3_subperiodos": false,
+  "p_bruto": 0.615783
+ },
+ "delta_por_ganadora_conjunto": {
+  "gross": {
+   "hi": 20.246325,
+   "lo": -10.103963,
+   "mean": 4.609616,
+   "n": 1351,
+   "p": 0.551711,
+   "sd": 284.662859,
+   "sharpe_obs": 0.016193,
+   "t": 0.595198
+  },
+  "mixed": {
+   "hi": 21.959564,
+   "lo": -8.229906,
+   "mean": 6.34777,
+   "n": 1351,
+   "p": 0.414215,
+   "sd": 285.754699,
+   "sharpe_obs": 0.022214,
+   "t": 0.816499
+  },
+  "taker": {
+   "hi": 23.379808,
+   "lo": -6.861387,
+   "mean": 7.743033,
+   "n": 1351,
+   "p": 0.321463,
+   "sd": 287.054891,
+   "sharpe_obs": 0.026974,
+   "t": 0.991457
+  }
+ },
+ "delta_por_sesion": {
+  "gross": {
+   "hi": 20.607876,
+   "lo": -12.196855,
+   "mean": 4.15727,
+   "n": 1498,
+   "p": 0.615783,
+   "sd": 320.62899,
+   "sharpe_obs": 0.012966,
+   "t": 0.501835
+  },
+  "maker": {
+   "hi": 21.037298,
+   "lo": -11.833548,
+   "mean": 4.466514,
+   "n": 1498,
+   "p": 0.589459,
+   "sd": 320.35883,
+   "sharpe_obs": 0.013942,
+   "t": 0.53962
+  },
+  "mixed": {
+   "hi": 22.413055,
+   "lo": -10.666576,
+   "mean": 5.724858,
+   "n": 1498,
+   "p": 0.491245,
+   "sd": 321.902152,
+   "sharpe_obs": 0.017784,
+   "t": 0.68833
+  },
+  "mixed_costx2": {
+   "hi": 24.837312,
+   "lo": -8.529572,
+   "mean": 7.989878,
+   "n": 1498,
+   "p": 0.340956,
+   "sd": 324.737093,
+   "sharpe_obs": 0.024604,
+   "t": 0.952279
+  },
+  "mixed_fundx2": {
+   "hi": 21.595481,
+   "lo": -11.433792,
+   "mean": 5.027426,
+   "n": 1498,
+   "p": 0.543917,
+   "sd": 320.615026,
+   "sharpe_obs": 0.015681,
+   "t": 0.606901
+  },
+  "mixed_sin_top1pct": {
+   "hi": 1.039732,
+   "lo": -25.387733,
+   "mean": -12.530939,
+   "n": 1483,
+   "p": 0.068356,
+   "sd": 264.758319,
+   "sharpe_obs": -0.04733,
+   "t": -1.822655
+  },
+  "taker": {
+   "hi": 23.773597,
+   "lo": -9.49611,
+   "mean": 6.983203,
+   "n": 1498,
+   "p": 0.403401,
+   "sd": 323.468165,
+   "sharpe_obs": 0.021589,
+   "t": 0.835563
+  }
+ },
+ "delta_por_subperiodo": {
+  "2020-21": {
+   "gross": {
+    "hi": 58.027175,
+    "lo": -31.100294,
+    "mean": 12.91175,
+    "n": 332,
+    "p": 0.561197,
+    "sd": 404.883635,
+    "sharpe_obs": 0.03189,
+    "t": 0.581064
+   },
+   "mixed": {
+    "hi": 57.626892,
+    "lo": -31.41297,
+    "mean": 13.129361,
+    "n": 332,
+    "p": 0.553361,
+    "sd": 403.603287,
+    "sharpe_obs": 0.03253,
+    "t": 0.592731
+   }
+  },
+  "2022-23": {
+   "gross": {
+    "hi": 18.613409,
+    "lo": -31.795758,
+    "mean": -6.560823,
+    "n": 498,
+    "p": 0.623745,
+    "sd": 298.462832,
+    "sharpe_obs": -0.021982,
+    "t": -0.490549
+   },
+   "mixed": {
+    "hi": 20.502317,
+    "lo": -30.399327,
+    "mean": -4.965666,
+    "n": 498,
+    "p": 0.712158,
+    "sd": 300.34039,
+    "sharpe_obs": -0.016533,
+    "t": -0.368959
+   }
+  },
+  "2024-26": {
+   "gross": {
+    "hi": 30.059249,
+    "lo": -11.708745,
+    "mean": 7.796676,
+    "n": 668,
+    "p": 0.483912,
+    "sd": 287.861998,
+    "sharpe_obs": 0.027085,
+    "t": 0.700025
+   },
+   "mixed": {
+    "hi": 32.504431,
+    "lo": -9.466642,
+    "mean": 10.014658,
+    "n": 668,
+    "p": 0.372907,
+    "sd": 290.486874,
+    "sharpe_obs": 0.034475,
+    "t": 0.891041
+   }
+  }
+ },
+ "por_moneda": {
+  "BTCUSDT": {
+   "B0_net_mixed_bp_por_sesion": {
+    "hi": 12.42158,
+    "lo": -5.964955,
+    "mean": 2.953797,
+    "n": 1497,
+    "p": 0.529775,
+    "sd": 181.882199,
+    "sharpe_obs": 0.01624,
+    "t": 0.62835
+   },
+   "bloqueadas_B0": 178,
+   "delta_por_ganadora": {
+    "gross": {
+     "hi": 18.091141,
+     "lo": -18.925699,
+     "mean": -0.600093,
+     "n": 675,
+     "p": 0.949623,
+     "sd": 246.770503,
+     "sharpe_obs": -0.002432,
+     "t": -0.06318
+    },
+    "maker": {
+     "hi": 18.59589,
+     "lo": -18.238421,
+     "mean": 0.086054,
+     "n": 675,
+     "p": 0.992772,
+     "sd": 246.808085,
+     "sharpe_obs": 0.000349,
+     "t": 0.009059
+    },
+    "mixed": {
+     "hi": 20.001547,
+     "lo": -16.986986,
+     "mean": 1.404573,
+     "n": 675,
+     "p": 0.883026,
+     "sd": 248.017568,
+     "sharpe_obs": 0.005663,
+     "t": 0.147134
+    },
+    "taker": {
+     "hi": 21.433423,
+     "lo": -15.753744,
+     "mean": 2.723091,
+     "n": 675,
+     "p": 0.776527,
+     "sd": 249.245746,
+     "sharpe_obs": 0.010925,
+     "t": 0.283848
+    }
+   },
+   "extendidas": 669,
+   "extension_bruta_pb_por_ganadora": {
+    "hi": 18.232566,
+    "lo": -18.130032,
+    "mean": -0.416966,
+    "n": 675,
+    "p": 0.96364,
+    "sd": 237.637366,
+    "sharpe_obs": -0.001755,
+    "t": -0.045587
+   },
+   "funding_extension_pb_media": 0.368668,
+   "ganadoras_al_cierre": 675,
+   "horas_mediana": 15.75,
+   "horas_p90": 37.8,
+   "motivo_no_extendida": {
+    "fin_de_datos": 1,
+    "ya_cruzado": 5
+   },
+   "motivo_salida": {
+    "trailing": 669
+   },
+   "sesiones_B0": 1497
+  },
+  "ETHUSDT": {
+   "B0_net_mixed_bp_por_sesion": {
+    "hi": 24.048852,
+    "lo": 1.621284,
+    "mean": 12.779466,
+    "n": 1498,
+    "p": 0.027235,
+    "sd": 223.997618,
+    "sharpe_obs": 0.057052,
+    "t": 2.208133
+   },
+   "bloqueadas_B0": 199,
+   "delta_por_ganadora": {
+    "gross": {
+     "hi": 33.543964,
+     "lo": -13.902541,
+     "mean": 9.811617,
+     "n": 676,
+     "p": 0.422621,
+     "sd": 318.129186,
+     "sharpe_obs": 0.030842,
+     "t": 0.801882
+    },
+    "maker": {
+     "hi": 33.436557,
+     "lo": -13.849701,
+     "mean": 9.811762,
+     "n": 676,
+     "p": 0.422086,
+     "sd": 317.767168,
+     "sharpe_obs": 0.030877,
+     "t": 0.802807
+    },
+    "mixed": {
+     "hi": 35.082797,
+     "lo": -12.564097,
+     "mean": 11.283655,
+     "n": 676,
+     "p": 0.357934,
+     "sd": 319.12549,
+     "sharpe_obs": 0.035358,
+     "t": 0.919309
+    },
+    "taker": {
+     "hi": 36.8325,
+     "lo": -11.234176,
+     "mean": 12.755549,
+     "n": 676,
+     "p": 0.300773,
+     "sd": 320.498442,
+     "sharpe_obs": 0.039799,
+     "t": 1.034777
+    }
+   },
+   "extendidas": 674,
+   "extension_bruta_pb_por_ganadora": {
+    "hi": 30.18308,
+    "lo": -13.777186,
+    "mean": 8.690127,
+    "n": 676,
+    "p": 0.451883,
+    "sd": 300.345123,
+    "sharpe_obs": 0.028934,
+    "t": 0.752279
+   },
+   "funding_extension_pb_media": 1.17737,
+   "ganadoras_al_cierre": 676,
+   "horas_mediana": 16.0,
+   "horas_p90": 36.25,
+   "motivo_no_extendida": {
+    "ya_cruzado": 2
+   },
+   "motivo_salida": {
+    "trailing": 674
+   },
+   "sesiones_B0": 1498
+  }
+ },
+ "provenance": {
+  "data_root": "/home/user/harness/data",
+  "files": {
+   "funding/BTCUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "bed68ff8e480c6dc987dff31080cff2c612fa292bb33faa27db15b8146fd8b4a"
+   },
+   "funding/ETHUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "16542a31bca233c366d64dd054b5c9fe313362943db77d230aeacb4e0d2138fd"
+   },
+   "futures/BTCUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "578793aeaffd8b0bac9623339a527b763a8ea5fa7be030dffeca95b656eed968"
+   },
+   "futures/BTCUSDT_1h.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "8410af3185579520ddf9fea9b31b50185fae4e6eb5c2553a83602c67e97bb36d"
+   },
+   "futures/ETHUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "bf94f1ac1ac4a2826037d647581ae09e4ee0c335968fa189ef4dfaa203dbea70"
+   },
+   "futures/ETHUSDT_1h.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "04fd42cbc9b3d5a548aa3a1e49cdf3b6d443be12ab0c44dd004976f89fca7530"
+   }
+  },
+  "source": "github.com/kbsingh1399/Backtesting_Data@735eb87ffafb5c431162d7fec0d9bb3bf88d6d47"
+ },
+ "sesiones": 1498,
+ "trial_id": "M1_OPER-02"
+}
