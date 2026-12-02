@@ -8,7 +8,8 @@ agent of this branch) is recomputed here independently and every difference is r
   page words it with "and": [VERIFICAR]). Business days: exchange_calendars XLON and XNYS.
 - Deribit: every Friday at 08:00 UTC; monthly = last Friday of the month; quarterly = last Friday of Mar/Jun/Sep/Dec.
 Groups of NYSE sessions (09 calendar, 2020-09 to 2026-09): CME expiry day (monthly), its quarterly subset, other
-Fridays (day-of-week control) and all other sessions. Metrics, with 95 % bootstrap intervals over sessions:
+Fridays (day-of-week control) and all other sessions. Also NFP days (US employment report at 08:30 ET) from the
+canonical config/calendars/us_events.csv (H01), against non-NFP sessions and against other Fridays. Metrics, with 95 % bootstrap intervals over sessions:
 volatility of the NY session (sum of squared 15m log returns), volatility in the settlement windows (Deribit 07:30-08:00
 UTC, CME 15:00-16:00 London), ORB-DIR and ORB-BRK gross R and M1 gross bp with the unchanged 09 rules.
 Outputs: results/p5_h27_vencimientos.json and .md.
@@ -30,6 +31,7 @@ import common11 as cm  # noqa: E402
 
 SYMBOLS = ("BTCUSDT", "ETHUSDT")
 EXPIRIES = cm.REPO / "config" / "calendars" / "expiries.csv"
+US_EVENTS = cm.REPO / "config" / "calendars" / "us_events.csv"
 FILES = [f"futures/{s}_15m.csv" for s in SYMBOLS] + [f"futures/{s}_1d.csv" for s in SYMBOLS] + [f"funding/{s}.csv" for s in SYMBOLS]
 
 
@@ -90,6 +92,9 @@ def main() -> None:
     import c_momentum
     prov = cm.provenance(FILES)
     prov["expiries_csv"] = {"path": "config/calendars/expiries.csv", "sha256": cm.sha256(EXPIRIES)}
+    prov["us_events_csv"] = {"path": "config/calendars/us_events.csv", "sha256": cm.sha256(US_EVENTS)}
+    ue = pd.read_csv(US_EVENTS)
+    nfp_days = {pd.Timestamp(d, tz="UTC") for d in ue.loc[ue.event == "NFP", "date"]}
     ex = pd.read_csv(EXPIRIES)
     cal = cm.c09.load_calendar()
     rd = rule_dates(dt.date(2020, 9, 1), dt.date(2026, 9, 30))
@@ -143,6 +148,27 @@ def main() -> None:
         out["M1_bruto_pb"] = {g: cm.summ(g1[m]) for g, m in groups.items()}
         out["M1_bruto_pb"]["mensual_menos_resto"] = diff_ci(g1[groups["venc_mensual"]], g1[groups["resto"]])
         out["M1_bruto_pb"]["mensual_menos_otros_viernes"] = diff_ci(g1[groups["venc_mensual"]], g1[groups["otros_viernes"]])
+        # NFP (descriptive): NFP sessions vs the others, and NFP Fridays vs Fridays without NFP nor expiry
+        is_nfp = dates.isin(list(nfp_days))
+        fri = (dates.dayofweek == 4) & ~dates.isin(list(cme_days))
+        g_n = {"nfp": is_nfp, "sin_nfp": ~is_nfp, "nfp_viernes": is_nfp & fri, "viernes_sin_nfp": fri & ~is_nfp}
+        nfp_start = pd.DatetimeIndex([(pd.Timestamp(d.date()).tz_localize("America/New_York") + pd.Timedelta(hours=8, minutes=30)).tz_convert("UTC")
+                                      for d in dates])
+        rv_nfp = window_rv(bars, nfp_start, 2)
+        o2 = {"n": {k: int(v.sum()) for k, v in g_n.items()},
+              "rv_0830_0900_et_nfp_vs_sin_nfp": ratio_ci(rv_nfp[g_n["nfp"]], rv_nfp[g_n["sin_nfp"]]),
+              "rv_sesion_NY_nfp_vs_sin_nfp": ratio_ci(sess_rv[g_n["nfp"]], sess_rv[g_n["sin_nfp"]]),
+              "rv_sesion_NY_nfp_vs_viernes_sin_nfp": ratio_ci(sess_rv[g_n["nfp_viernes"]], sess_rv[g_n["viernes_sin_nfp"]])}
+        for kind, fn in (("DIR", b_orb.orb_dir), ("BRK", b_orb.orb_brk)):
+            t = b_orb.add_costs(fn(bb, s, n), bb, s)
+            r = np.where(t.valid.to_numpy(), t.gross_R.to_numpy(), np.nan)
+            o2[f"ORB_{kind}_bruto_R"] = {"nfp": cm.summ(r[g_n["nfp"]]), "sin_nfp": cm.summ(r[g_n["sin_nfp"]]),
+                                         "nfp_menos_sin_nfp": diff_ci(r[g_n["nfp"]], r[g_n["sin_nfp"]]),
+                                         "nfp_viernes_menos_viernes_sin_nfp": diff_ci(r[g_n["nfp_viernes"]], r[g_n["viernes_sin_nfp"]])}
+        o2["M1_bruto_pb"] = {"nfp": cm.summ(g1[g_n["nfp"]]), "sin_nfp": cm.summ(g1[g_n["sin_nfp"]]),
+                             "nfp_menos_sin_nfp": diff_ci(g1[g_n["nfp"]], g1[g_n["sin_nfp"]]),
+                             "nfp_viernes_menos_viernes_sin_nfp": diff_ci(g1[g_n["nfp_viernes"]], g1[g_n["viernes_sin_nfp"]])}
+        out["NFP"] = o2
         res["simbolos"][sym] = out
     cm.save_json(res, "p5_h27_vencimientos.json")
     write_md(res)
@@ -176,6 +202,20 @@ def write_md(res: dict) -> None:
             d = lambda r: f"{r['diff']:+.{nd}f} [{r['lo']:+.{nd}f}; {r['hi']:+.{nd}f}]"  # noqa: E731
             L.append(f"| {k} | {f(v['venc_mensual'])} | {f(v['venc_trimestral'])} | {f(v['otros_viernes'])} | {f(v['resto'])} | "
                      f"{d(v['mensual_menos_resto'])} | {d(v['mensual_menos_otros_viernes'])} |")
+        L.append("")
+        q = o["NFP"]
+        cell = lambda r: f"×{r['ratio']:.2f} [{r['lo']:.2f}; {r['hi']:.2f}] (n {r['n_a']} / {r['n_b']})"  # noqa: E731
+        L += [f"### {sym} · días de NFP (informe de empleo, 08:30 ET; `config/calendars/us_events.csv`)", "",
+              f"Sesiones: {q['n']}.", "",
+              f"- Volatilidad de 08:30 a 09:00 ET, NFP / sin NFP: {cell(q['rv_0830_0900_et_nfp_vs_sin_nfp'])}.",
+              f"- Volatilidad de la sesión de NY, NFP / sin NFP: {cell(q['rv_sesion_NY_nfp_vs_sin_nfp'])}; "
+              f"NFP en viernes / otros viernes sin NFP: {cell(q['rv_sesion_NY_nfp_vs_viernes_sin_nfp'])}.", "",
+              "| Setup (bruto) | NFP | sin NFP | NFP − sin NFP | NFP en viernes − viernes sin NFP |", "|---|---|---|---|---|"]
+        for k, nd in (("ORB_DIR_bruto_R", 3), ("ORB_BRK_bruto_R", 3), ("M1_bruto_pb", 1)):
+            v = q[k]
+            f = lambda s: cm.fmt(s, nd=nd)  # noqa: E731
+            d = lambda r: f"{r['diff']:+.{nd}f} [{r['lo']:+.{nd}f}; {r['hi']:+.{nd}f}]"  # noqa: E731
+            L.append(f"| {k} | {f(v['nfp'])} | {f(v['sin_nfp'])} | {d(v['nfp_menos_sin_nfp'])} | {d(v['nfp_viernes_menos_viernes_sin_nfp'])} |")
         L.append("")
     (cm.RESULTS / "p5_h27_vencimientos.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 

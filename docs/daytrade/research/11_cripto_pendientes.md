@@ -27,6 +27,7 @@ Niveles del catálogo (§1.3): ✅ candidato, ⚠️ débil o sin evidencia prop
 | H13 | M1 en XRP | −2.9 pb [−18.5; +11.9] | Sin efecto | 🗑️ |
 | H35 | Mantener las ganadoras de M1 (ETH y BTC) con chandelier de 3 ATR de 1 h | Diferencia frente a cerrar al cierre de NY: **+5.7 pb por sesión [−10.7; +22.4]** (n 1 498); sin el 1 % mejor, −12.5 [−25.4; +1.0] | Sin evidencia | ⚠️ (S3 sigue siendo la regla) |
 | H27 | Días de vencimiento de CME y Deribit (cripto) | ORB y M1 no cambian (todas las diferencias incluyen el 0). La ventana de liquidación de Deribit (07:30-08:00 UTC) es más volátil en los trimestrales (×2.0 [1.1; 3.3] en BTC), fuera de la sesión de NY | Descriptivo | No se propone como tipo de día |
+| H27 | Días de NFP (empleo, 08:30 ET) en cripto | La media hora del dato es más volátil (BTC ×2.24 [1.43; 3.32], ETH ×1.70 [1.07; 2.56]; n 69), pero la sesión de NY no, y ORB y M1 no cambian de forma significativa | Descriptivo | Sin efecto medible en los setups |
 | H32 | IC95 de las cifras de cripto | Llenado del 27 %: [25.0; 29.5] (BTC) y [24.6; 29.1] (ETH); del 98 %: [97.3; 98.7] (ETH) y 97.3 % [96.3; 98.0] (BTC). BTC con volatilidad objetivo: **Sharpe 0.52 [−0.44; +1.52]**, MaxDD 23.5 % (rango bootstrap [13.1; 44.4] %). Más 120 cifras en `results/p4_h32_ic.md` | Hecho | — |
 
 ---
@@ -317,8 +318,23 @@ como ⚠️ y no se vuelve a probar con otro multiplicador del trailing sin una 
 | ORB-BRK bruto: mensual − resto | +0.08 R [−0.36; +0.56] | −0.18 R [−0.55; +0.20] |
 | M1 bruto: mensual − resto | −7.3 pb [−46.7; +35.3] | +0.2 pb [−44.4; +46.1] |
 
+**Días de NFP** (informe de empleo de EE. UU., 08:30 ET; fechas de `config/calendars/us_events.csv`, el calendario
+canónico de H01; 69 sesiones, 66 de las 72 fechas con estado "verificado" en la fuente):
+
+| Medida | BTC | ETH |
+|---|---|---|
+| Volatilidad de 08:30 a 09:00 ET: NFP / sin NFP | ×2.24 [1.43; 3.32] | ×1.70 [1.07; 2.56] |
+| Volatilidad de la sesión de NY: NFP / sin NFP | ×0.97 [0.76; 1.21] | ×0.86 [0.66; 1.11] |
+| ORB-DIR bruto: NFP − sin NFP | −0.27 R [−0.82; +0.38] | +0.11 R [−0.50; +0.79] |
+| ORB-BRK bruto: NFP − sin NFP | −0.41 R [−0.82; +0.09] | −0.05 R [−0.49; +0.48] |
+| M1 bruto: NFP − sin NFP | −22.0 pb [−67.1; +24.3] | +2.5 pb [−55.6; +61.5] |
+
 **Lectura:**
 - Los setups de la apertura de NY no cambian en días de vencimiento.
+- El dato de empleo mueve cripto en su media hora (como el IPC, B3), pero antes de la apertura: la sesión de NY no es
+  más volátil y ningún setup cambia de forma significativa. En BTC los tres setups dan menos en días de NFP, con IC que
+  incluyen el 0. Si el IPC se veta por riesgo (F5), la coherencia pide decidir lo mismo para el NFP de forma explícita;
+  con estos datos, el riesgo de la vela del dato es menor que el del IPC y queda fuera de la sesión [OPINIÓN].
 - La sesión de NY es algo más tranquila esos días, pero frente a otros viernes la diferencia incluye el 1: parece un
   efecto viernes, no de vencimiento.
 - Lo único visible es más volatilidad en la ventana de liquidación de Deribit de los vencimientos trimestrales, a las
@@ -402,7 +418,8 @@ ejecuta dentro de esa vela.
    (latencia).
 4. **§1.2, §7.2 y plantillas**: `trials_before` = N del log (hoy 126 en cripto intradía; 231 en day trading).
 5. **S4 / S12**: añadir la ficha de H35 como ⚠️ sin efecto.
-6. **Tipos de día de calendario en cripto**: los vencimientos de CME y Deribit, medidos y sin efecto en los setups.
+6. **Tipos de día de calendario en cripto**: los vencimientos de CME y Deribit y los días de NFP, medidos y sin efecto
+   en los setups (§6).
 7. **IC95**: sustituir las cifras con solo t por las de `results/p4_h32_ic.md`, sobre todo "positivo todos los años".
 
 ---
@@ -414,8 +431,12 @@ ejecuta dentro de esa vela.
 - **Datos de terceros:** el parquet de la fuente no coincide con su propio manifiesto; el contraste con
   data.binance.vision lo lleva otro agente (H14) [VERIFICAR].
 - **El modelo de llenado usa velas de 15 min**: no ve la cola del libro. La tasa real se mide en la demo (H17).
-- **Calendario de eventos:** `events_us.csv` de 09, con fechas no confirmadas una a una. Los vetos cambian el
-  resultado de C13 (§3.2, aviso 1).
+- **Calendario de eventos:** las pruebas usan `events_us.csv` de 09. Sus fechas de FOMC e IPC de 2020-09 a 2026-09
+  coinciden una a una con el calendario canónico `config/calendars/us_events.csv` (H01) [CÁLCULO]. Los vetos cambian
+  el resultado de C13 (§3.2, aviso 1).
+- **Muestras bloqueadas:** ningún script de este informe lee `/home/user/harness/data/holdout/`
+  (`docs/daytrade/catalogo/HOLDOUT_LOCK.md`). La prueba fuera de muestra de C13 debe usar la muestra hacia delante
+  (perpetuos desde el 2026-09-11) con una especificación preregistrada.
 - **Funding de BNB:** 36-65 % de ceros exactos, quizá correctos (interés 0 % en BNBUSDT) [VERIFICAR]. No afecta al
   bruto, que es lo que decide.
 - **Regla del CME:** la redacción del reglamento y la de la página del contrato difieren; afecta a una fecha
