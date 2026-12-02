@@ -144,6 +144,7 @@ def test_demo_durations_and_minimum_capital_are_quoted(out):
     assert f"≈{d['c11_trades_in_4_weeks']:.1f} operaciones en 4 semanas" in MESA
     assert f"≈{d['weeks_for_20_c11_fills']:.1f} semanas" in MESA
     assert f"≈{round(d['weeks_for_fill_check_c13'])} semanas" in MESA
+    assert f"Binance: ≈{d['weeks_for_20_c13_sessions']:.1f} semanas" in MESA
     assert f"{_n(round(d['c13_min_capital_usdt'], -1))} USDT" in MESA
     assert f"unos {_n(d['c11_min_capital_usd_001_lot'])} USD" in MESA
     assert f"unos {_n(round(d['c11_min_capital_usd_01_lot'], -1))} USD" in MESA
@@ -153,10 +154,12 @@ def test_retirement_table_is_quoted(out):
     r11, r13 = out["retirement"]["C11"], out["retirement"]["C13R"]
     row11 = (f"| C11 | {r11['floor']:.3f} R | {r11['months_per_block']:.1f} | "
              f"{100 * r11['p_trigger_if_edge_true']:.0f} % | {100 * r11['p_trigger_if_edge_zero']:.0f} % | "
-             f"{100 * r11['p_trigger_5_blocks_if_zero']:.0f} % |").replace("-", "−")
+             f"{100 * r11['p_trigger_5_blocks_if_zero']:.0f} % | "
+             f"{100 * r11['p_trigger_5_blocks_if_true']:.0f} % |").replace("-", "−")
     row13 = (f"| C13 (en R por operación) | {r13['floor']:.3f} R | {r13['months_per_block']:.1f} | "
              f"{100 * r13['p_trigger_if_edge_true']:.0f} % | {100 * r13['p_trigger_if_edge_zero']:.0f} % | "
-             f"{100 * r13['p_trigger_5_blocks_if_zero']:.0f} % |").replace("-", "−")
+             f"{100 * r13['p_trigger_5_blocks_if_zero']:.0f} % | "
+             f"{100 * r13['p_trigger_5_blocks_if_true']:.0f} % |").replace("-", "−")
     assert row11 in MESA, row11
     assert row13 in MESA, row13
 

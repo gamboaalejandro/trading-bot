@@ -1,7 +1,9 @@
 # De la mesa al motor: qué falta para que una combinación opere
 
-**Versión 1.0, 2026-12-02.** Agente: diseno-ejecutable. Rama `feature/catalogo-estrategias`. Cierra la parte de diseño
+**Versión 1.1, 2026-12-02.** Agente: diseno-ejecutable. Rama `feature/catalogo-estrategias`. Cierra la parte de diseño
 de los huecos **H02, H04, H17, H18, H21, H22, H24, H26, H33 y H34** de `docs/daytrade/catalogo/CRITICA_v02.md`.
+Cambios de la 1.1: el kill-switch sigue la decisión del usuario del 2026-12-02 (§2); la elección de versión encaja con
+el preregistro temprano (§8); las fuentes de §4 se comprobaron de nuevo; la retirada fija sus estadísticos (§6).
 
 > **Resumen en tres frases.** Hoy una combinación es un documento de preregistro bien tipado
 > (`combination.schema.json` v2) que un validador comprueba contra los niveles y los límites; **no existe ningún
@@ -34,7 +36,7 @@ de `python3 tests/daytrade/aritmetica_daytrade.py`, comprobadas por `tests/daytr
 |---|---|---|---|
 | Plantilla de combinación | `combination.schema.json` v2 con tipos; 6 ejemplos; `validar_combinaciones.py`; `niveles.yml`; tests en `tests/daytrade/` | Que un motor la lea (hoy es un preregistro) | 006 |
 | Límites de day trading | `config/daytrade_risk.yml` (sin confirmar: `user_confirmed: false`) | Confirmación del usuario y que el motor lo cargue con la misma regla de arranque que `risk_limits.yml` | 006 |
-| Kill-switch de la cuenta | `apps/live/kill_switch.py` y `config/risk_limits.yml` (§2) | Cierre de todo lo intradía en FLATTEN; cancelar entradas pendientes en BLOCK; un kill-switch por plataforma y modo, y otro consolidado (§7) | 006 |
+| Kill-switch de la cuenta | `apps/live/kill_switch.py` y `config/risk_limits.yml` (§2) | Cierre de todo lo intradía en FLATTEN (decisión del usuario, 2026-12-02); cancelar entradas pendientes en BLOCK; un kill-switch por plataforma y modo, y otro consolidado (§7) | 006 |
 | Calendarios | `config/calendars/` (XNYS 2020-2027, FOMC, IPC, NFP y vencimientos) y `scripts/build_calendars.py check` | Que el motor llame a `check` cada día; alertas antes de `review_by`; actualización mensual desde la máquina del usuario (bls.gov no responde a este contenedor) | 011 [VERIFICAR número] |
 | Conector de Binance | `core/binance_client.py`, `core/binance_futures_client.py` (algoOrder, MARK_PRICE, guarda de producción con `LIVE_TRADING_CONFIRM`), `core/secrets.py` (tres pares de claves) | Host de Demo Trading de futuros (`demo-fapi.binance.com`; el código usa `testnet.binancefuture.com`), post-only GTX, `commissionRate`, `bookTicker` en vivo | 006 |
 | Conector de MT5 | `scripts/mt5_smoke_check.py` (solo lectura), `tests/live/fake_mt5.py` (mock), `docs/daytrade/research/03_metatrader5.md` (diseño) | Todo lo que envía órdenes: gate de cuenta, `order_send` con `sl`, OCO emulado, tamaño con `order_calc_profit`, retcodes, reconciliación, medida del reloj del servidor | 005 |
@@ -85,34 +87,40 @@ El orden lógico es 011 → 005 y 006 en paralelo → 012 → demo (§5). 007 y 
 - Es el diseño del PLAN: en el debate, el pesimista quería cerrar todo y el realista cerrar solo lo apalancado
   (`docs/research/PLAN.md`, línea 96); se quedó la segunda, con los umbrales del usuario.
 
-### 2.2 El conflicto
+### 2.2 El conflicto, y cómo lo resolvió el usuario
 
 - S7 del catálogo (§4.4) dice "−5 %: cerrar todo y bloquear el día"; la constitución (III) y la fila de 2026-10-15 de
   `DECISIONES_USUARIO.md` dicen "cierra y bloquea".
 - Con el código actual, un largo intradía de ETH de C13 tiene un apalancamiento efectivo de ≈0.02 (0.10 % de riesgo con
   un stop de ≈5.4 %): con −5 % en el día **seguiría abierto** hasta su stop o su salida por tiempo.
+- **Decisión del usuario del 2026-12-02** [EVIDENCIA: `DECISIONES_USUARIO.md`, rama develop], que sustituye la
+  redacción "−5 % cierra y bloquea": FLATTEN cierra lo apalancado (L > 1), los cortos y **todas las posiciones
+  intradía**, y bloquea las órdenes nuevas (salvo reduce-only) hasta el día UTC siguiente. Los largos spot 1x del motor
+  diario **siguen abiertos con su stop en el exchange**: tras caídas extremas en cripto suele haber rebote, y vender en
+  pánico fija la pérdida. El cierre de lo intradía es un requisito del motor de sesión (spec 006); el motor diario y
+  `apps/live/kill_switch.py` no cambian. Ya no es una pregunta pendiente.
 
-### 2.3 Propuesta para el motor intradía (spec 006)
+### 2.3 Requisitos para el motor intradía (spec 006)
 
-1. **FLATTEN cierra TODAS las posiciones intradía**, en todas las plataformas del mismo modo, sea cual sea su lado y su
-   apalancamiento. Una posición es intradía si la abrió una combinación con `horizon: intraday` (queda en el journal).
+1. **FLATTEN cierra TODAS las posiciones intradía de su ámbito**, sea cual sea su lado y su apalancamiento [decisión
+   del usuario, 2026-12-02]: las de su plataforma si salta el kill-switch de la plataforma, y las de todas las
+   plataformas del mismo modo si salta el consolidado (§7). Una posición es intradía si la abrió una combinación con
+   `horizon: intraday` (queda en el journal).
 2. **BLOCK_ENTRIES cancela las órdenes de entrada pendientes**, por ejemplo el par de órdenes stop de C11. Hoy el
-   kill-switch solo filtra órdenes nuevas; una orden stop ya colocada es una entrada en espera.
-3. Los stops protectores y las salidas son reduce-only y siempre se permiten (como hoy).
-4. En MT5, además, el botón Algo Trading del terminal sigue siendo el kill-switch humano.
-5. `config/daytrade_risk.yml` ya lo recoge: `flatten_closes_all_intraday: true`. `apps/live/kill_switch.py` no cambia.
+   kill-switch solo filtra órdenes nuevas; una orden stop ya colocada es una entrada en espera. [OPINIÓN] Es la lectura
+   de "−2 % bloquea entradas"; FLATTEN hace lo mismo.
+3. Los stops protectores y las salidas son reduce-only y siempre se permiten (como hoy y como dice la decisión).
+4. En MT5, además, el botón Algo Trading del terminal sigue siendo el kill-switch humano [EVIDENCIA: catálogo §7.6].
+5. `config/daytrade_risk.yml` ya lo recoge: `flatten_closes_all_intraday: true` y `flatten_keeps_daily_spot_longs:
+   true`. `apps/live/kill_switch.py` no cambia.
 
-### 2.4 La pregunta de los largos spot 1x del motor diario: ya está respondida
+### 2.4 Textos que quedan por alinear con la decisión
 
-El usuario decidió el **2026-12-02** (`DECISIONES_USUARIO.md` en develop): FLATTEN cierra lo apalancado, los cortos y
-**todo lo intradía**; los largos spot 1x del motor diario **siguen abiertos con su stop en el exchange**, porque tras
-caídas extremas en cripto suele haber rebote y vender en pánico fija la pérdida. No se vuelve a preguntar.
-
-Quedan dos textos por alinear con esa decisión (no son de este agente):
-- S7 en el catálogo: "−5 %: cerrar lo apalancado, los cortos y todo lo intradía, y bloquear el día" (lo hace el
-  editor).
+Quedan dos textos que todavía dicen otra cosa (no son de este agente):
+- S7 en el catálogo debe decir: "−5 %: cerrar lo apalancado, los cortos y todo lo intradía, y bloquear el día; los
+  largos spot 1x del motor diario siguen con su stop" (lo hace el editor).
 - La constitución, principio III, dice todavía "−5 % cierra y bloquea". [OPINIÓN] Una aclaración PATCH (1.1.1) que
-  diga qué se cierra evitaría la contradicción; la decide el usuario.
+  diga qué se cierra evitaría la contradicción. Tocar la constitución lo decide el usuario (§12, pregunta 5).
 
 ---
 
@@ -141,9 +149,9 @@ versión por defecto no se puede ejecutar (§8), la alternativa necesita su prop
 
 | Qué debería medir la demo | Por qué puede no medirlo | Alternativa |
 |---|---|---|
-| **Llenado maker y selección adversa en Binance** (deciden entre C13 y C4b) | No hay documentación oficial de cómo empareja Demo Trading las órdenes de futuros. La de spot dice que sus precios y libros "se parecen" a los reales pero no son los reales [EVIDENCIA: Binance, *Demo Mode for SPOT Trading*]. Una fuente no oficial dice que el slippage simulado es nulo o mínimo [EVIDENCIA secundaria]. Si la cola es simulada, la tasa de llenado de la demo sería optimista [VERIFICAR] | **Estimar el llenado con datos oficiales en una muestra histórica** (no la bloqueada): `aggTrades` diarios de futuros de data.binance.vision para ETHUSDT existen (por ejemplo, 2026-08-03, 11.7 MB) [CÁLCULO: petición HEAD, 2026-12-02]. Cota inferior: la orden se llena solo si hay operaciones a un precio estrictamente mejor que el límite; cota superior: si hay operaciones al precio límite. Con `bookTicker` (mejor bid y ask con su cantidad) se estima además la cola por delante; existe para ETHUSDT hasta al menos el 2024-03-29 (≈85-102 MB por día) y no el 2024-06-03 ni el 2025-06-02 [CÁLCULO: HEAD]. Es robustez del ensayo `M1_OPER-01`, no un ensayo nuevo; la registra quien escribe `cripto_intradia.jsonl` |
+| **Llenado maker y selección adversa en Binance** (deciden entre C13 y C4b) | No hay documentación oficial de cómo empareja Demo Trading las órdenes de futuros. La de spot dice que sus precios y libros "se parecen" a los reales pero no son los reales [EVIDENCIA: Binance, *Demo Mode for SPOT Trading*]. Una fuente no oficial dice que el slippage simulado es nulo o mínimo [EVIDENCIA secundaria]. Si la cola es simulada, la tasa de llenado de la demo sería optimista [VERIFICAR] | **Estimar el llenado con datos oficiales en una muestra histórica** (no la bloqueada): los `aggTrades` diarios de futuros de ETHUSDT están en data.binance.vision hasta el 2026-12-01 (por ejemplo, 2026-08-03 pesa 11.7 MB) [EVIDENCIA: peticiones HEAD a data.binance.vision, 2026-12-02]. Cota inferior: la orden se llena solo si hay operaciones a un precio estrictamente mejor que el límite; cota superior: si hay operaciones al precio límite. Con `bookTicker` (mejor bid y ask con su cantidad) se estima además la cola por delante, pero solo hasta el 2024-03-30: desde el 2024-03-31 da 404, y en marzo de 2024 pesa de 78 a 322 MB por día [EVIDENCIA: HEAD, 2026-12-02]. Es robustez del ensayo `M1_OPER-01`, no un ensayo nuevo; la registra quien escribe `cripto_intradia.jsonl` |
 | **Órdenes algo y post-only en la demo de futuros** | La documentación de `POST /fapi/v1/algoOrder` (STOP_MARKET con reduceOnly) es de producción; no se encontró nada sobre `demo-fapi.binance.com` [VERIFICAR]. La demo de futuros no tiene TWAP, que también es una orden algo [EVIDENCIA, catálogo §7.6]. El código usa otro host (`testnet.binancefuture.com`) | **Prueba de humo el primer día** desde la máquina del usuario: abrir una posición mínima en la demo, colocar un STOP_MARKET reduceOnly por algoOrder, consultarlo y cancelarlo; colocar un límite GTX lejos del precio (debe aceptarse) y otro que cruce (debe rechazarse). Si algo falla: probar en `testnet.binancefuture.com` (libro independiente); si tampoco, la ejecución de esos tipos de orden solo se valida con los 100 USD reales en una posición de 1x por encima del mínimo de 20 USDT de ETH [OPINIÓN] |
-| **Slippage de las órdenes stop en MT5** (decide entre C11 y C2/C12) | Muchas demos llenan las órdenes stop exactamente en el precio de disparo, sin el slippage ni el spread ancho del real [EVIDENCIA secundaria: foros y blogs de MQL5]. Algunos brokers dan cotizaciones distintas a demo y real [EVIDENCIA secundaria] | **Modelo de llenado pesimista con los ticks del propio broker**: el bot guarda los ticks (`copy_ticks_range`) de cada disparo y calcula el fill como el peor precio de compra (o de venta) en el segundo siguiente. El coste ×1 del gate es el mayor de los dos: el fill de la demo o el del modelo de ticks. Si la demo sale siempre mejor que el modelo de ticks, se registra como "demo idealizada" y manda el modelo |
+| **Slippage de las órdenes stop en MT5** (decide entre C11 y C2/C12) | Muchas demos llenan las órdenes stop exactamente en el precio de disparo, sin el slippage ni el spread ancho del real [EVIDENCIA secundaria: foros y blogs de MQL5]. Algunos brokers dan cotizaciones distintas a demo y real [EVIDENCIA secundaria] | **Modelo de llenado pesimista con los ticks del propio broker**: el bot guarda los ticks (`copy_ticks_range`) de cada disparo y calcula el fill como el peor precio de compra (o de venta) en el segundo siguiente. El coste ×1 del gate es el mayor de los dos: el fill de la demo o el del modelo de ticks. Si la demo sale siempre mejor que el modelo de ticks, se registra como "demo idealizada" y manda el modelo. **Riesgo residual:** el modelo usa los ticks de la propia demo; si el broker cotiza distinto en demo y en real, solo una cuenta real lo vería, y MT5 real no está previsto (decisión de 2026-11-13). [OPINIÓN] Se contrasta el spread de la demo con el spread típico que el broker publica para su cuenta real, y si este es mayor, manda el publicado |
 
 ---
 
@@ -156,7 +164,9 @@ versión por defecto no se puede ejecutar (§8), la alternativa necesita su prop
 2. **Semana 1, sombra:** el motor decide y registra, pero no envía órdenes.
 3. **Desde la semana 2, órdenes en demo:** empieza el reloj de las 4 semanas (constitución I).
 4. **Prueba del kill-switch forzado**, una vez por plataforma, con un archivo de límites de prueba en una ejecución
-   aparte: debe pasar por BLOCK_ENTRIES (cancela entradas pendientes) y FLATTEN (cierra todo lo intradía) y alertar.
+   aparte: debe pasar por BLOCK_ENTRIES (cancela entradas pendientes) y FLATTEN (cierra lo apalancado, los cortos y
+   todo lo intradía) y alertar. En Binance spot, además, un largo 1x del motor diario debe seguir abierto con su stop
+   en el exchange (decisión del 2026-12-02).
 
 ### 5.2 Lista cerrada de incidencias
 
@@ -187,13 +197,13 @@ contarla.
 
 | Métrica | Plataforma | Estadístico | n mínimo | Tiempo aproximado [CÁLCULO] |
 |---|---|---|---|---|
-| Incidencias | Las dos | Ninguna grave | 20 sesiones seguidas con órdenes | 4 semanas |
+| Incidencias | Las dos | Ninguna grave | 20 sesiones seguidas en modo órdenes, con o sin operación | 4 semanas |
 | Stop confirmado tras cada fill | Las dos | 100 % de los fills | Todos los fills (al menos 10 por combinación) | C11: ≈9.7 operaciones en 4 semanas |
 | Spread de US100 por minuto, 09:30-09:50 ET | MT5 | Límite superior del IC95 (bootstrap por sesión) del spread medio de cada minuto | 20 sesiones (cuentan todas, con o sin gap) | 4 semanas |
 | Slippage de las entradas stop | MT5 | Ídem, del slippage medio, junto al modelo de ticks (§4) | 20 fills | ≈8.2 semanas |
 | Tasa de llenado de la entrada post-only | Binance | Límite inferior de Wilson ≥ 0.90 | 69 sesiones: con un llenado real del 98 % es el n que da un 80 % de probabilidad de superar 0.90. Con 20 sesiones, aunque se llenen las 20, el límite es 0.839 | ≈16 semanas |
 | Selección adversa | Binance | Retorno a 15 y 60 min de las entradas llenadas frente a las no llenadas | Las mismas 69 sesiones | ≈16 semanas |
-| Latencia | Las dos | Máximo observado (con una operación al día no hay muestra para un percentil 99) | 20 entradas | 4 semanas |
+| Latencia | Las dos | Máximo observado (con una operación al día no hay muestra para un percentil 99) | 20 entradas (la condición de versión de C13 y C4b usa las 69 sesiones de §8.2) | MT5: ≈8.2 semanas; Binance: ≈4.5 semanas |
 | Comisión real | Binance | `commissionRate` y la comisión de cada fill | Todos los fills | — |
 | Reconciliación tras reinicio | Las dos | Sin divergencias abiertas | 1 reinicio por semana (4) | 4 semanas |
 | Kill-switch forzado | Las dos | BLOCK y FLATTEN como dice la configuración | 1 por plataforma | Semana 0-1 |
@@ -232,18 +242,26 @@ corregirla. Vuelve tras 4 semanas de demo sin incidencias graves. Dos suspension
 2. **Pérdida máxima.** La pérdida acumulada de la combinación desde su máximo llega al 5 % del capital (25 R con 0.20 %
    de riesgo; 50 R con 0.10 %). [OPINIÓN] El 5 % es la mitad del umbral de "mitad de riesgo" de la cuenta (10 %): una
    sola combinación no puede llevar la cuenta hasta ahí.
-3. **Ejecución.** El coste medido supera el límite inferior del IC95 del coste de equilibrio (C11: 2.5 pb; C2: 0.7;
-   C12: 0.9), o la tasa de llenado medida queda por debajo de su suelo (C13 y C4b: 0.90).
+3. **Ejecución** (`execution_triggers` de la plantilla). Se mide sobre una ventana móvil con el n mínimo de §5.3 y
+   §8, y solo salta con evidencia clara, para no retirar por ruido:
+   - coste (`measured_cost_above_breakeven_ci95_low`): el límite **inferior** del IC95 del coste medio de las últimas
+     20 sesiones supera el límite inferior del IC95 del coste de equilibrio (C11: 2.5 pb; C2: 0.7; C12: 0.9);
+   - llenado (`fill_rate_below_floor`): el límite **superior** de Wilson de la tasa de llenado de las últimas 69
+     sesiones queda por debajo de su suelo (C13 y C4b: 0.90);
+   - latencia (`latency_above_limit`): por la vía de las incidencias. Cada entrada por encima del límite de la plantilla
+     (C13 y C4b: 5 s) es una I14 leve; tres en 4 semanas son una grave y suspenden, y dos suspensiones en 6 meses
+     retiran.
 4. **Gate.** La primera mirada da un neto ≤ 0, o la mirada final no pasa (`GATE_INTRADIA.md` §8).
 
-| Combinación | Suelo del bloque de 50 | Meses por bloque | P(salta en un bloque) si el edge es el histórico | Ídem si el edge es 0 | En 5 bloques, edge 0 |
-|---|---|---|---|---|---|
-| C11 | −0.234 R | 4.8 | 5 % | 15 % | 55 % |
-| C13 (en R por operación) | −0.068 R | 2.6 | 5 % | 10 % | 40 % |
+| Combinación | Suelo del bloque de 50 | Meses por bloque | P(salta en un bloque) si el edge es el histórico | Ídem si el edge es 0 | En 5 bloques, edge 0 | En 5 bloques, edge histórico (retirada injusta) |
+|---|---|---|---|---|---|---|
+| C11 | −0.234 R | 4.8 | 5 % | 15 % | 55 % | 23 % |
+| C13 (en R por operación) | −0.068 R | 2.6 | 5 % | 10 % | 40 % | 23 % |
 
 [CÁLCULO] **Lectura honesta:** la regla estadística detecta un sistema roto, no un edge que se apagó. Si el edge real
-es 0, la de C11 salta en 2 años solo con un 55 % de probabilidad. Lo que decide si el edge existe es el gate; la
-retirada evita seguir operando algo que pierde claramente o que se ejecuta mal.
+es 0, la de C11 salta en 2 años solo con un 55 % de probabilidad; y si el edge es el histórico, retira por error en
+esos mismos 5 bloques con un 23 % de probabilidad. Por eso la retirada pasa por una revisión humana. Lo que decide si
+el edge existe es el gate; la retirada evita seguir operando algo que pierde claramente o que se ejecuta mal.
 
 ---
 
@@ -277,28 +295,36 @@ retirada evita seguir operando algo que pierde claramente o que se ejecuta mal.
 
 ## 8. (h) Elección de versión (H24)
 
-Se preregistra **una** versión por plataforma. La elige un script que solo lee métricas de ejecución del journal de la
-demo; el P&L no se mira. En demo se pueden medir varias versiones a la vez (el dinero es virtual), pero la regla es
-esta y no cambia.
+Por plataforma opera **una** sola versión. La regla tiene tres pasos y no cambia:
+1. **La versión por defecto (C11 en MT5 y C13 en Binance) se preregistra primero**, sin esperar al motor ni a la demo
+   (§3, paso 2).
+2. **La demo dice si se puede ejecutar.** Un script que solo lee métricas de ejecución del journal (nunca el P&L)
+   comprueba su condición cuando llega al n mínimo. Si la cumple, sigue. Si no la cumple, se retira por ejecución (§6).
+3. **La alternativa solo entra si la por defecto no cumple y la alternativa cumple la suya**, medida en la misma demo.
+   Necesita su propio preregistro, y su reloj del gate empieza de cero (con la misma K, `GATE_INTRADIA.md` §6.3).
+
+En demo se pueden medir varias versiones a la vez (el dinero es virtual). Una alternativa que cumple su condición no
+sustituye a una versión por defecto que también la cumple: el cambio no aporta evidencia y reinicia el reloj.
 
 ### 8.1 MT5: C11 por defecto
 
-| Versión | Condición para preregistrarla | Estadístico | n mínimo |
+| Versión | Condición (medida en la demo) | Estadístico | n mínimo |
 |---|---|---|---|
-| **C11** (ORB-15 de ruptura) | Coste de ida y vuelta medido entre las 09:45 y las 09:50 ET ≤ 1.5 pb (F2). Si no se cumple, no se preregistra ninguna versión de US100 | Límite superior del IC95 del coste medio (spread de esos minutos + slippage de las entradas stop) | 20 sesiones y 20 fills |
-| **C2** (ORB-5 de ruptura) | Sustituye a C11 solo si el coste medido entre las 09:35 y las 09:40 ET es ≤ 0.64 pb, por debajo del límite inferior del IC95 de su coste de equilibrio (0.7 pb) | Ídem, con el spread de 09:35-09:40 | 20 sesiones y 20 fills |
-| **C12** (ORB-5 de dirección) | Nunca por defecto: es ⚠️ y decae en el CFD. Solo si se cumple la condición de C2 y el usuario la prefiere antes de ver resultados | Ídem, con el slippage de sus entradas a mercado | 20 sesiones |
+| **C11** (ORB-15 de ruptura) | Coste de ida y vuelta entre las 09:45 y las 09:50 ET ≤ 1.5 pb (F2). Si no la cumple, C11 se retira | Límite superior del IC95 (bootstrap por sesión) del coste medio: spread de esos minutos + slippage de las entradas stop | 20 sesiones y 20 fills |
+| **C2** (ORB-5 de ruptura) | Solo si C11 no cumple la suya y el coste entre las 09:35 y las 09:40 ET es ≤ 0.64 pb, por debajo del límite inferior del IC95 de su coste de equilibrio (0.7 pb). Es la condición del catálogo ("úsala solo si la demo mide ≤ 0.64 pb") | Ídem, con el spread de 09:35-09:40 | 20 sesiones y 20 fills |
+| **C12** (ORB-5 de dirección) | Nunca por defecto: es ⚠️ y decae en el CFD. Solo en lugar de C2 (es decir, si C11 no cumple y la condición de C2 se cumple) y si el usuario la prefiere antes de ver resultados | Ídem, con el slippage de sus entradas a mercado | 20 sesiones |
 
 [CÁLCULO] Aunque C2 o C12 cumplieran su condición, su primera mirada del gate llegaría a los 22.6 y 17.0 años
-(`GATE_INTRADIA.md` §7). [OPINIÓN] En la práctica, C11 es la única versión de US100 que el gate puede juzgar en un plazo
-razonable.
+(`GATE_INTRADIA.md` §7). [OPINIÓN] Además, si C11 no cumple a las 09:45-09:50, es muy difícil que C2 cumpla a las
+09:35-09:40, porque el spread suele ser más ancho cuanto más cerca de la apertura. En la práctica, C11 es la única
+versión de US100 que el gate puede juzgar en un plazo razonable; si no cumple, no hay versión de US100.
 
 ### 8.2 Binance: C13 por defecto
 
-| Versión | Condición | Estadístico | n mínimo |
+| Versión | Condición (medida en la demo) | Estadístico | n mínimo |
 |---|---|---|---|
-| **C13** (M1 de ETH con stop) | Límite inferior de Wilson de su tasa de llenado ≥ 0.90; latencia máxima ≤ 5 s; stop confirmado en ≤ 5 s en el 100 % de los fills | Wilson y máximo | 69 sesiones |
-| **C4b** (ORB-DIR de ETH con límite) | Solo si C13 no cumple su condición y C4b sí | Los mismos | 69 sesiones |
+| **C13** (M1 de ETH con stop) | Límite inferior de Wilson de su tasa de llenado ≥ 0.90; latencia máxima ≤ 5 s; stop confirmado en ≤ 5 s en el 100 % de los fills. Si no la cumple, C13 se retira | Wilson y máximo | 69 sesiones |
+| **C4b** (ORB-DIR de ETH con límite) | Solo si C13 no cumple la suya y C4b sí (`fallback_id` de la plantilla de C13) | Los mismos | 69 sesiones |
 
 Por qué C13 [CÁLCULO, `11_cripto_pendientes.md` §3]: aguanta una vela de retraso (+12.4 pb [+1.8; +23.8]) y C4b no
 (−0.035 R [−0.152; +0.082]); su primera mirada llega antes (4.0 años frente a 8.4). No es por rendimiento: la diferencia
@@ -313,8 +339,8 @@ consolidado del mismo modo (`config/daytrade_risk.yml`, `joint_budget.ny_open`).
 
 1. **Reserva por prioridad ex ante a las 09:30 ET.** Antes de que se conozca ninguna señal, el motor recorre la lista
    `priority` del config en orden. Para cada combinación preregistrada que puede operar ese día (su tipo de día ya se
-   conoce: calendario, vetos y, en US100, el gap de la apertura), reserva su riesgo (P1, recortado por P4 y por el
-   multiplicador del kill-switch).
+   conoce: calendario, vetos y, en US100, el gap, que se sabe con el primer precio de las 09:30), reserva su riesgo
+   (P1, recortado por P4 y por el multiplicador del kill-switch).
 2. **Si no cabe entera, no opera ese día.** Nada de prorrateos: una combinación con la mitad de su riesgo es otra
    combinación. Queda en el journal con el motivo "sin presupuesto P7".
 3. **Las órdenes stop pendientes cuentan.** El par de órdenes stop de C11 es riesgo comprometido desde que se coloca
@@ -322,8 +348,11 @@ consolidado del mismo modo (`config/daytrade_risk.yml`, `joint_budget.ny_open`).
    ejecutan los dos es la incidencia I02 y el segundo se cierra al momento).
 4. **El riesgo liberado no se reasigna en el día.** Si C11 no se dispara, su reserva no pasa a otra combinación: así el
    tamaño no depende del orden en que pasan las cosas.
-5. **Hoy no ata.** C11 (0.20 %) más C13 (0.10 %) suman 0.30 % ≤ 0.5 %. El orden de la lista importa en cuanto se añada
-   otra combinación de la apertura (por ejemplo, la noise area de `13_indices_intradia.md`, que se solapa con C11).
+5. **Hoy no ata.** P7 compara la suma de los riesgos en USD con el 0.5 % de la suma de los capitales de referencia. C11
+   arriesga el 0.20 % del capital de MT5 y C13 el 0.10 % del de Binance, así que el cociente es una media ponderada de
+   los dos porcentajes y nunca pasa del 0.20 % (si los dos capitales fueran iguales, sería el 0.15 %). El orden de la
+   lista importa en cuanto se añada otra combinación de la apertura (por ejemplo, la noise area de
+   `13_indices_intradia.md`, que se solapa con C11).
 
 ---
 
@@ -347,7 +376,7 @@ se lee con la API (`scripts/mt5_smoke_check.py` imprime buena parte).
 | 11 | Cuenta en modo netting (una posición por símbolo) | `account_info().margin_mode` | Netting, coherente con S11 |
 | 12 | Profundidad del histórico M1 exportable | `copy_rates_range` desde fechas antiguas | Cuantos más años mejor: es el OOS intacto de US100 (`HOLDOUT_LOCK.md`) |
 | 13 | Velas de Bid y precio de los cortos | `symbol_info().chart_mode` y documentación | Conocido: en los cortos se suma el spread |
-| 14 | Regulación y apalancamiento | Licencia (ESMA u otra) | 1:20 en índices principales en la UE [EVIDENCIA]; el techo real lo pone el bot (3x) |
+| 14 | Regulación y apalancamiento | Licencia (ESMA u otra) | 1:20 en índices principales para clientes minoristas en la UE [EVIDENCIA: ESMA, Decisión (UE) 2018/796; hoy lo aplican medidas nacionales, VERIFICAR la vigente con el regulador del broker]; el techo real lo pone el bot (3x) |
 | 15 | Paquete `MetaTrader5` para Python 3.13 | `pip install MetaTrader5>=5.0.4682` en el PC Windows | Funciona con el terminal del broker |
 | 16 | Divisa de la cuenta | `account_info().currency` | USD |
 
@@ -373,6 +402,8 @@ fecha de creación y de rotación de cada clave (nunca su valor); revocar la cla
 
 ## 12. Preguntas para el usuario
 
+La pregunta de qué cierra el −5 % ya está respondida (decisión del 2026-12-02) y no se repite.
+
 1. **Gate intradía, nivel B:** ¿el nivel B, como en el PLAN, puede llevar a dinero real tras una demo prolongada, o
    solo el nivel A? Con N = 259 el nivel A no está al alcance de los edges medidos (`GATE_INTRADIA.md` §3.2 y §6.4).
 2. **`config/daytrade_risk.yml`:** ¿confirmas sus valores (riesgo de 0.20 % en US100 con tope de 0.25 %, 0.10 % en
@@ -381,8 +412,11 @@ fecha de creación y de rotación de cada clave (nunca su valor); revocar la cla
 3. **Capital de referencia** por plataforma y modo (`reference_capital_usd`), en demo y en real. Con menos de ≈1 090
    USDT, C13 no llega al mínimo de ETH casi ningún día (§7).
 4. **Broker de MT5:** con la lista de §10.
-5. **Constitución, principio III:** ¿quieres una aclaración PATCH que diga qué cierra el −5 % (tu decisión del
-   2026-12-02)?
+5. **Constitución, principio III:** tu decisión del 2026-12-02 ya manda. ¿Quieres además que el texto de la
+   constitución, que aún dice "−5 % cierra y bloquea", se alinee con ella mediante una aclaración PATCH (1.1.1)?
+6. **¿C11 junto a C13 (K = 2) o solo C13 (K = 1)?** MT5 es solo demo por tu decisión, así que C11 no tiene hoy camino a
+   dinero real. Probarlas juntas retrasa la primera mirada de C13 de ≈4.0 a ≈4.9 años [CÁLCULO, `GATE_INTRADIA.md`
+   §7]; a cambio, C11 acumula evidencia por si algún día decides operar MT5 en real. Este documento supone K = 2 (§3).
 
 ## 13. Reproducción y fuentes
 
@@ -395,13 +429,18 @@ python3 -m pytest tests/daytrade -q
 - Fuentes del repo: `apps/live/kill_switch.py`, `config/risk_limits.yml`, `docs/research/PLAN.md` (§1.4, §5.6, §7),
   `core/secrets.py`, `.env.example`, `docs/daytrade/research/03_metatrader5.md`, `11_cripto_pendientes.md`,
   `13_indices_intradia.md`, `HOLDOUT_LOCK.md`, `config/calendars/README.md` y `DECISIONES_USUARIO.md` (rama develop).
-- Web [EVIDENCIA, leída a través del buscador el 2026-12-02]:
-  [Binance, Demo Mode for SPOT Trading](https://developers.binance.com/docs/binance-spot-api-docs/demo-mode/general-info);
+- Web [EVIDENCIA, leída a través del buscador el 2026-12-02; developers.binance.com no se puede abrir desde este
+  contenedor]:
+  [Binance, Demo Mode for SPOT Trading](https://developers.binance.com/docs/binance-spot-api-docs/demo-mode/general-info)
+  (precios y libros "parecidos" a los reales; datos realistas no son datos reales);
   [Binance, New Algo Order (USDⓈ-M)](https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/New-Algo-Order);
-  [Binance, futuros USDⓈ-M, información general](https://developers.binance.com/docs/derivatives/usds-margined-futures/general-info).
+  [Binance, futuros USDⓈ-M, información general](https://developers.binance.com/docs/derivatives/usds-margined-futures/general-info);
+  [ESMA, Decisión (UE) 2018/796](https://eur-lex.europa.eu/eli/dec/2018/796/oj/eng) y
+  [ESMA, medidas finales sobre CFD](https://www.esma.europa.eu/press-news/esma-news/esma-adopts-final-product-intervention-measures-cfds-and-binary-options).
   Secundarias: [la precisión del mock trading de Binance (blog)](https://eathealthy365.com/the-accuracy-of-binance-mock-trading/);
   [deslizamiento del stop en MT5 (blog de MQL5)](https://www.mql5.com/en/blogs/post/780734);
   [demo frente a real en MT5 (guía de un broker)](https://hw.online/faq/metatrader-5-not-demo/).
-- data.binance.vision: existencia y tamaño de `ETHUSDT-aggTrades-2026-08-03.zip` (11 684 960 bytes) y
-  `ETHUSDT-bookTicker-2024-03-29.zip` (101 927 678 bytes), y ausencia (404) de `bookTicker` del 2024-06-03 y el
-  2025-06-02, por peticiones HEAD del 2026-12-02. No se descargó nada; no hay sha256 que anotar.
+- data.binance.vision (`data/futures/um/daily/`), peticiones HEAD del 2026-12-02 [EVIDENCIA]: `aggTrades` de ETHUSDT
+  del 2026-08-03 (11 684 960 bytes) y del 2026-12-01 (19 409 314 bytes); `bookTicker` de ETHUSDT del 2024-03-01
+  (321 987 020 bytes), del 2024-03-29 (101 927 678) y del 2024-03-30 (78 526 884); 404 en `bookTicker` del
+  2024-03-31, 2024-04-01, 2024-04-15, 2024-06-03 y 2025-06-02. No se descargó nada; no hay sha256 que anotar.
