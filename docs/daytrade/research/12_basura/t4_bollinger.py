@@ -88,7 +88,7 @@ def mr_indicators(d1: pd.DataFrame, d4: pd.DataFrame, fund: pd.Series) -> dict:
     bbw_pct = pd.Series(bbw).rolling(181).apply(lambda w: 100.0 * np.mean(w[:-1] < w[-1]), raw=True).to_numpy()
     h4, l4, c4 = (d4[x].to_numpy() for x in ("high", "low", "close"))
     adx4 = adx_wilder(h4, l4, c4, 14)
-    e200 = cm.ema(c4, 200)
+    e200 = cm.ema(c4, 200).copy()
     e200[:200] = np.nan
     slope4 = e200 / np.r_[np.full(20, np.nan), e200[:-20]] - 1.0
     close1 = (d1.index + pd.Timedelta(hours=1)).asi8
