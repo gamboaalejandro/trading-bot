@@ -239,10 +239,11 @@ Correlación entre las dos por sesión: 0.44.
 - Cada moneda extra cuesta 3 ensayos (ORB-DIR, ORB-BRK y M1). Las 5 que faltan suman 15: N pasaría de 231 a 246.
 - Con la varianza nula, el Sharpe mínimo por sesión del DSR subiría solo de 0.0760 a 0.0765. El coste real no es ese:
   es que, con más monedas, aparece alguna "ganadora" por azar, como M1 en BNB (p 0.004 sin corregir).
-- Las cuotas de `ORB_NY` y `MOM` no tienen margen: probar más monedas exige ampliarlas antes, con una fila en el
-  README.
-- De las 5 monedas probadas, solo ETH sostiene algo después de Holm. Esta muestra no apoya ampliar el universo del
-  day trading [OPINIÓN].
+- La cuota de `ORB_NY` no tiene margen y la de `MOM` solo guarda 1 ensayo (para C5): probar más monedas exige
+  ampliarlas antes, con una fila en el README.
+- De las 5 monedas probadas, en la apertura de NY solo BTC y ETH tienen algo que sobrevive a Holm (el ORB bruto en las
+  dos; M1 solo en ETH), y con un coste realista solo C13 (M1 de ETH) deja un neto cuyo IC95 excluye el 0, dentro de
+  muestra y con los vetos. Esta muestra no apoya ampliar el universo del day trading [OPINIÓN].
 
 ---
 
@@ -293,7 +294,7 @@ como ⚠️ y no se vuelve a probar con otro multiplicador del trailing sin una 
 
 ---
 
-## 6. H27 (cripto) · Vencimientos de CME y Deribit
+## 6. H27 (cripto) · Vencimientos de CME y Deribit, y días de NFP
 
 [CÁLCULO descriptivo, sin ensayos, `p5_h27_vencimientos.py`, `results/p5_h27_vencimientos.md`]
 
@@ -321,7 +322,8 @@ como ⚠️ y no se vuelve a probar con otro multiplicador del trailing sin una 
 | M1 bruto: mensual − resto | −7.3 pb [−46.7; +35.3] | +0.2 pb [−44.4; +46.1] |
 
 **Días de NFP** (informe de empleo de EE. UU., 08:30 ET; fechas de `config/calendars/us_events.csv`, el calendario
-canónico de H01; 69 sesiones, 66 de las 72 fechas con estado "verificado" en la fuente):
+canónico de H01; 69 sesiones con datos; de las 72 fechas del rango, 66 tienen estado "verificado" en ese
+calendario):
 
 | Medida | BTC | ETH |
 |---|---|---|
