@@ -218,6 +218,10 @@ def compute() -> dict:
             "years_look1": n1 / cand.per_year, "years_max": n_max / cand.per_year,
             "n_expected_t2": fixed_n(cand.sharpe, 1.96), "years_expected_t2": fixed_n(cand.sharpe, 1.96) / cand.per_year,
             "dsr_n_needed": need, "dsr_years_needed": need / cand.per_year,
+            # V = 1/T of the decisive sample itself: DSR >= 0.95 needs t >= E[max z] + 1.645.
+            "dsr_own_t_needed": zmax + 1.6449,
+            "dsr_own_n_needed": ((zmax + 1.6449) / cand.sharpe) ** 2,
+            "dsr_own_years_needed": ((zmax + 1.6449) / cand.sharpe) ** 2 / cand.per_year,
             "power_at_4_weeks": 1 - N01.cdf(N01.inv_cdf(1 - ALPHA_ONE_SIDED)
                                              - cand.sharpe * math.sqrt(WEEKS_DEMO * SESSIONS_PER_WEEK)),
         }
@@ -268,6 +272,9 @@ def main() -> int:
     print(f"Log: N = {log['n_log']} ({', '.join(log['files'])}); Sharpe por operación/sesión de {log['n_sharpes']} "
           f"ensayos ({log['other_units']} en otras unidades fuera)")
     print(f"E[max z] = {log['z_max']:.3f}; SR0 con V nula = {log['sr0_null']:.4f}; con V empírica = {log['sr0_emp']:.4f}")
+    print("DSR >= 0.95 con V = 1/T de la propia muestra: t >= {:.2f}; ".format(log["z_max"] + 1.6449)
+          + "; ".join(f"{k} n {_fmt(r['dsr_own_n_needed'], 0)} ({r['dsr_own_years_needed']:.1f} años)"
+                      for k, r in out["candidates"].items()))
     print("\n| Combinación | Sharpe por unidad | n para 80 % (mirada final) | 1.ª mirada (n) | años a la 1.ª | años a la final | "
           "n para E[t] = 2 | potencia tras 4 semanas | n para DSR 0.95 (V nula) |")
     print("|---|---|---|---|---|---|---|---|---|")
