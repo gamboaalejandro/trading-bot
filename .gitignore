@@ -213,7 +213,7 @@ logs/*
 state/
 
 # Research trials log: advisory lock files
-data/trials/.*.flock
+data/trials/**/.*.flock
 
 # Official audit downloads (scripts/fetch_official_audit_data.py)
 data/audit/
