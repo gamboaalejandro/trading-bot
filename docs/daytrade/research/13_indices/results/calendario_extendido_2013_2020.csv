@@ -1,0 +1,157 @@
+date,event,source,status,sesion_nyse,ratio_0830_cfd,pico,viernes
+2013-10-30,CPI,https://www.bls.gov/news.release/archives/cpi_10302013.htm (vía buscador),verificar,True,1.18,False,
+2013-11-20,CPI,https://www.bls.gov/news.release/archives/cpi_11202013.htm (vía buscador),verificar,True,1.77,False,
+2014-02-20,CPI,https://www.bls.gov/news.release/archives/cpi_02202014.htm (vía buscador),verificar,True,2.19,False,
+2014-03-18,CPI,https://www.bls.gov/news.release/archives/cpi_03182014.htm (vía buscador),verificar,True,0.58,False,
+2014-04-15,CPI,https://www.bls.gov/news.release/archives/cpi_04152014.htm (vía buscador),verificar,True,1.42,False,
+2014-05-15,CPI,https://www.bls.gov/news.release/archives/cpi_05152014.htm (vía buscador),verificar,True,1.6,False,
+2014-07-22,CPI,https://www.bls.gov/news.release/archives/cpi_07222014.htm (vía buscador),verificar,True,2.6,False,
+2014-08-19,CPI,https://www.bls.gov/news.release/archives/cpi_08192014.htm (vía buscador),verificar,True,2.16,False,
+2014-09-17,CPI,https://www.bls.gov/news.release/archives/cpi_09172014.htm (vía buscador),verificar,True,3.43,True,
+2014-10-22,CPI,https://www.bls.gov/news.release/archives/cpi_10222014.htm (vía buscador),verificar,True,1.04,False,
+2014-11-20,CPI,https://www.bls.gov/news.release/archives/cpi_11202014.htm (vía buscador),verificar,True,1.46,False,
+2014-12-17,CPI,https://www.bls.gov/news.release/archives/cpi_12172014.htm (vía buscador),verificar,True,1.14,False,
+2015-01-16,CPI,https://www.bls.gov/news.release/archives/cpi_01162015.htm (vía buscador),verificar,True,2.58,False,
+2015-02-26,CPI,https://www.bls.gov/news.release/archives/cpi_02262015.htm (vía buscador),verificar,True,1.96,False,
+2015-03-24,CPI,https://www.bls.gov/news.release/archives/cpi_03242015.htm (vía buscador),verificar,True,2.43,False,
+2015-04-17,CPI,https://www.bls.gov/news.release/archives/cpi_04172015.htm (vía buscador),verificar,True,1.19,False,
+2015-05-22,CPI,https://www.bls.gov/news.release/archives/cpi_05222015.htm (vía buscador),verificar,True,4.35,True,
+2015-06-18,CPI,https://www.bls.gov/news.release/archives/cpi_06182015.htm (vía buscador),verificar,True,2.15,False,
+2015-07-17,CPI,https://www.bls.gov/news.release/archives/cpi_07172015.htm (vía buscador),verificar,True,1.67,False,
+2015-08-19,CPI,https://www.bls.gov/news.release/archives/cpi_08192015.htm (vía buscador),verificar,True,1.05,False,
+2015-09-16,CPI,https://www.bls.gov/news.release/archives/cpi_09162015.htm (vía buscador),verificar,True,1.31,False,
+2015-10-15,CPI,https://www.bls.gov/news.release/archives/cpi_10152015.htm (vía buscador),verificar,True,2.86,False,
+2015-11-17,CPI,https://www.bls.gov/news.release/archives/cpi_11172015.htm (vía buscador),verificar,True,2.41,False,
+2015-12-15,CPI,https://www.bls.gov/news.release/archives/cpi_12152015.htm (vía buscador),verificar,True,2.38,False,
+2016-02-19,CPI,https://www.bls.gov/news.release/archives/cpi_02192016.htm (vía buscador),verificar,True,1.92,False,
+2016-03-16,CPI,https://www.bls.gov/news.release/archives/cpi_03162016.htm (vía buscador),verificar,True,3.11,True,
+2016-04-14,CPI,https://www.bls.gov/news.release/archives/cpi_04142016.htm (vía buscador),verificar,True,2.08,False,
+2016-05-17,CPI,https://www.bls.gov/news.release/archives/cpi_05172016.htm (vía buscador),verificar,True,2.23,False,
+2016-06-16,CPI,https://www.bls.gov/news.release/archives/cpi_06162016.htm (vía buscador),verificar,True,1.15,False,
+2016-07-15,CPI,https://www.bls.gov/news.release/archives/cpi_07152016.htm (vía buscador),verificar,True,1.55,False,
+2016-08-16,CPI,https://www.bls.gov/news.release/archives/cpi_08162016.htm (vía buscador),verificar,True,2.3,False,
+2016-09-16,CPI,https://www.bls.gov/news.release/archives/cpi_09162016.htm (vía buscador),verificar,True,1.76,False,
+2016-10-18,CPI,https://www.bls.gov/news.release/archives/cpi_10182016.htm (vía buscador),verificar,True,3.0,True,
+2016-11-17,CPI,https://www.bls.gov/news.release/archives/cpi_11172016.htm (vía buscador),verificar,True,1.32,False,
+2016-12-15,CPI,https://www.bls.gov/news.release/archives/cpi_12152016.htm (vía buscador),verificar,True,1.21,False,
+2017-01-18,CPI,https://www.bls.gov/news.release/archives/cpi_01182017.htm (vía buscador),verificar,True,1.57,False,
+2017-02-15,CPI,https://www.bls.gov/news.release/archives/cpi_02152017.htm (vía buscador),verificar,True,3.28,True,
+2017-03-15,CPI,https://www.bls.gov/news.release/archives/cpi_03152017.htm (vía buscador),verificar,True,1.06,False,
+2017-04-14,CPI,https://www.bls.gov/news.release/archives/cpi_04142017.htm (vía buscador),verificar,False,,False,
+2017-05-12,CPI,https://www.bls.gov/news.release/archives/cpi_05122017.htm (vía buscador),verificar,True,2.47,False,
+2017-06-14,CPI,https://www.bls.gov/news.release/archives/cpi_06142017.htm (vía buscador),verificar,True,5.73,True,
+2017-07-14,CPI,https://www.bls.gov/news.release/archives/cpi_07142017.htm (vía buscador),verificar,True,4.14,True,
+2017-08-11,CPI,https://www.bls.gov/news.release/archives/cpi_08112017.htm (vía buscador),verificar,True,2.9,False,
+2017-10-13,CPI,https://www.bls.gov/news.release/archives/cpi_10132017.htm (vía buscador),verificar,True,5.43,True,
+2017-11-15,CPI,https://www.bls.gov/news.release/archives/cpi_11152017.htm (vía buscador),verificar,True,3.01,True,
+2017-12-13,CPI,https://www.bls.gov/news.release/archives/cpi_12132017.htm (vía buscador),verificar,True,4.2,True,
+2018-03-13,CPI,https://www.bls.gov/news.release/archives/cpi_03132018.htm (vía buscador),verificar,True,10.03,True,
+2018-04-11,CPI,https://www.bls.gov/news.release/archives/cpi_04112018.htm (vía buscador),verificar,True,1.41,False,
+2018-05-10,CPI,https://www.bls.gov/news.release/archives/cpi_05102018.htm (vía buscador),verificar,True,3.34,True,
+2018-06-12,CPI,https://www.bls.gov/news.release/archives/cpi_06122018.htm (vía buscador),verificar,True,2.22,False,
+2018-07-12,CPI,https://www.bls.gov/news.release/archives/cpi_07122018.htm (vía buscador),verificar,True,1.76,False,
+2018-08-10,CPI,https://www.bls.gov/news.release/archives/cpi_08102018.htm (vía buscador),verificar,True,1.96,False,
+2018-09-13,CPI,https://www.bls.gov/news.release/archives/cpi_09132018.htm (vía buscador),verificar,True,3.42,True,
+2018-10-11,CPI,https://www.bls.gov/news.release/archives/cpi_10112018.htm (vía buscador),verificar,True,2.62,False,
+2018-11-14,CPI,https://www.bls.gov/news.release/archives/cpi_11142018.htm (vía buscador),verificar,True,2.58,False,
+2019-02-13,CPI,https://www.bls.gov/news.release/archives/cpi_02132019.htm (vía buscador),verificar,True,1.76,False,
+2019-03-12,CPI,https://www.bls.gov/news.release/archives/cpi_03122019.htm (vía buscador),verificar,True,3.68,True,
+2019-04-10,CPI,https://www.bls.gov/news.release/archives/cpi_04102019.htm (vía buscador),verificar,True,5.03,True,
+2019-05-10,CPI,https://www.bls.gov/news.release/archives/cpi_05102019.htm (vía buscador),verificar,True,1.68,False,
+2019-06-12,CPI,https://www.bls.gov/news.release/archives/cpi_06122019.htm (vía buscador),verificar,True,1.76,False,
+2019-07-11,CPI,https://www.bls.gov/news.release/archives/cpi_07112019.htm (vía buscador),verificar,True,3.25,True,
+2019-08-13,CPI,https://www.bls.gov/news.release/archives/cpi_08132019.htm (vía buscador),verificar,True,1.9,False,
+2019-09-12,CPI,https://www.bls.gov/news.release/archives/cpi_09122019.htm (vía buscador),verificar,True,1.93,False,
+2019-10-10,CPI,https://www.bls.gov/news.release/archives/cpi_10102019.htm (vía buscador),verificar,True,1.39,False,
+2019-11-13,CPI,https://www.bls.gov/news.release/archives/cpi_11132019.htm (vía buscador),verificar,True,1.49,False,
+2019-12-11,CPI,https://www.bls.gov/news.release/archives/cpi_12112019.htm (vía buscador),verificar,True,1.38,False,
+2020-02-13,CPI,https://www.bls.gov/news.release/archives/cpi_02132020.htm (vía buscador),verificar,True,1.07,False,
+2020-03-11,CPI,https://www.bls.gov/news.release/archives/cpi_03112020.htm (vía buscador),verificar,True,1.07,False,
+2020-04-10,CPI,https://www.bls.gov/news.release/archives/cpi_04102020.htm (vía buscador),verificar,False,,False,
+2020-05-12,CPI,https://www.bls.gov/news.release/archives/cpi_05122020.htm (vía buscador),verificar,True,1.5,False,
+2020-07-14,CPI,https://www.bls.gov/news.release/archives/cpi_07142020.htm (vía buscador),verificar,True,2.47,False,
+2020-08-12,CPI,https://www.bls.gov/news.release/archives/cpi_08122020.htm (vía buscador),verificar,True,1.88,False,
+2013-09-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.86,True,1.0
+2013-10-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2013-11-08,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,8.17,True,2.0
+2013-12-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,8.5,True,1.0
+2014-01-10,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,14.52,True,2.0
+2014-02-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2014-03-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,8.01,True,1.0
+2014-04-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,7.65,True,1.0
+2014-05-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,8.92,True,1.0
+2014-06-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.81,True,1.0
+2014-07-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,False,,False,
+2014-08-01,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2014-09-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,6.41,True,1.0
+2014-10-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.06,True,1.0
+2014-11-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2014-12-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,8.23,True,1.0
+2015-01-09,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,7.24,True,2.0
+2015-02-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.8,True,1.0
+2015-03-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.98,True,1.0
+2015-04-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,False,,False,
+2015-05-08,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,11.12,True,2.0
+2015-06-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.53,True,1.0
+2015-07-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,False,,False,
+2015-08-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.3,True,1.0
+2015-09-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.49,True,1.0
+2015-10-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,21.14,True,1.0
+2015-11-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,11.3,True,1.0
+2015-12-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.19,True,1.0
+2016-01-08,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.17,True,2.0
+2016-02-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.31,True,1.0
+2016-03-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.42,True,1.0
+2016-04-01,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.23,True,1.0
+2016-05-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.54,True,1.0
+2016-06-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,9.47,True,1.0
+2016-07-08,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,9.12,True,2.0
+2016-08-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,9.65,True,1.0
+2016-09-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,8.18,True,1.0
+2016-10-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,6.29,True,1.0
+2016-11-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2016-12-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2017-01-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.59,True,1.0
+2017-02-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.38,True,1.0
+2017-03-10,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.88,True,2.0
+2017-04-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2017-05-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,7.03,True,1.0
+2017-06-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.28,True,1.0
+2017-07-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.06,True,1.0
+2017-08-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,6.26,True,1.0
+2017-09-01,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.12,True,1.0
+2017-10-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,6.65,True,1.0
+2017-11-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,7.61,True,1.0
+2017-12-08,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.54,True,2.0
+2018-01-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.85,True,1.0
+2018-02-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2018-03-09,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,11.87,True,2.0
+2018-04-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.09,True,1.0
+2018-05-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.93,True,1.0
+2018-06-01,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.14,True,1.0
+2018-07-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.85,True,1.0
+2018-08-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2018-09-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,7.24,True,1.0
+2018-10-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,9.24,True,1.0
+2018-11-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2018-12-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.8,True,1.0
+2019-01-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2019-02-01,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.29,True,1.0
+2019-03-08,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.12,True,2.0
+2019-04-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,7.27,True,1.0
+2019-05-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.76,True,1.0
+2019-06-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.57,True,1.0
+2019-07-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,10.44,True,1.0
+2019-08-02,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.55,True,1.0
+2019-09-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.76,True,1.0
+2019-10-04,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,6.01,True,1.0
+2019-11-01,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.89,True,1.0
+2019-12-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,12.14,True,1.0
+2020-01-10,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.72,True,2.0
+2020-02-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,5.03,True,1.0
+2020-03-06,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,,False,
+2020-04-03,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.67,True,1.0
+2020-05-08,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.97,True,2.0
+2020-06-05,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,3.13,True,1.0
+2020-07-10,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.1,True,2.0
+2020-08-07,NFP,"regla: primer viernes; si no hay pico a las 08:30 en el CFD, segundo viernes",verificar,True,4.95,True,1.0

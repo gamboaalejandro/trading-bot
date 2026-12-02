@@ -99,7 +99,9 @@ CPI_EXT = """
 
 # ---------------------------------------------------------------------------------------------------- calendar
 def xnys_sessions(cal, start: str, end: str) -> list[dt.date]:
-    s = cal.sessions_in_range(start, end)
+    # cal.sessions_in_range() rejects second-resolution Timestamps under pandas 3 (it compares .value): filter instead
+    s = cal.sessions
+    s = s[(s >= pd.Timestamp(start)) & (s <= pd.Timestamp(end))]
     return [d.date() for d in s]
 
 
@@ -288,6 +290,7 @@ def main() -> None:
     # IPC / NFP: canonical from 2020-09; extension before (with the 08:30 spike check)
     ext_rows = []
     cpi_ext_ok, nfp_ext_ok, ambiguous = set(), set(), set()
+    cpi_all = {pd.Timestamp(d) for d in CPI_EXT}
     for d in CPI_EXT:
         ts = pd.Timestamp(d)
         r = tab["ratio_0830"].get(ts, np.nan)
@@ -333,6 +336,12 @@ def main() -> None:
         "ampliado_2013_2023": compare(tab, orb, labels, baseline, True),
         "canonico_2020_09_2023": compare(tab, orb, labels[labels.index >= cut], baseline[baseline.index >= cut], True),
         "extension_ipc": {"fechas": len(CPI_EXT), "con_pico": len(cpi_ext_ok)},
+        # sensitivity added AFTER seeing that the spike check keeps only 16 of the 72 pre-2020 CPI dates (labelled as
+        # post hoc in the report): every BLS archive date counts as CPI, without the 08:30 check
+        "sensibilidad_ipc_sin_filtro_de_pico": compare(
+            tab, orb, pd.DataFrame({"IPC": [bool(k) and ((d in cpi_c) if d >= cut else (d in cpi_all))
+                                            for d, k in zip(labels.index, keep)]}, index=labels.index),
+            pd.Series(baseline.to_numpy() & ~labels.index.isin(sorted(cpi_all)), index=labels.index), True),
         "extension_nfp": {"meses": len(months), "con_pico": len(nfp_ext_ok)},
     }
     print("US100 done", flush=True)
