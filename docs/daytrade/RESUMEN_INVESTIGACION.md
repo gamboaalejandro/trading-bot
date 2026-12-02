@@ -1,8 +1,35 @@
 # Síntesis de la investigación de day trading (2026-11-13)
 
-> **Nota (2026-11-30):** varias cifras de este resumen se corrigieron al verificar el catálogo (por ejemplo, el ORB-5
-> con gap, el inside day, el veto de FOMC y el porcentaje de decisión). Para decidir, usa
-> `CATALOGO_ESTRATEGIAS.md` v0.2 y `catalogo/VERIFICACION.md`; este documento se conserva como registro histórico.
+> **SUPERADO (2026-12-02). No uses este documento para decidir.** Es un registro histórico de la investigación de
+> noviembre. Para decidir, usa [`CATALOGO_ESTRATEGIAS.md` v0.3](CATALOGO_ESTRATEGIAS.md), y para ver cómo se comprobó
+> cada cifra, [`catalogo/VERIFICACION.md`](catalogo/VERIFICACION.md) (tablas A-C y sección v0.3). Se deja en esta
+> carpeta, en vez de moverlo a `docs/archive/`, para no romper los enlaces que lo citan (hueco H20).
+>
+> **Cifras de este resumen que no se sostienen.** R es lo que se arriesga en una operación (la distancia al stop); pb
+> es un punto básico (0.01 %); IC95 es el intervalo de confianza del 95 %, por bootstrap de sesiones. Las t de este
+> resumen no corrigen por el número de pruebas: el log de ensayos de day trading suma hoy N = 259
+> (`data/trials/daytrade/`). La última columna remite a la ficha del catálogo y a la fila de `VERIFICACION.md`.
+>
+> | Aquí dice | Lo verificado [CÁLCULO salvo donde se indica] | Dónde |
+> |---|---|---|
+> | ORB-5 en SPY con gap: +0.172 R (t 3.92); sin gap −0.071 R | Ruptura +0.127 R [+0.044; +0.211] (n 3 045); dirección +0.191 R [+0.085; +0.303]. Sin gap, −0.103 R [−0.176; −0.026] y −0.055 R [−0.153; +0.043]. El t 3.92 no se reproduce | D2, E1 · A06 |
+> | CFD US100 (ORB-15) con gap: +0.241 R (t 3.89); sin gap −0.001 R | Ruptura +0.153 R [+0.065; +0.243] (n 1 234); neto con 0.64 pb, +0.136 R [+0.048; +0.226]. Sin gap, −0.024 R [−0.103; +0.059]. Es la base de C11 | D2, E1 · A07 |
+> | Inside day: SPY +0.361 R (t 3.37); CFD US100 +0.218 R y US500 +0.283 R | No se reproduce. SPY, ruptura: +0.252 R [+0.064; +0.444] (n 669). Sin gap: +0.069 R [−0.207; +0.374] en SPY y −0.029 R [−0.258; +0.208] en el CFD; el efecto es el del gap. US500 no se comprobó | D3 · A10 |
+> | Open drive: +0.206 R (t 4.47) | +0.178 R [+0.093; +0.265] (n 1 018), pero +0.046 R [−0.103; +0.199] en 2020-26. Sin gap ni inside day, su único uso, ≈0 desde 2020 | D4 · A12 |
+> | First-candle rule: +0.084 R bruto y −0.029 R neto | Acierta el signo del día el 52.1 % [50.8; 53.4] (n 6 114). Como operación, −0.047 R con 0.01 USD por acción y lado | §4.7 · A05 |
+> | Los gaps ≥ 1 ATR se llenan el mismo día el 17 % | El 14 % (SPY 2001-26 y QQQ 2024-26) | D2 · A08 |
+> | Coste de US100 de 0.011-0.020 R con el stop del ORB-5 | Suponía un stop de ≈32 pb. En SPY los stops son de 13.5-18.3 pb, así que el coste en R es del orden del doble | E1 |
+> | Cartera de ORB-5 por acción: −0.009 R al día (t −0.32) | −0.058 R al día con 8 pb de ida y vuelta (t −2.11; sin IC95 por bootstrap [VERIFICAR]); AAPL, significativamente negativa | E10 · A13 |
+> | Porcentaje de decisión: 80.5 % (índice con gap) y 37-41 % (acciones) | No reproducible: se perdieron el script, la regla y la calibración. Retirado; se decide con la esperanza neta | §7.4 · C42 |
+> | FOMC: sin entradas desde las 13:30 y plano a las 13:55 | **Refutado.** Plano a las 13:55, el ORB aún pierde: −0.53 R [−0.84; −0.11] en dirección y −0.34 R [−0.63; −0.01] en ruptura (SPY 2020-26, n 45). Ahora es un veto de día completo | F4 · C32b |
+> | IPC y empleo: ×6.8 en el pre-market | Sin script: no reproducible. En el CFD de US100 2013-23, la vela de las 08:30 es ×5.3 [4.2; 6.5] en IPC (n 48) y ×4.1 [3.6; 4.6] en NFP (n 104). En US100 no se vetan: se vigilan aparte | U5, §6.12 · C33 |
+> | Veredicto del debate (§6): ORB-5 con gap o inside day, y open drive si no hubo ORB | Solo se replica el ORB con gap. La versión por defecto es C11 (ORB-15 de ruptura solo con gap); el inside day sin gap y el open drive se quitan | Mesa, E1 · A18 |
+> | ESMA, "avisos de 2026: ~71 %" | Sin fuente localizada [VERIFICAR] | §1.4 · A01 |
+> | Réplicas: ORB de QQQ con 2.2 centavos; ORB-15 de NQ −0.014 R | Sin fuente localizada [VERIFICAR]; el blog de 5 índices es [EVIDENCIA secundaria] | §9 · A03 |
+> | Noise area de SPY con Sharpe 0.39; Gao ausente en 2015-26 | Ya medidos con datos propios: la noise area da +0.56 pb [−2.71; +3.99] brutos por sesión después del paper (2024-05 a 2026-04, n 480; ⚠️); Gao, −0.23 pb [−1.30; +0.85] en 2014-26 (🗑️) | E11, E12 · `research/13_indices_intradia.md` |
+>
+> Siguen en pie, con los matices de `VERIFICACION.md`: las tasas base de pérdida, la auditoría de `day-trader-skill`,
+> la metodología de fills y el multiplicador del FOMC (×4.34 [3.49; 5.31] en SPY 2020-26).
 
 Este documento conserva las conclusiones de la investigación de day trading y de la auditoría de
 `day-trader-skill`. Los informes completos (~500 KB) y los scripts de cálculo se generaron en un
