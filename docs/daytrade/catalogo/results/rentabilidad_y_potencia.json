@@ -1,0 +1,4062 @@
+{
+ "titulo": "Rentabilidad al tamaño prescrito y potencia de las combinaciones de day trading (H06, H10)",
+ "fecha": "2026-12-02",
+ "agente": "rentabilidad-potencia",
+ "git_head": "909241d3171f70f2a04daae14de7acae7579dced",
+ "script": "docs/daytrade/catalogo/rentabilidad_y_potencia.py",
+ "plan_de_analisis": {
+  "huecos": [
+   "H06",
+   "H10"
+  ],
+  "agente": "rentabilidad-potencia",
+  "no_es_ensayo": "Según data/trials/daytrade/README.md §4 no cuenta como ensayo: (1) aritmética sobre ensayos ya registrados (tamaño, potencia, dinero); (2) benchmarks nulos (C0: efectivo y BTC con tope); (3) robustez de la misma configuración (costes x2). No se calcula ninguna regla de entrada, salida, filtro, contexto ni instrumento nueva. Por eso este script no escribe en ningún log de ensayos.",
+  "series": {
+   "C11": "ORB_INDICE-22: CFD US100 de 15 min 2013-23, ORB-15 de ruptura con |gap| >= 0.25 ATR; código del verificador A",
+   "C12_CFD": "ORB_INDICE-26: la réplica de C12 en el CFD (ORB-15 de dirección con gap); código del verificador A",
+   "C2": "ORB_INDICE-02: SPY 1 min 2001-26, ORB-5 de ruptura con gap; código del verificador A",
+   "C12": "ORB_INDICE-07: SPY 1 min 2001-26, ORB-5 de dirección con gap; código del verificador A",
+   "C2_QQQ y C12_QQQ": "ORB_INDICE-12 y ORB_INDICE-17 (QQQ 1 min 2024-26): solo sensibilidad del periodo reciente",
+   "C13": "M1_OPER-01 (ETH, stop de catástrofe a 1 ATR y modelo de llenado): series de 11_cripto_pendientes/results",
+   "C4b": "ORB_NY_EJEC-02 medido en las condiciones de M1_OPER-01 (robustez de ese ensayo): mismas series",
+   "variantes": "MOM-16 y MOM-17 (M1 en BNB y XRP), ORB_NY-19 a ORB_NY-22 (ORB-DIR y ORB-BRK de NY en BNB y XRP) y M1_OPER-02 (H35, mantener las ganadoras de M1): archivos de operaciones de pruebas-cripto",
+   "C6": "TREND-03 (T3 MIX en spot, serie diaria fuera de muestra 2022-01 a 2026-03, data/trials/trials.jsonl)",
+   "C0": "efectivo (0 %) y BTC con un máximo del 26 % del capital (verificador C): fijo y por DCA",
+   "por_que_C2_y_C12_no_usan_el_CFD": "El ORB-5 necesita un rango de 5 minutos. El CFD de 15 min no lo permite y el código del verificador A (orb5) exige velas de 1 min. Hay un CFD de 5 min en la misma fuente, pero correr el ORB-5 sobre él sería otro instrumento, es decir, un ensayo nuevo (README del log, §4) en una familia cerrada (ORB_INDICE), y este agente no tiene log asignado. Se usa la serie de SPY de los ensayos registrados, que es la que cita el catálogo, y se marca."
+  },
+  "tamano": "El de cada plantilla de ejemplos/: riesgo por operación (per_trade_risk_pct) y tope de apalancamiento (leverage_cap, recortando el tamaño). Rentabilidad por operación = min(riesgo, tope x distancia al stop) x R neto. Variantes sin plantilla: el tamaño de la plantilla hermana (C13 para M1 y H35, C4b para el ORB) con el tope de config/daytrade_risk.yml (1x en altcoins, 1.5x en BTC y ETH). C6: volatilidad objetivo del 15 %, ya incluida en su serie.",
+  "costes": "Los de la plantilla (round_trip_bp). Robustez: costes x2 (no es ensayo).",
+  "rentabilidad": "Media por sesión x sesiones por año, en % del capital, sin capitalizar. IC95 por bootstrap circular de bloques de 20 sesiones (30 días en las series diarias de C6 y C0), 10 000 remuestras, percentiles 2.5 y 97.5. Sensibilidad: bloques de 1 y de 60.",
+  "drawdown": "Máximo drawdown de 10 000 trayectorias de un año remuestreadas por bloques, con capitalización: percentiles 50, 95 y 99, P(MaxDD >= 5 %) (umbral de retirada de las plantillas), P(MaxDD >= 10 %) (mitad de riesgo) y P(MaxDD >= 20 %) (parada de la cuenta). Además, el máximo drawdown histórico de la serie completa.",
+  "potencia": "Métrica principal de cada plantilla (R por operación en US100; pb o R por sesión en cripto; rentabilidad diaria en C6). E[t] = (mu/sigma) x raíz(n). P(t >= 2) = Phi(E[t] - 2) con n = unidades por año x años (1, 2, 3 y 5), comprobada con un bootstrap de bloques de 10 unidades desplazado al edge supuesto (4 000 simulaciones). Años hasta E[t] = 2: (2 sigma/mu)^2 / ritmo. Hasta el 80 %: ((2 + 0.8416) sigma/mu)^2 / ritmo. Gate de dos miradas (GATE_INTRADIA.md §6.3 y §7) con las funciones de tests/daytrade/aritmetica_daytrade.py: n final para el 80 % con el edge histórico, con K = 1 y K = 2, y P(aprobar) con cada edge en ese n, sin y con la parada por inutilidad.",
+  "reduccion_del_edge": "Tres edges. (a) Histórico. (b) Mitad del edge neto: el mismo recorte que ya aplica P4 (config/daytrade_risk.yml, kelly_p4.edge_haircut = 0.5). (c) Recorte de Harvey y Liu (2015) con Bonferroni: t bruto -> p bilateral -> min(1, N x p) -> t ajustado; el bruto se multiplica por t_ajustado / t y se resta el coste entero (el coste se mide, no se elige). N = N de day trading de data/trials/daytrade al ejecutar. Sensibilidades: mitad del bruto menos el coste, y Harvey y Liu con N alto. C6 no tiene bruto separable: se recorta el neto con el N del log diario.",
+  "dinero": "100, 1 000 y 10 000 USD x rentabilidad esperada (con IC), año malo (percentil 5) y MaxDD p95 de un año, con la fracción de operaciones cuyo nocional supera el mínimo del mercado.",
+  "comparacion_C0": "Efectivo = 0 % (referencia: letra del Tesoro a 3 meses, Fed H.15). BTC con tope del 26 %, con el cierre diario del perpetuo BTCUSDT (el spot diario solo existe en la muestra bloqueada): (i) fijo, rebalanceado al 26 % el primer día de cada mes; (ii) DCA: 12 compras mensuales de 26 %/12 del capital inicial, sin pasar del 26 % (si BTC queda por debajo, la compra mensual sigue; si pasa del 26 %, se vende el exceso). IC95 de la media anual con bloques de 30 días sobre la serie diaria de cada cartera; año simulado por bloques. Diferencia con cada combinación en los meses comunes, con bloques de 3 meses."
+ },
+ "plan_comprobacion": {
+  "commit_del_plan": "1560443",
+  "igual_que_ahora": true,
+  "primer_commit_del_archivo": "85e7cca",
+  "primer_commit_de_resultados": null,
+  "plan_antes_que_resultados": true,
+  "borrador_con_otro_plan": {
+   "commit": "85e7cca",
+   "claves_distintas": [
+    "comparacion_C0",
+    "dinero",
+    "drawdown",
+    "no_es_ensayo",
+    "potencia",
+    "reduccion_del_edge",
+    "series",
+    "tamano"
+   ]
+  }
+ },
+ "ajustes": {
+  "B_MEAN": 10000,
+  "B_PATH": 10000,
+  "B_POWER": 4000,
+  "B_SENS": 4000,
+  "bloque_sesiones": 20,
+  "bloque_dias": 30,
+  "bloque_unidades_potencia": 10,
+  "bloque_meses": 3,
+  "semilla": 20261202,
+  "umbrales_gate": {
+   "K1": [
+    2.797,
+    1.977
+   ],
+   "K2": [
+    3.183,
+    2.25
+   ]
+  },
+  "sesiones_nyse_por_ano": 252.0,
+  "sesiones_operables_cripto_por_ano": 229.18,
+  "sesiones_nyse_muestra_perpetuos": 1498,
+  "topes_binance_futuros": {
+   "majors": 1.5,
+   "alts": 1.0
+  },
+  "recorte_P4": 0.5
+ },
+ "procedencia": {
+  "data_root": "/home/user/harness/data",
+  "datos_de_mercado": {
+   "cfd_m15": {
+    "ruta": "raw/cfd/indices/nasdaq100/USATECHIDXUSD_M15.csv",
+    "sha256": "d6ba6a7ba074555213697f4077994325a1420ad6e069772b46ddf019791e2db3",
+    "fuente": "github.com/TheSnowGuru/Financial-Time-Series-Data-Features@5fa48d39fd20858d6591db25e6eeee5de45ce6fd indices/nasdaq100/USATECHIDXUSD_M15.csv (CFD US100 de Dukascopy)",
+    "uso": "C11 y C12_CFD"
+   },
+   "cfd_m5": {
+    "ruta": "raw/cfd/indices/nasdaq100/USATECHIDXUSD_M5.csv",
+    "sha256": "5335d8bfd9fce47d7fae8333919ca42def497435a6c7b840a0824388d5a04e18",
+    "fuente": "github.com/TheSnowGuru/Financial-Time-Series-Data-Features@5fa48d39fd20858d6591db25e6eeee5de45ce6fd indices/nasdaq100/USATECHIDXUSD_M5.csv",
+    "uso": "NO SE LEE: el ORB-5 sobre el CFD sería un ensayo nuevo (solo se anota que existe)"
+   },
+   "spy_1m": {
+    "ruta": "raw/spy/data/candles_1m.csv.gz",
+    "sha256": "371ed38b698322bd0119f2de34a984da524145b356c4dc8578dedc4db9406dc8",
+    "fuente": "github.com/prsdro/spy@36c18e584a32cd3b4f119a15ef786e3a023fdcb7 data/candles_1m.csv.gz",
+    "uso": "C2 y C12"
+   },
+   "qqq_1m": {
+    "ruta": "intraday/QQQ_1m.csv",
+    "sha256": "4a2931526ea75c6f44eb3bc7939ed0d6106f0bf7dda0075390c0c3439d0422e0",
+    "fuente": "github.com/ramires666/rtharb@3c95880f5b9977f84e042a4076b96669f2f8f895 data_cache/QQQ_1m.parquet, normalizado (DATOS_REGENERADOS.md)",
+    "uso": "C2_QQQ y C12_QQQ (sensibilidad)"
+   },
+   "btc_1d": {
+    "ruta": "futures/BTCUSDT_1d.csv",
+    "sha256": "c268e7bca56fd228b669f64b414a193e252d306c07dd285d558f15b0274e2283",
+    "fuente": "github.com/kbsingh1399/Backtesting_Data@735eb87ffafb5c431162d7fec0d9bb3bf88d6d47 (DATOS_REGENERADOS.md)",
+    "uso": "C0 (precio de BTC) y tamaño de H35 en BTC"
+   },
+   "eth_1d": {
+    "ruta": "futures/ETHUSDT_1d.csv",
+    "sha256": "d763bd0e3936c36ce0eed0e94101e3be42ca4d6096848771488f03502c571ba8",
+    "fuente": "github.com/kbsingh1399/Backtesting_Data@735eb87ffafb5c431162d7fec0d9bb3bf88d6d47 (DATOS_REGENERADOS.md)",
+    "uso": "tamaño de H35 en ETH y comprobación del tamaño aproximado"
+   },
+   "bnb_1d": {
+    "ruta": "futures/BNBUSDT_1d.csv",
+    "sha256": "54cf3758e06ddb456bf977c822ec63e2fa62852afabe24581b770e7260e1c27e",
+    "fuente": "github.com/kbsingh1399/Backtesting_Data@735eb87ffafb5c431162d7fec0d9bb3bf88d6d47 (DATOS_REGENERADOS.md)",
+    "uso": "tamaño de M1 en BNB"
+   },
+   "xrp_1d": {
+    "ruta": "futures/XRPUSDT_1d.csv",
+    "sha256": "ae225536282e4bbdba63c8a71cb4279c101397d94a25ca52d33f0ed4387acd46",
+    "fuente": "github.com/kbsingh1399/Backtesting_Data@735eb87ffafb5c431162d7fec0d9bb3bf88d6d47 (DATOS_REGENERADOS.md)",
+    "uso": "tamaño de M1 en XRP"
+   }
+  },
+  "entradas_del_repo": {
+   "docs/daytrade/research/11_cripto_pendientes/results/sessions_C13_C4b_ETHUSDT.csv": {
+    "sha256": "b86647b55f572fc84fff9fca993066fb9d5ff64a62f8dfcfe6a4d8f776b3afc6",
+    "ultimo_commit": "8d6d2f9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_C13_ETHUSDT.csv": {
+    "sha256": "da966c2f969fd3d5a7f9333da4f53d05b4e0945da986b5b4ff203676de2593ff",
+    "ultimo_commit": "8d6d2f9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_C4b_ETHUSDT.csv": {
+    "sha256": "4b88dc87aaed2fbf044efa72b17403ea900aee799299f2dad7932e76cb43e068",
+    "ultimo_commit": "8d6d2f9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_C13taker_ETHUSDT.csv": {
+    "sha256": "194b0ec6186d2165bb30c0b21662d94a29ee95022778b5d25c09171aa5de0efa",
+    "ultimo_commit": "8d6d2f9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_C4btaker_ETHUSDT.csv": {
+    "sha256": "a31aa873327b5b3de61df26ee64ff9acc4c1d30262f7535b1ce2fc12928f5771",
+    "ultimo_commit": "8d6d2f9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_M1_ETHUSDT.csv": {
+    "sha256": "5459fd2fcdcd7aa6249c5482d562670f5cf25b28eab4f1b2c3dbc61b8177b813",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_M1_BTCUSDT.csv": {
+    "sha256": "c47f08523ff54733dcb9b429aebe1bae444ed22fc15fc14f8e5f1a89d50b56d8",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_M1_BNBUSDT.csv": {
+    "sha256": "53186a02bd3ad01215dec6d3d589b920cabfd7b4c2d15b671ff03f5bd298c18f",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_M1_XRPUSDT.csv": {
+    "sha256": "69b1b33a8670b78f32bf809fe467175c05229a80a8b321434a0e7e814cf5fad1",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_ORB-DIR_BNBUSDT.csv": {
+    "sha256": "ed8826f125a103587c1e23c7decbe9341f75757e232d70e5cd8f7cfffc76f860",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_ORB-BRK_BNBUSDT.csv": {
+    "sha256": "63c7e97aebf1efbbf9ade537724fc3e0e15286eeac6bc29d56fe46dddea4d7c9",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_ORB-DIR_XRPUSDT.csv": {
+    "sha256": "eb546b1f808ab20fd9bed4b9f74f1d8298e0b03b5de69a39228387baee75f403",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_ORB-BRK_XRPUSDT.csv": {
+    "sha256": "081f060c330ebe8f339301b0d063efc57c22013ddf524aa27e337a36fe0e8f66",
+    "ultimo_commit": "19739e9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_H35_hold_ETHUSDT.csv": {
+    "sha256": "86a39bdc542c46193dd5c6cfaf620159250623a0b9e0a7804b6a346570b6236d",
+    "ultimo_commit": "7847f30"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/trades_H35_hold_BTCUSDT.csv": {
+    "sha256": "19e7f1993c962ac4671f61763046c6e424c50622be025977a51b2e9c2d3170bd",
+    "ultimo_commit": "7847f30"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/p1_c13_c4b.json": {
+    "sha256": "eff69f551c46a7b7a52a2a50b4d056d929a7143f38c59bf8073be1e139723f57",
+    "ultimo_commit": "8d6d2f9"
+   },
+   "docs/daytrade/research/11_cripto_pendientes/results/p3_h35_hold_winners.json": {
+    "sha256": "e9f17e526bb3dd9c0c2603ccacc6e3b8fbe782eb409a948c23f34ae27e0c3e22",
+    "ultimo_commit": "7847f30"
+   },
+   "docs/research/results/diagnostics/t3_spot_oos.csv": {
+    "sha256": "de499a31c32c047ed39e02c33c0e17a43c24eee1e234fbf37261d9bb5f046cb3",
+    "ultimo_commit": "0068f85"
+   },
+   "docs/daytrade/catalogo/verificacion/A/results/cfd_megacaps.json": {
+    "sha256": "b8834da5b55196471a87767c8ec91eaadc6563721c3e419b427feabda0ec7a5f",
+    "ultimo_commit": "dae7632"
+   },
+   "docs/daytrade/catalogo/verificacion/A/results/open_setups.json": {
+    "sha256": "08ec1792ee27eda68539446925f166784345fef3f93ff31fc9af9797e78c1bfa",
+    "ultimo_commit": "83991fc"
+   },
+   "docs/daytrade/catalogo/verificacion/A/verify_open_setups.py": {
+    "sha256": "de215ac031e6d7b1eaaf34cf649fa22e12b0ce8cf609410138fdfb1b43a98d60",
+    "ultimo_commit": "83991fc"
+   },
+   "docs/daytrade/catalogo/verificacion/A/verify_cfd_megacaps.py": {
+    "sha256": "c8ce0ab2624c52257dbd3b540431c90be68cd3366e4b32cea0a8c05a610866ae",
+    "ultimo_commit": "dae7632"
+   },
+   "tests/daytrade/aritmetica_daytrade.py": {
+    "sha256": "22baca2acaae1eb74db89fe6ad7389999ef1568cc5ed2e7b5a2083189a68c443",
+    "ultimo_commit": "67f5a5e"
+   },
+   "config/daytrade_risk.yml": {
+    "sha256": "3f1aa206ba05ff87a5308c5a93b9638637e89028e2a6956c7c42f97ddae006ae",
+    "ultimo_commit": "316edae"
+   }
+  }
+ },
+ "N_log": {
+  "N": 259.0,
+  "N_alto": 294.0,
+  "N_proyecto": 280.0,
+  "N_diario": 21.0,
+  "registros_trial": 233,
+  "fuente": "docs/daytrade/research/11_cripto_pendientes/trials_daytrade.py::n_for_dsr (cadenas de hash verificadas)"
+ },
+ "minimos": {
+  "eth_perp_usdt": {
+   "valor": 20.0,
+   "fuente": "VERIFICACION.md C20 (mínimo de ETHUSDT 20 USDT)",
+   "estado": "confirmado con matices"
+  },
+  "us100_001_lot_usd": {
+   "valor": 282.0,
+   "fuente": "VERIFICACION.md C21 (0.01 lotes ≈ 282 USD de nocional)",
+   "estado": "VERIFICAR: depende del broker, del contrato y del nivel del índice"
+  },
+  "t3_10_monedas_usd": {
+   "valor": 650.0,
+   "fuente": "VERIFICACION.md B36 (≈650 USD para pasos de 0.25 sobre el mínimo)",
+   "estado": "incierto"
+  },
+  "spot_usd": {
+   "valor": 5.0,
+   "fuente": "VERIFICACION.md C22 (mínimo de spot ~5 USD)",
+   "estado": "incierto"
+  }
+ },
+ "comprobaciones": {
+  "us100_contra_verificador_A": {
+   "C11": {
+    "R_bruto_medio": 0.1526,
+    "verificador_A": 0.1526,
+    "n": 1234,
+    "n_verificador_A": 1234
+   },
+   "C12_CFD": {
+    "R_bruto_medio": 0.1148,
+    "verificador_A": 0.1148,
+    "n": 1234,
+    "n_verificador_A": 1234
+   },
+   "C2": {
+    "R_bruto_medio": 0.1266,
+    "verificador_A": 0.1266,
+    "n": 3045,
+    "n_verificador_A": 3045
+   },
+   "C12": {
+    "R_bruto_medio": 0.1911,
+    "verificador_A": 0.1911,
+    "n": 2987,
+    "n_verificador_A": 2987
+   },
+   "C2_QQQ": {
+    "R_bruto_medio": 0.114,
+    "verificador_A": 0.114,
+    "n": 257,
+    "n_verificador_A": 257
+   },
+   "C12_QQQ": {
+    "R_bruto_medio": 0.1433,
+    "verificador_A": 0.1433,
+    "n": 256,
+    "n_verificador_A": 256
+   }
+  },
+  "tamano_aproximado_por_ATR_en_ETH": {
+   "operaciones": 1343,
+   "cociente_medio": 1.0013,
+   "cociente_p5_p95": [
+    0.9511,
+    1.0532
+   ]
+  }
+ },
+ "combinaciones": {
+  "C11": {
+   "id": "C11",
+   "nombre": "US100 · ORB-15 de ruptura solo con gap",
+   "plataforma": "MT5 (solo demo)",
+   "nivel": "✅ / C",
+   "plantilla": "mt5_us100_orb15_brk_gap",
+   "ensayo": "ORB_INDICE-22",
+   "unidad": "R por operación",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.2,
+    "tope_apalancamiento": 3.0,
+    "ida_y_vuelta_pb": 0.64
+   },
+   "ventana": [
+    "2013-09-04",
+    "2023-09-08"
+   ],
+   "operaciones": 1234,
+   "sesiones": 2514,
+   "operaciones_por_ano": 123.7,
+   "descomposicion": {
+    "riesgo_pct": 0.2,
+    "R_bruto_medio": 0.1526,
+    "R_neto_medio": 0.1358,
+    "stop_pb_p10_p50_p90": [
+     22.5,
+     43.7,
+     87.4
+    ],
+    "pct_operaciones_con_tope": 0.08,
+    "nocional_medio_x": 0.524,
+    "factor_tope_medio": 0.9998,
+    "rentabilidad_por_operacion_pct": 0.02721,
+    "pct_ano_reconstruido": 3.3657,
+    "pct_operaciones_que_F1_saltaria": 0.08
+   },
+   "rentabilidad": {
+    "n_sesiones": 2514,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 9.98,
+    "bloque": 20,
+    "media_pct_ano": 3.3657,
+    "ic95_pct_ano": [
+     1.3367,
+     5.4495
+    ],
+    "t_simple": 2.998,
+    "sharpe_anual": 0.949,
+    "sharpe_anual_ic95": [
+     0.394,
+     1.471
+    ],
+    "maxdd_historico_pct": 4.4402,
+    "un_ano_p5_p50_p95_pct": [
+     -2.0679,
+     3.3106,
+     9.2519
+    ],
+    "p_ano_negativo": 0.1595,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     2.4012,
+     4.769,
+     6.1094
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.0382,
+    "p_maxdd_1ano_ge_10pct": 0.0003,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      1.24,
+      5.6471
+     ],
+     "bloque_60": [
+      1.5505,
+      5.1973
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 2514,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 9.98,
+    "bloque": 20,
+    "media_pct_ano": 2.9507,
+    "ic95_pct_ano": [
+     0.8971,
+     5.0319
+    ],
+    "t_simple": 2.631,
+    "sharpe_anual": 0.833,
+    "sharpe_anual_ic95": [
+     0.266,
+     1.356
+    ],
+    "maxdd_historico_pct": 4.5388,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      0.7158,
+      5.2654
+     ],
+     "bloque_60": [
+      1.1587,
+      4.8217
+     ]
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 37,
+    "desde": "2020-09",
+    "hasta": "2023-09",
+    "combinacion_pct_ano": 3.2703,
+    "btc26_pct_ano": 13.7092,
+    "diferencia_pct_ano": -10.4389,
+    "ic95": [
+     -37.4621,
+     15.4419
+    ]
+   },
+   "ejecutable_por_capital": {
+    "100": 0.0008,
+    "1000": 0.8225,
+    "10000": 1.0
+   },
+   "potencia": {
+    "n_historico": 1234,
+    "unidades_por_ano": 123.69,
+    "media": 0.135791,
+    "desviacion": 1.59145,
+    "t_neto": 2.997,
+    "mu_sobre_sigma": 0.08533,
+    "N_usado": 259.0,
+    "bruto_media": 0.1526,
+    "bruto_t": 3.367,
+    "coste_medio": 0.016808,
+    "harvey_liu": {
+     "t": 3.367,
+     "p": 0.0007599764473382314,
+     "p_ajustado": 0.19683389986060196,
+     "t_ajustado": 1.2906,
+     "factor": 0.38331874773199875
+    },
+    "harvey_liu_N_alto": {
+     "t": 3.367,
+     "p": 0.0007599764473382314,
+     "p_ajustado": 0.22343307551744004,
+     "t_ajustado": 1.2174,
+     "factor": 0.36158570196928874
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 0.135791,
+      "mu_sobre_sigma": 0.08533,
+      "E_t_1a": 0.949,
+      "P_t_ge_2_1a": 0.1466,
+      "E_t_2a": 1.342,
+      "P_t_ge_2_2a": 0.2553,
+      "E_t_3a": 1.644,
+      "P_t_ge_2_3a": 0.3608,
+      "E_t_5a": 2.122,
+      "P_t_ge_2_5a": 0.5485,
+      "anos_E_t_2": 4.44,
+      "anos_80pct": 8.97,
+      "fecha_E_t_2_si_preregistro_hoy": "2031-05-12",
+      "fecha_80pct_si_preregistro_hoy": "2035-11-20",
+      "P_t_ge_2_1a_bootstrap": 0.0978,
+      "P_t_ge_2_2a_bootstrap": 0.2225,
+      "P_t_ge_2_3a_bootstrap": 0.338,
+      "P_t_ge_2_5a_bootstrap": 0.5537
+     },
+     "mitad_neto": {
+      "edge": 0.067896,
+      "mu_sobre_sigma": 0.04266,
+      "E_t_1a": 0.474,
+      "P_t_ge_2_1a": 0.0636,
+      "E_t_2a": 0.671,
+      "P_t_ge_2_2a": 0.0919,
+      "E_t_3a": 0.822,
+      "P_t_ge_2_3a": 0.1194,
+      "E_t_5a": 1.061,
+      "P_t_ge_2_5a": 0.1739,
+      "anos_E_t_2": 17.77,
+      "anos_80pct": 35.87,
+      "fecha_E_t_2_si_preregistro_hoy": "2044-09-07",
+      "fecha_80pct_si_preregistro_hoy": "2062-10-14",
+      "P_t_ge_2_1a_bootstrap": 0.0285,
+      "P_t_ge_2_2a_bootstrap": 0.0628,
+      "P_t_ge_2_3a_bootstrap": 0.0892,
+      "P_t_ge_2_5a_bootstrap": 0.1407
+     },
+     "harvey_liu": {
+      "edge": 0.041686,
+      "mu_sobre_sigma": 0.02619,
+      "E_t_1a": 0.291,
+      "P_t_ge_2_1a": 0.0438,
+      "E_t_2a": 0.412,
+      "P_t_ge_2_2a": 0.0561,
+      "E_t_3a": 0.505,
+      "P_t_ge_2_3a": 0.0674,
+      "E_t_5a": 0.651,
+      "P_t_ge_2_5a": 0.0887,
+      "anos_E_t_2": 47.13,
+      "anos_80pct": 95.15,
+      "fecha_E_t_2_si_preregistro_hoy": "2074-01-19",
+      "fecha_80pct_si_preregistro_hoy": "2122-01-25",
+      "P_t_ge_2_1a_bootstrap": 0.0152,
+      "P_t_ge_2_2a_bootstrap": 0.032,
+      "P_t_ge_2_3a_bootstrap": 0.0428,
+      "P_t_ge_2_5a_bootstrap": 0.0635
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": 0.059491,
+      "mu_sobre_sigma": 0.03738,
+      "E_t_1a": 0.416,
+      "P_t_ge_2_1a": 0.0566,
+      "E_t_2a": 0.588,
+      "P_t_ge_2_2a": 0.079,
+      "E_t_3a": 0.72,
+      "P_t_ge_2_3a": 0.1003,
+      "E_t_5a": 0.93,
+      "P_t_ge_2_5a": 0.1422,
+      "anos_E_t_2": 23.14,
+      "anos_80pct": 46.72,
+      "fecha_E_t_2_si_preregistro_hoy": "2050-01-22",
+      "fecha_80pct_si_preregistro_hoy": "2073-08-20",
+      "P_t_ge_2_1a_bootstrap": 0.0243,
+      "P_t_ge_2_2a_bootstrap": 0.0522,
+      "P_t_ge_2_3a_bootstrap": 0.073,
+      "P_t_ge_2_5a_bootstrap": 0.1145
+     },
+     "harvey_liu_N_alto": {
+      "edge": 0.038369,
+      "mu_sobre_sigma": 0.02411,
+      "E_t_1a": 0.268,
+      "P_t_ge_2_1a": 0.0416,
+      "E_t_2a": 0.379,
+      "P_t_ge_2_2a": 0.0525,
+      "E_t_3a": 0.464,
+      "P_t_ge_2_3a": 0.0623,
+      "E_t_5a": 0.6,
+      "P_t_ge_2_5a": 0.0807,
+      "anos_E_t_2": 55.63,
+      "anos_80pct": 112.3,
+      "fecha_E_t_2_si_preregistro_hoy": "2082-07-21",
+      "fecha_80pct_si_preregistro_hoy": "2139-03-24",
+      "P_t_ge_2_1a_bootstrap": 0.0138,
+      "P_t_ge_2_2a_bootstrap": 0.0297,
+      "P_t_ge_2_3a_bootstrap": 0.037,
+      "P_t_ge_2_5a_bootstrap": 0.0575
+     }
+    },
+    "gate_dos_miradas": {
+     "K1": {
+      "umbrales": [
+       2.797,
+       1.977
+      ],
+      "n_final": 1086.5,
+      "anos_primera_mirada": 4.39,
+      "anos_final": 8.78,
+      "fecha_primera_mirada_si_preregistro_hoy": "2031-04-24",
+      "fecha_final_si_preregistro_hoy": "2035-09-14",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.2096,
+       "total_sin_inutilidad": 0.8,
+       "total_con_inutilidad": 0.797
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0358,
+       "total_sin_inutilidad": 0.2872,
+       "total_con_inutilidad": 0.2849
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0144,
+       "total_sin_inutilidad": 0.1352,
+       "total_con_inutilidad": 0.1339
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0271,
+       "total_sin_inutilidad": 0.2312,
+       "total_con_inutilidad": 0.2292
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0127,
+       "total_sin_inutilidad": 0.1209,
+       "total_con_inutilidad": 0.1197
+      }
+     },
+     "K2": {
+      "umbrales": [
+       3.183,
+       2.25
+      ],
+      "n_final": 1310.6,
+      "anos_primera_mirada": 5.3,
+      "anos_final": 10.6,
+      "fecha_primera_mirada_si_preregistro_hoy": "2032-03-20",
+      "fecha_final_si_preregistro_hoy": "2037-07-07",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.1591,
+       "total_sin_inutilidad": 0.8,
+       "total_con_inutilidad": 0.7986
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0183,
+       "total_sin_inutilidad": 0.2416,
+       "total_con_inutilidad": 0.2406
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.006,
+       "total_sin_inutilidad": 0.0974,
+       "total_con_inutilidad": 0.0969
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.013,
+       "total_sin_inutilidad": 0.1862,
+       "total_con_inutilidad": 0.1853
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0052,
+       "total_sin_inutilidad": 0.0851,
+       "total_con_inutilidad": 0.0847
+      }
+     }
+    }
+   },
+   "conclusion": "MT5 es solo demo por ahora: sin dinero real. 80 % de potencia en 9.0 años con el edge histórico, 35.9 con la mitad y 95.2 con Harvey-Liu. Primera mirada del gate (K = 1) hacia 2031-04."
+  },
+  "C2": {
+   "id": "C2",
+   "nombre": "US100 · ORB-5 de ruptura solo con gap (serie de SPY)",
+   "plataforma": "MT5 (solo demo)",
+   "nivel": "✅ / C",
+   "plantilla": "mt5_us100_orb5_brk_gap",
+   "ensayo": "ORB_INDICE-02",
+   "unidad": "R por operación",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.2,
+    "tope_apalancamiento": 3.0,
+    "ida_y_vuelta_pb": 0.64
+   },
+   "ventana": [
+    "2001-01-02",
+    "2026-04-09"
+   ],
+   "operaciones": 3045,
+   "sesiones": 6331,
+   "operaciones_por_ano": 121.2,
+   "descomposicion": {
+    "riesgo_pct": 0.2,
+    "R_bruto_medio": 0.1266,
+    "R_neto_medio": 0.088,
+    "stop_pb_p10_p50_p90": [
+     9.8,
+     18.3,
+     39.0
+    ],
+    "pct_operaciones_con_tope": 1.18,
+    "nocional_medio_x": 1.198,
+    "factor_tope_medio": 0.9984,
+    "rentabilidad_por_operacion_pct": 0.01783,
+    "pct_ano_reconstruido": 2.1609,
+    "pct_operaciones_que_F1_saltaria": 0.92
+   },
+   "rentabilidad": {
+    "n_sesiones": 6331,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 25.12,
+    "bloque": 20,
+    "media_pct_ano": 2.1609,
+    "ic95_pct_ano": [
+     0.2303,
+     4.1595
+    ],
+    "t_simple": 2.111,
+    "sharpe_anual": 0.421,
+    "sharpe_anual_ic95": [
+     0.047,
+     0.779
+    ],
+    "maxdd_historico_pct": 16.7946,
+    "un_ano_p5_p50_p95_pct": [
+     -5.7687,
+     1.8046,
+     11.2895
+    ],
+    "p_ano_negativo": 0.3634,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     4.2594,
+     8.147,
+     10.0588
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.3475,
+    "p_maxdd_1ano_ge_10pct": 0.0106,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      0.197,
+      4.0585
+     ],
+     "bloque_60": [
+      0.1463,
+      4.2436
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 6331,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 25.12,
+    "bloque": 20,
+    "media_pct_ano": 1.2313,
+    "ic95_pct_ano": [
+     -0.6822,
+     3.2437
+    ],
+    "t_simple": 1.203,
+    "sharpe_anual": 0.24,
+    "sharpe_anual_ic95": [
+     -0.139,
+     0.606
+    ],
+    "maxdd_historico_pct": 19.4095,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.7883,
+      3.3355
+     ],
+     "bloque_60": [
+      -0.8032,
+      3.2334
+     ]
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 68,
+    "desde": "2020-09",
+    "hasta": "2026-04",
+    "combinacion_pct_ano": 5.4651,
+    "btc26_pct_ano": 13.7468,
+    "diferencia_pct_ano": -8.2817,
+    "ic95": [
+     -25.3155,
+     7.7879
+    ]
+   },
+   "ejecutable_por_capital": {
+    "100": 0.0171,
+    "1000": 0.9846,
+    "10000": 1.0
+   },
+   "potencia": {
+    "n_historico": 3045,
+    "unidades_por_ano": 121.2,
+    "media": 0.088047,
+    "desviacion": 2.331548,
+    "t_neto": 2.084,
+    "mu_sobre_sigma": 0.03776,
+    "N_usado": 259.0,
+    "bruto_media": 0.126604,
+    "bruto_t": 2.997,
+    "coste_medio": 0.038557,
+    "harvey_liu": {
+     "t": 2.997,
+     "p": 0.00272612132485397,
+     "p_ajustado": 0.7060654231371782,
+     "t_ajustado": 0.3771,
+     "factor": 0.12583922156150512
+    },
+    "harvey_liu_N_alto": {
+     "t": 2.997,
+     "p": 0.00272612132485397,
+     "p_ajustado": 0.8014796695070672,
+     "t_ajustado": 0.2514,
+     "factor": 0.08389355227759301
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 0.088047,
+      "mu_sobre_sigma": 0.03776,
+      "E_t_1a": 0.416,
+      "P_t_ge_2_1a": 0.0566,
+      "E_t_2a": 0.588,
+      "P_t_ge_2_2a": 0.079,
+      "E_t_3a": 0.72,
+      "P_t_ge_2_3a": 0.1003,
+      "E_t_5a": 0.93,
+      "P_t_ge_2_5a": 0.1422,
+      "anos_E_t_2": 23.14,
+      "anos_80pct": 46.72,
+      "fecha_E_t_2_si_preregistro_hoy": "2050-01-23",
+      "fecha_80pct_si_preregistro_hoy": "2073-08-20",
+      "P_t_ge_2_1a_bootstrap": 0.0307,
+      "P_t_ge_2_2a_bootstrap": 0.0483,
+      "P_t_ge_2_3a_bootstrap": 0.0752,
+      "P_t_ge_2_5a_bootstrap": 0.1263
+     },
+     "mitad_neto": {
+      "edge": 0.044024,
+      "mu_sobre_sigma": 0.01888,
+      "E_t_1a": 0.208,
+      "P_t_ge_2_1a": 0.0366,
+      "E_t_2a": 0.294,
+      "P_t_ge_2_2a": 0.044,
+      "E_t_3a": 0.36,
+      "P_t_ge_2_3a": 0.0505,
+      "E_t_5a": 0.465,
+      "P_t_ge_2_5a": 0.0624,
+      "anos_E_t_2": 92.57,
+      "anos_80pct": 186.87,
+      "fecha_E_t_2_si_preregistro_hoy": "2119-06-29",
+      "fecha_80pct_si_preregistro_hoy": "2213-10-17",
+      "P_t_ge_2_1a_bootstrap": 0.0165,
+      "P_t_ge_2_2a_bootstrap": 0.0275,
+      "P_t_ge_2_3a_bootstrap": 0.0323,
+      "P_t_ge_2_5a_bootstrap": 0.047
+     },
+     "harvey_liu": {
+      "edge": -0.022625,
+      "mu_sobre_sigma": -0.0097,
+      "E_t_1a": -0.107,
+      "P_t_ge_2_1a": 0.0176,
+      "E_t_2a": -0.151,
+      "P_t_ge_2_2a": 0.0157,
+      "E_t_3a": -0.185,
+      "P_t_ge_2_3a": 0.0144,
+      "E_t_5a": -0.239,
+      "P_t_ge_2_5a": 0.0126,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0055,
+      "P_t_ge_2_2a_bootstrap": 0.0103,
+      "P_t_ge_2_3a_bootstrap": 0.0095,
+      "P_t_ge_2_5a_bootstrap": 0.007
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": 0.024745,
+      "mu_sobre_sigma": 0.01061,
+      "E_t_1a": 0.117,
+      "P_t_ge_2_1a": 0.0298,
+      "E_t_2a": 0.165,
+      "P_t_ge_2_2a": 0.0333,
+      "E_t_3a": 0.202,
+      "P_t_ge_2_3a": 0.0361,
+      "E_t_5a": 0.261,
+      "P_t_ge_2_5a": 0.041,
+      "anos_E_t_2": 292.99,
+      "anos_80pct": 591.47,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0123,
+      "P_t_ge_2_2a_bootstrap": 0.0195,
+      "P_t_ge_2_3a_bootstrap": 0.0222,
+      "P_t_ge_2_5a_bootstrap": 0.029
+     },
+     "harvey_liu_N_alto": {
+      "edge": -0.027936,
+      "mu_sobre_sigma": -0.01198,
+      "E_t_1a": -0.132,
+      "P_t_ge_2_1a": 0.0165,
+      "E_t_2a": -0.187,
+      "P_t_ge_2_2a": 0.0144,
+      "E_t_3a": -0.228,
+      "P_t_ge_2_3a": 0.0129,
+      "E_t_5a": -0.295,
+      "P_t_ge_2_5a": 0.0109,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0047,
+      "P_t_ge_2_2a_bootstrap": 0.0092,
+      "P_t_ge_2_3a_bootstrap": 0.0088,
+      "P_t_ge_2_5a_bootstrap": 0.0047
+     }
+    },
+    "gate_dos_miradas": {
+     "K1": {
+      "umbrales": [
+       2.797,
+       1.977
+      ],
+      "n_final": 5546.7,
+      "anos_primera_mirada": 22.88,
+      "anos_final": 45.76,
+      "fecha_primera_mirada_si_preregistro_hoy": "2049-10-20",
+      "fecha_final_si_preregistro_hoy": "2072-09-06",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.2096,
+       "total_sin_inutilidad": 0.7999,
+       "total_con_inutilidad": 0.7969
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0358,
+       "total_sin_inutilidad": 0.2872,
+       "total_con_inutilidad": 0.2849
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0005,
+       "total_sin_inutilidad": 0.0037,
+       "total_con_inutilidad": 0.0037
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0126,
+       "total_sin_inutilidad": 0.12,
+       "total_con_inutilidad": 0.1188
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0003,
+       "total_sin_inutilidad": 0.0023,
+       "total_con_inutilidad": 0.0022
+      }
+     },
+     "K2": {
+      "umbrales": [
+       3.183,
+       2.25
+      ],
+      "n_final": 6690.8,
+      "anos_primera_mirada": 27.6,
+      "anos_final": 55.2,
+      "fecha_primera_mirada_si_preregistro_hoy": "2054-07-09",
+      "fecha_final_si_preregistro_hoy": "2082-02-14",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.159,
+       "total_sin_inutilidad": 0.7999,
+       "total_con_inutilidad": 0.7985
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0183,
+       "total_sin_inutilidad": 0.2416,
+       "total_con_inutilidad": 0.2405
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0001,
+       "total_sin_inutilidad": 0.0012,
+       "total_con_inutilidad": 0.0012
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0051,
+       "total_sin_inutilidad": 0.0843,
+       "total_con_inutilidad": 0.0839
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0001,
+       "total_sin_inutilidad": 0.0007,
+       "total_con_inutilidad": 0.0006
+      }
+     }
+    }
+   },
+   "conclusion": "MT5 es solo demo por ahora: sin dinero real. Más de 15 años al 80 % incluso con el edge histórico (46.7). Primera mirada del gate (K = 1) hacia 2049-10."
+  },
+  "C12": {
+   "id": "C12",
+   "nombre": "US100 · ORB-5 de dirección solo con gap (serie de SPY)",
+   "plataforma": "MT5 (solo demo)",
+   "nivel": "⚠️ / C",
+   "plantilla": "mt5_us100_orb5_dir_gap",
+   "ensayo": "ORB_INDICE-07",
+   "unidad": "R por operación",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.18,
+    "tope_apalancamiento": 3.0,
+    "ida_y_vuelta_pb": 0.64
+   },
+   "ventana": [
+    "2001-01-02",
+    "2026-04-09"
+   ],
+   "operaciones": 2987,
+   "sesiones": 6331,
+   "operaciones_por_ano": 118.9,
+   "descomposicion": {
+    "riesgo_pct": 0.18,
+    "R_bruto_medio": 0.1911,
+    "R_neto_medio": 0.1312,
+    "stop_pb_p10_p50_p90": [
+     6.0,
+     13.5,
+     30.9
+    ],
+    "pct_operaciones_con_tope": 10.01,
+    "nocional_medio_x": 1.508,
+    "factor_tope_medio": 0.9724,
+    "rentabilidad_por_operacion_pct": 0.02395,
+    "pct_ano_reconstruido": 2.8475,
+    "pct_operaciones_que_F1_saltaria": 11.62
+   },
+   "rentabilidad": {
+    "n_sesiones": 6331,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 25.12,
+    "bloque": 20,
+    "media_pct_ano": 2.8475,
+    "ic95_pct_ano": [
+     0.7517,
+     5.0367
+    ],
+    "t_simple": 2.579,
+    "sharpe_anual": 0.514,
+    "sharpe_anual_ic95": [
+     0.145,
+     0.861
+    ],
+    "maxdd_historico_pct": 13.7626,
+    "un_ano_p5_p50_p95_pct": [
+     -5.6467,
+     2.4843,
+     12.4911
+    ],
+    "p_ano_negativo": 0.3184,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     4.2311,
+     8.1214,
+     10.0996
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.3407,
+    "p_maxdd_1ano_ge_10pct": 0.0113,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      0.7005,
+      5.023
+     ],
+     "bloque_60": [
+      0.7983,
+      4.9976
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 6331,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 25.12,
+    "bloque": 20,
+    "media_pct_ano": 1.6998,
+    "ic95_pct_ano": [
+     -0.4213,
+     3.8444
+    ],
+    "t_simple": 1.539,
+    "sharpe_anual": 0.307,
+    "sharpe_anual_ic95": [
+     -0.081,
+     0.661
+    ],
+    "maxdd_historico_pct": 17.1231,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.3563,
+      3.8761
+     ],
+     "bloque_60": [
+      -0.3356,
+      3.8475
+     ]
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 68,
+    "desde": "2020-09",
+    "hasta": "2026-04",
+    "combinacion_pct_ano": 3.6917,
+    "btc26_pct_ano": 13.7468,
+    "diferencia_pct_ano": -10.0551,
+    "ic95": [
+     -28.1478,
+     6.1745
+    ]
+   },
+   "ejecutable_por_capital": {
+    "100": 0.1152,
+    "1000": 0.9879,
+    "10000": 1.0
+   },
+   "potencia": {
+    "n_historico": 2987,
+    "unidades_por_ano": 118.89,
+    "media": 0.131182,
+    "desviacion": 3.012336,
+    "t_neto": 2.38,
+    "mu_sobre_sigma": 0.04355,
+    "N_usado": 259.0,
+    "bruto_media": 0.191136,
+    "bruto_t": 3.47,
+    "coste_medio": 0.059954,
+    "harvey_liu": {
+     "t": 3.4697,
+     "p": 0.0005210175060015394,
+     "p_ajustado": 0.1349435340543987,
+     "t_ajustado": 1.4949,
+     "factor": 0.43083942285067733
+    },
+    "harvey_liu_N_alto": {
+     "t": 3.4697,
+     "p": 0.0005210175060015394,
+     "p_ajustado": 0.1531791467644526,
+     "t_ajustado": 1.4284,
+     "factor": 0.4116744760174296
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 0.131182,
+      "mu_sobre_sigma": 0.04355,
+      "E_t_1a": 0.475,
+      "P_t_ge_2_1a": 0.0636,
+      "E_t_2a": 0.672,
+      "P_t_ge_2_2a": 0.092,
+      "E_t_3a": 0.822,
+      "P_t_ge_2_3a": 0.1195,
+      "E_t_5a": 1.062,
+      "P_t_ge_2_5a": 0.1741,
+      "anos_E_t_2": 17.74,
+      "anos_80pct": 35.81,
+      "fecha_E_t_2_si_preregistro_hoy": "2044-08-29",
+      "fecha_80pct_si_preregistro_hoy": "2062-09-24",
+      "P_t_ge_2_1a_bootstrap": 0.0272,
+      "P_t_ge_2_2a_bootstrap": 0.0563,
+      "P_t_ge_2_3a_bootstrap": 0.0737,
+      "P_t_ge_2_5a_bootstrap": 0.1385
+     },
+     "mitad_neto": {
+      "edge": 0.065591,
+      "mu_sobre_sigma": 0.02177,
+      "E_t_1a": 0.237,
+      "P_t_ge_2_1a": 0.039,
+      "E_t_2a": 0.336,
+      "P_t_ge_2_2a": 0.048,
+      "E_t_3a": 0.411,
+      "P_t_ge_2_3a": 0.0561,
+      "E_t_5a": 0.531,
+      "P_t_ge_2_5a": 0.0709,
+      "anos_E_t_2": 70.96,
+      "anos_80pct": 143.25,
+      "fecha_E_t_2_si_preregistro_hoy": "2097-11-17",
+      "fecha_80pct_si_preregistro_hoy": "2170-03-03",
+      "P_t_ge_2_1a_bootstrap": 0.015,
+      "P_t_ge_2_2a_bootstrap": 0.0278,
+      "P_t_ge_2_3a_bootstrap": 0.0312,
+      "P_t_ge_2_5a_bootstrap": 0.0495
+     },
+     "harvey_liu": {
+      "edge": 0.022395,
+      "mu_sobre_sigma": 0.00743,
+      "E_t_1a": 0.081,
+      "P_t_ge_2_1a": 0.0275,
+      "E_t_2a": 0.115,
+      "P_t_ge_2_2a": 0.0297,
+      "E_t_3a": 0.14,
+      "P_t_ge_2_3a": 0.0315,
+      "E_t_5a": 0.181,
+      "P_t_ge_2_5a": 0.0345,
+      "anos_E_t_2": 608.68,
+      "anos_80pct": 1228.75,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0088,
+      "P_t_ge_2_2a_bootstrap": 0.0175,
+      "P_t_ge_2_3a_bootstrap": 0.0168,
+      "P_t_ge_2_5a_bootstrap": 0.0208
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": 0.035614,
+      "mu_sobre_sigma": 0.01182,
+      "E_t_1a": 0.129,
+      "P_t_ge_2_1a": 0.0307,
+      "E_t_2a": 0.182,
+      "P_t_ge_2_2a": 0.0346,
+      "E_t_3a": 0.223,
+      "P_t_ge_2_3a": 0.0378,
+      "E_t_5a": 0.288,
+      "P_t_ge_2_5a": 0.0435,
+      "anos_E_t_2": 240.69,
+      "anos_80pct": 485.88,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0115,
+      "P_t_ge_2_2a_bootstrap": 0.021,
+      "P_t_ge_2_3a_bootstrap": 0.0198,
+      "P_t_ge_2_5a_bootstrap": 0.0267
+     },
+     "harvey_liu_N_alto": {
+      "edge": 0.018732,
+      "mu_sobre_sigma": 0.00622,
+      "E_t_1a": 0.068,
+      "P_t_ge_2_1a": 0.0267,
+      "E_t_2a": 0.096,
+      "P_t_ge_2_2a": 0.0284,
+      "E_t_3a": 0.117,
+      "P_t_ge_2_3a": 0.0299,
+      "E_t_5a": 0.152,
+      "P_t_ge_2_5a": 0.0323,
+      "anos_E_t_2": 870.01,
+      "anos_80pct": 1756.3,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0085,
+      "P_t_ge_2_2a_bootstrap": 0.0163,
+      "P_t_ge_2_3a_bootstrap": 0.0158,
+      "P_t_ge_2_5a_bootstrap": 0.0198
+     }
+    },
+    "gate_dos_miradas": {
+     "K1": {
+      "umbrales": [
+       2.797,
+       1.977
+      ],
+      "n_final": 4170.9,
+      "anos_primera_mirada": 17.54,
+      "anos_final": 35.08,
+      "fecha_primera_mirada_si_preregistro_hoy": "2044-06-17",
+      "fecha_final_si_preregistro_hoy": "2061-12-31",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.2096,
+       "total_sin_inutilidad": 0.8,
+       "total_con_inutilidad": 0.797
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0357,
+       "total_sin_inutilidad": 0.2872,
+       "total_con_inutilidad": 0.2848
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.007,
+       "total_sin_inutilidad": 0.069,
+       "total_con_inutilidad": 0.0682
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.012,
+       "total_sin_inutilidad": 0.1148,
+       "total_con_inutilidad": 0.1136
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.006,
+       "total_sin_inutilidad": 0.0592,
+       "total_con_inutilidad": 0.0586
+      }
+     },
+     "K2": {
+      "umbrales": [
+       3.183,
+       2.25
+      ],
+      "n_final": 5031.2,
+      "anos_primera_mirada": 21.16,
+      "anos_final": 42.32,
+      "fecha_primera_mirada_si_preregistro_hoy": "2048-01-29",
+      "fecha_final_si_preregistro_hoy": "2069-03-27",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.1591,
+       "total_sin_inutilidad": 0.8,
+       "total_con_inutilidad": 0.7986
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0183,
+       "total_sin_inutilidad": 0.2415,
+       "total_con_inutilidad": 0.2405
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0025,
+       "total_sin_inutilidad": 0.043,
+       "total_con_inutilidad": 0.0428
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0048,
+       "total_sin_inutilidad": 0.0799,
+       "total_con_inutilidad": 0.0795
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.002,
+       "total_sin_inutilidad": 0.0358,
+       "total_con_inutilidad": 0.0356
+      }
+     }
+    }
+   },
+   "conclusion": "MT5 es solo demo por ahora: sin dinero real. Más de 15 años al 80 % incluso con el edge histórico (35.8). Primera mirada del gate (K = 1) hacia 2044-06."
+  },
+  "C12_CFD": {
+   "id": "C12_CFD",
+   "nombre": "C12, réplica en el CFD (ORB-15 de dirección con gap)",
+   "plataforma": "MT5 (solo demo)",
+   "nivel": "⚠️ / C",
+   "plantilla": "mt5_us100_orb5_dir_gap",
+   "ensayo": "ORB_INDICE-26",
+   "unidad": "R por operación",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.18,
+    "tope_apalancamiento": 3.0,
+    "ida_y_vuelta_pb": 0.64
+   },
+   "ventana": [
+    "2013-09-04",
+    "2023-09-08"
+   ],
+   "operaciones": 1234,
+   "sesiones": 2514,
+   "operaciones_por_ano": 123.7,
+   "descomposicion": {
+    "riesgo_pct": 0.18,
+    "R_bruto_medio": 0.1148,
+    "R_neto_medio": 0.0869,
+    "stop_pb_p10_p50_p90": [
+     13.1,
+     32.5,
+     72.7
+    ],
+    "pct_operaciones_con_tope": 1.54,
+    "nocional_medio_x": 0.724,
+    "factor_tope_medio": 0.9955,
+    "rentabilidad_por_operacion_pct": 0.01627,
+    "pct_ano_reconstruido": 2.0124,
+    "pct_operaciones_que_F1_saltaria": 1.86
+   },
+   "rentabilidad": {
+    "n_sesiones": 2514,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 9.98,
+    "bloque": 20,
+    "media_pct_ano": 2.0124,
+    "ic95_pct_ano": [
+     -0.2493,
+     4.3941
+    ],
+    "t_simple": 1.621,
+    "sharpe_anual": 0.513,
+    "sharpe_anual_ic95": [
+     -0.068,
+     1.042
+    ],
+    "maxdd_historico_pct": 7.6238,
+    "un_ano_p5_p50_p95_pct": [
+     -3.9596,
+     1.7542,
+     8.6138
+    ],
+    "p_ano_negativo": 0.3175,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     3.0228,
+     5.8753,
+     7.3998
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.1102,
+    "p_maxdd_1ano_ge_10pct": 0.0002,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.4464,
+      4.501
+     ],
+     "bloque_60": [
+      -0.1347,
+      4.1854
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 2514,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 9.98,
+    "bloque": 20,
+    "media_pct_ano": 1.4393,
+    "ic95_pct_ano": [
+     -0.827,
+     3.8376
+    ],
+    "t_simple": 1.16,
+    "sharpe_anual": 0.367,
+    "sharpe_anual_ic95": [
+     -0.226,
+     0.91
+    ],
+    "maxdd_historico_pct": 9.2135,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.9178,
+      3.9202
+     ],
+     "bloque_60": [
+      -0.6277,
+      3.5588
+     ]
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 37,
+    "desde": "2020-09",
+    "hasta": "2023-09",
+    "combinacion_pct_ano": 1.0251,
+    "btc26_pct_ano": 13.7092,
+    "diferencia_pct_ano": -12.6841,
+    "ic95": [
+     -40.8732,
+     13.146
+    ]
+   },
+   "ejecutable_por_capital": {
+    "100": 0.0186,
+    "1000": 0.8525,
+    "10000": 1.0
+   },
+   "potencia": {
+    "n_historico": 1234,
+    "unidades_por_ano": 123.69,
+    "media": 0.086924,
+    "desviacion": 1.976164,
+    "t_neto": 1.545,
+    "mu_sobre_sigma": 0.04399,
+    "N_usado": 259.0,
+    "bruto_media": 0.114809,
+    "bruto_t": 2.043,
+    "coste_medio": 0.027885,
+    "harvey_liu": {
+     "t": 2.0427,
+     "p": 0.041084015371208475,
+     "p_ajustado": 1.0,
+     "t_ajustado": 0.0,
+     "factor": 0.0
+    },
+    "harvey_liu_N_alto": {
+     "t": 2.0427,
+     "p": 0.041084015371208475,
+     "p_ajustado": 1.0,
+     "t_ajustado": 0.0,
+     "factor": 0.0
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 0.086924,
+      "mu_sobre_sigma": 0.04399,
+      "E_t_1a": 0.489,
+      "P_t_ge_2_1a": 0.0654,
+      "E_t_2a": 0.692,
+      "P_t_ge_2_2a": 0.0954,
+      "E_t_3a": 0.847,
+      "P_t_ge_2_3a": 0.1245,
+      "E_t_5a": 1.094,
+      "P_t_ge_2_5a": 0.1824,
+      "anos_E_t_2": 16.71,
+      "anos_80pct": 33.74,
+      "fecha_E_t_2_si_preregistro_hoy": "2043-08-20",
+      "fecha_80pct_si_preregistro_hoy": "2060-08-29",
+      "P_t_ge_2_1a_bootstrap": 0.0267,
+      "P_t_ge_2_2a_bootstrap": 0.0602,
+      "P_t_ge_2_3a_bootstrap": 0.0882,
+      "P_t_ge_2_5a_bootstrap": 0.147
+     },
+     "mitad_neto": {
+      "edge": 0.043462,
+      "mu_sobre_sigma": 0.02199,
+      "E_t_1a": 0.245,
+      "P_t_ge_2_1a": 0.0396,
+      "E_t_2a": 0.346,
+      "P_t_ge_2_2a": 0.0491,
+      "E_t_3a": 0.424,
+      "P_t_ge_2_3a": 0.0575,
+      "E_t_5a": 0.547,
+      "P_t_ge_2_5a": 0.0731,
+      "anos_E_t_2": 66.86,
+      "anos_80pct": 134.96,
+      "fecha_E_t_2_si_preregistro_hoy": "2093-10-10",
+      "fecha_80pct_si_preregistro_hoy": "2161-11-19",
+      "P_t_ge_2_1a_bootstrap": 0.0143,
+      "P_t_ge_2_2a_bootstrap": 0.0257,
+      "P_t_ge_2_3a_bootstrap": 0.0335,
+      "P_t_ge_2_5a_bootstrap": 0.0532
+     },
+     "harvey_liu": {
+      "edge": -0.027885,
+      "mu_sobre_sigma": -0.01411,
+      "E_t_1a": -0.157,
+      "P_t_ge_2_1a": 0.0155,
+      "E_t_2a": -0.222,
+      "P_t_ge_2_2a": 0.0131,
+      "E_t_3a": -0.272,
+      "P_t_ge_2_3a": 0.0115,
+      "E_t_5a": -0.351,
+      "P_t_ge_2_5a": 0.0094,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0027,
+      "P_t_ge_2_2a_bootstrap": 0.0043,
+      "P_t_ge_2_3a_bootstrap": 0.005,
+      "P_t_ge_2_5a_bootstrap": 0.0055
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": 0.029519,
+      "mu_sobre_sigma": 0.01494,
+      "E_t_1a": 0.166,
+      "P_t_ge_2_1a": 0.0333,
+      "E_t_2a": 0.235,
+      "P_t_ge_2_2a": 0.0388,
+      "E_t_3a": 0.288,
+      "P_t_ge_2_3a": 0.0434,
+      "E_t_5a": 0.371,
+      "P_t_ge_2_5a": 0.0517,
+      "anos_E_t_2": 144.92,
+      "anos_80pct": 292.56,
+      "fecha_E_t_2_si_preregistro_hoy": "2171-11-05",
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0112,
+      "P_t_ge_2_2a_bootstrap": 0.0195,
+      "P_t_ge_2_3a_bootstrap": 0.0243,
+      "P_t_ge_2_5a_bootstrap": 0.0325
+     },
+     "harvey_liu_N_alto": {
+      "edge": -0.027885,
+      "mu_sobre_sigma": -0.01411,
+      "E_t_1a": -0.157,
+      "P_t_ge_2_1a": 0.0155,
+      "E_t_2a": -0.222,
+      "P_t_ge_2_2a": 0.0131,
+      "E_t_3a": -0.272,
+      "P_t_ge_2_3a": 0.0115,
+      "E_t_5a": -0.351,
+      "P_t_ge_2_5a": 0.0094,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0027,
+      "P_t_ge_2_2a_bootstrap": 0.0043,
+      "P_t_ge_2_3a_bootstrap": 0.005,
+      "P_t_ge_2_5a_bootstrap": 0.0055
+     }
+    },
+    "gate_dos_miradas": {
+     "K1": {
+      "umbrales": [
+       2.797,
+       1.977
+      ],
+      "n_final": 4088.3,
+      "anos_primera_mirada": 16.53,
+      "anos_final": 33.05,
+      "fecha_primera_mirada_si_preregistro_hoy": "2043-06-12",
+      "fecha_final_si_preregistro_hoy": "2059-12-21",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.2097,
+       "total_sin_inutilidad": 0.8001,
+       "total_con_inutilidad": 0.797
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0357,
+       "total_sin_inutilidad": 0.2872,
+       "total_con_inutilidad": 0.2848
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0003,
+       "total_sin_inutilidad": 0.0022,
+       "total_con_inutilidad": 0.0022
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.017,
+       "total_sin_inutilidad": 0.1561,
+       "total_con_inutilidad": 0.1546
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0003,
+       "total_sin_inutilidad": 0.0022,
+       "total_con_inutilidad": 0.0022
+      }
+     },
+     "K2": {
+      "umbrales": [
+       3.183,
+       2.25
+      ],
+      "n_final": 4931.6,
+      "anos_primera_mirada": 19.93,
+      "anos_final": 39.87,
+      "fecha_primera_mirada_si_preregistro_hoy": "2046-11-08",
+      "fecha_final_si_preregistro_hoy": "2066-10-15",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.1591,
+       "total_sin_inutilidad": 0.8001,
+       "total_con_inutilidad": 0.7987
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0183,
+       "total_sin_inutilidad": 0.2415,
+       "total_con_inutilidad": 0.2405
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0001,
+       "total_sin_inutilidad": 0.0006,
+       "total_con_inutilidad": 0.0006
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0073,
+       "total_sin_inutilidad": 0.1159,
+       "total_con_inutilidad": 0.1154
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0001,
+       "total_sin_inutilidad": 0.0006,
+       "total_con_inutilidad": 0.0006
+      }
+     }
+    }
+   },
+   "conclusion": "MT5 es solo demo por ahora: sin dinero real. Más de 15 años al 80 % incluso con el edge histórico (33.7). Primera mirada del gate (K = 1) hacia 2043-06."
+  },
+  "C2_QQQ": {
+   "id": "C2_QQQ",
+   "nombre": "C2 en QQQ 2024-26 (sensibilidad)",
+   "plataforma": "MT5 (solo demo)",
+   "nivel": "✅ / C",
+   "plantilla": "mt5_us100_orb5_brk_gap",
+   "ensayo": "ORB_INDICE-12",
+   "unidad": "R por operación",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.2,
+    "tope_apalancamiento": 3.0,
+    "ida_y_vuelta_pb": 0.64
+   },
+   "ventana": [
+    "2024-08-22",
+    "2026-08-21"
+   ],
+   "operaciones": 257,
+   "sesiones": 501,
+   "operaciones_por_ano": 129.3,
+   "descomposicion": {
+    "riesgo_pct": 0.2,
+    "R_bruto_medio": 0.114,
+    "R_neto_medio": 0.0922,
+    "stop_pb_p10_p50_p90": [
+     18.3,
+     33.0,
+     53.6
+    ],
+    "pct_operaciones_con_tope": 0.0,
+    "nocional_medio_x": 0.68,
+    "factor_tope_medio": 1.0,
+    "rentabilidad_por_operacion_pct": 0.01845,
+    "pct_ano_reconstruido": 2.3844,
+    "pct_operaciones_que_F1_saltaria": 0.0
+   },
+   "rentabilidad": {
+    "n_sesiones": 501,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 1.99,
+    "bloque": 20,
+    "media_pct_ano": 2.3844,
+    "ic95_pct_ano": [
+     -2.3053,
+     7.2079
+    ],
+    "t_simple": 0.83,
+    "sharpe_anual": 0.589,
+    "sharpe_anual_ic95": [
+     -0.618,
+     1.661
+    ],
+    "maxdd_historico_pct": 3.1477,
+    "un_ano_p5_p50_p95_pct": [
+     -3.1342,
+     2.2531,
+     8.3249
+    ],
+    "p_ano_negativo": 0.2519,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     2.9831,
+     5.55,
+     6.9038
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.0867,
+    "p_maxdd_1ano_ge_10pct": 0.0,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -3.1299,
+      8.1316
+     ],
+     "bloque_60": [
+      -1.1799,
+      5.9611
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 501,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 1.99,
+    "bloque": 20,
+    "media_pct_ano": 1.8219,
+    "ic95_pct_ano": [
+     -2.886,
+     6.5154
+    ],
+    "t_simple": 0.635,
+    "sharpe_anual": 0.45,
+    "sharpe_anual_ic95": [
+     -0.787,
+     1.516
+    ],
+    "maxdd_historico_pct": 3.385,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -3.4874,
+      7.6507
+     ],
+     "bloque_60": [
+      -1.7887,
+      5.5136
+     ]
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 25,
+    "desde": "2024-08",
+    "hasta": "2026-08",
+    "combinacion_pct_ano": 2.2465,
+    "btc26_pct_ano": 5.1993,
+    "diferencia_pct_ano": -2.9528,
+    "ic95": [
+     -18.8283,
+     12.1754
+    ]
+   },
+   "ejecutable_por_capital": {
+    "100": 0.0,
+    "1000": 0.9728,
+    "10000": 1.0
+   },
+   "conclusion": "MT5 es solo demo por ahora: sin dinero real. Sin potencia calculada."
+  },
+  "C12_QQQ": {
+   "id": "C12_QQQ",
+   "nombre": "C12 en QQQ 2024-26 (sensibilidad)",
+   "plataforma": "MT5 (solo demo)",
+   "nivel": "⚠️ / C",
+   "plantilla": "mt5_us100_orb5_dir_gap",
+   "ensayo": "ORB_INDICE-17",
+   "unidad": "R por operación",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.18,
+    "tope_apalancamiento": 3.0,
+    "ida_y_vuelta_pb": 0.64
+   },
+   "ventana": [
+    "2024-08-22",
+    "2026-08-21"
+   ],
+   "operaciones": 256,
+   "sesiones": 501,
+   "operaciones_por_ano": 128.8,
+   "descomposicion": {
+    "riesgo_pct": 0.18,
+    "R_bruto_medio": 0.1433,
+    "R_neto_medio": 0.1108,
+    "stop_pb_p10_p50_p90": [
+     10.7,
+     25.3,
+     47.2
+    ],
+    "pct_operaciones_con_tope": 1.56,
+    "nocional_medio_x": 0.895,
+    "factor_tope_medio": 0.9957,
+    "rentabilidad_por_operacion_pct": 0.02085,
+    "pct_ano_reconstruido": 2.6847,
+    "pct_operaciones_que_F1_saltaria": 1.56
+   },
+   "rentabilidad": {
+    "n_sesiones": 501,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 1.99,
+    "bloque": 20,
+    "media_pct_ano": 2.6847,
+    "ic95_pct_ano": [
+     -2.499,
+     8.126
+    ],
+    "t_simple": 0.873,
+    "sharpe_anual": 0.62,
+    "sharpe_anual_ic95": [
+     -0.685,
+     1.655
+    ],
+    "maxdd_historico_pct": 3.7264,
+    "un_ano_p5_p50_p95_pct": [
+     -3.485,
+     2.5125,
+     9.6515
+    ],
+    "p_ano_negativo": 0.2621,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     3.0347,
+     5.8284,
+     7.2962
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.1034,
+    "p_maxdd_1ano_ge_10pct": 0.0002,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -3.0442,
+      8.7633
+     ],
+     "bloque_60": [
+      -2.3103,
+      7.9468
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 501,
+    "sesiones_por_ano": 252.0,
+    "anos_de_muestra": 1.99,
+    "bloque": 20,
+    "media_pct_ano": 1.9474,
+    "ic95_pct_ano": [
+     -3.1711,
+     7.5904
+    ],
+    "t_simple": 0.634,
+    "sharpe_anual": 0.45,
+    "sharpe_anual_ic95": [
+     -0.848,
+     1.526
+    ],
+    "maxdd_historico_pct": 3.912,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -3.985,
+      8.2673
+     ],
+     "bloque_60": [
+      -2.9836,
+      7.2258
+     ]
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 25,
+    "desde": "2024-08",
+    "hasta": "2026-08",
+    "combinacion_pct_ano": 2.5319,
+    "btc26_pct_ano": 5.1993,
+    "diferencia_pct_ano": -2.6674,
+    "ic95": [
+     -18.3356,
+     12.4313
+    ]
+   },
+   "ejecutable_por_capital": {
+    "100": 0.0156,
+    "1000": 0.9766,
+    "10000": 1.0
+   },
+   "conclusion": "MT5 es solo demo por ahora: sin dinero real. Sin potencia calculada."
+  },
+  "C13": {
+   "id": "C13",
+   "nombre": "ETH · M1 con stop de catástrofe y entrada post-only",
+   "plataforma": "Binance futuros USDT-M",
+   "nivel": "⚠️ / C",
+   "nivel_detalle": "catálogo: ✅ bruto · ⚠️ operable; pruebas-cripto: ⚠️ hasta que un verificador independiente lo reproduzca",
+   "plantilla": "binance_futures_eth_m1_catstop",
+   "ensayo": "M1_OPER-01",
+   "unidad": "pb por sesión",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.1,
+    "tope_apalancamiento": 1.5,
+    "ida_y_vuelta_pb": 9.0
+   },
+   "ventana": [
+    "2020-09-15",
+    "2026-09-09"
+   ],
+   "operaciones": 1343,
+   "sesiones": 1371,
+   "operaciones_por_ano": 224.5,
+   "sesiones_por_ano": 229.18,
+   "comprobaciones": {
+    "max_desviacion_capital_pb": 2e-05,
+    "media_capital_pb": 0.175936,
+    "media_p1_pb": 0.175936
+   },
+   "edge_por_sesion_p1": {
+    "metrica": "pb netos por sesión",
+    "media": 13.839842,
+    "ic95": [
+     2.979647,
+     26.095656
+    ],
+    "fuente": "p1_c13_c4b.json#C13.C13_mixed.per_session.net_bp (bootstrap de pruebas-cripto)"
+   },
+   "descomposicion": {
+    "riesgo_pct": 0.1,
+    "R_neto_medio_por_operacion": 0.018,
+    "pb_neto_medio_por_operacion": 14.128,
+    "stop_pb_p10_p50_p90": [
+     356.6,
+     544.9,
+     892.5
+    ],
+    "pct_operaciones_con_tope": 0.0,
+    "nocional_medio_x": 0.0191,
+    "E_f_por_E_pb_pct_ano": 0.607,
+    "covarianza_f_pb_pct_ano": -0.2038,
+    "pct_ano_reconstruido": 0.4032
+   },
+   "rentabilidad": {
+    "n_sesiones": 1371,
+    "sesiones_por_ano": 229.18,
+    "anos_de_muestra": 5.98,
+    "bloque": 20,
+    "media_pct_ano": 0.4032,
+    "ic95_pct_ano": [
+     -0.0365,
+     0.8461
+    ],
+    "t_simple": 1.772,
+    "sharpe_anual": 0.725,
+    "sharpe_anual_ic95": [
+     -0.065,
+     1.516
+    ],
+    "maxdd_historico_pct": 0.7593,
+    "un_ano_p5_p50_p95_pct": [
+     -0.4748,
+     0.4092,
+     1.3142
+    ],
+    "p_ano_negativo": 0.2304,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     0.4485,
+     0.8953,
+     1.1643
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.0,
+    "p_maxdd_1ano_ge_10pct": 0.0,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.0485,
+      0.8634
+     ],
+     "bloque_60": [
+      -0.0132,
+      0.7946
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1371,
+    "sesiones_por_ano": 229.18,
+    "anos_de_muestra": 5.98,
+    "bloque": 20,
+    "media_pct_ano": 0.0165,
+    "ic95_pct_ano": [
+     -0.4349,
+     0.4578
+    ],
+    "t_simple": 0.073,
+    "sharpe_anual": 0.03,
+    "sharpe_anual_ic95": [
+     -0.79,
+     0.823
+    ],
+    "maxdd_historico_pct": 1.446,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.4327,
+      0.4572
+     ],
+     "bloque_60": [
+      -0.4286,
+      0.4403
+     ]
+    }
+   },
+   "rentabilidad_entrada_taker": {
+    "n_sesiones": 1371,
+    "sesiones_por_ano": 229.18,
+    "anos_de_muestra": 5.98,
+    "bloque": 20,
+    "media_pct_ano": 0.2628,
+    "ic95_pct_ano": [
+     -0.1878,
+     0.7189
+    ],
+    "t_simple": 1.146,
+    "sharpe_anual": 0.469,
+    "sharpe_anual_ic95": [
+     -0.338,
+     1.281
+    ],
+    "maxdd_historico_pct": 0.9688,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.1813,
+      0.7096
+     ],
+     "bloque_60": [
+      -0.185,
+      0.7049
+     ]
+    }
+   },
+   "robustez_p1_pct_ano": {
+    "una_vela_de_retraso": {
+     "media": 0.3104,
+     "ic95": [
+      -0.0918,
+      0.7533
+     ],
+     "fuente": "p1_c13_c4b.json#C13.C13_mixed_delay1.per_session.equity_bp (bootstrap de pruebas-cripto)"
+    },
+    "costes_x2": {
+     "media": 0.0165,
+     "ic95": [
+      -0.4267,
+      0.4866
+     ],
+     "fuente": "p1_c13_c4b.json#C13.C13_mixed_costx2.per_session.equity_bp (bootstrap de pruebas-cripto)"
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 73,
+    "desde": "2020-09",
+    "hasta": "2026-09",
+    "combinacion_pct_ano": 0.3965,
+    "btc26_pct_ano": 13.1279,
+    "diferencia_pct_ano": -12.7313,
+    "ic95": [
+     -27.9326,
+     1.4988
+    ]
+   },
+   "potencia": {
+    "n_historico": 1371,
+    "unidades_por_ano": 229.18,
+    "media": 13.839841,
+    "desviacion": 211.440325,
+    "t_neto": 2.424,
+    "mu_sobre_sigma": 0.06546,
+    "N_usado": 259.0,
+    "bruto_media": 22.54038,
+    "bruto_t": 3.948,
+    "coste_medio": 8.70054,
+    "harvey_liu": {
+     "t": 3.9478,
+     "p": 7.886529256452496e-05,
+     "p_ajustado": 0.020426110774211963,
+     "t_ajustado": 2.3184,
+     "factor": 0.5872673795257344
+    },
+    "harvey_liu_N_alto": {
+     "t": 3.9478,
+     "p": 7.886529256452496e-05,
+     "p_ajustado": 0.023186396013970337,
+     "t_ajustado": 2.2703,
+     "factor": 0.5750890330217889
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 13.839841,
+      "mu_sobre_sigma": 0.06546,
+      "E_t_1a": 0.991,
+      "P_t_ge_2_1a": 0.1565,
+      "E_t_2a": 1.401,
+      "P_t_ge_2_2a": 0.2747,
+      "E_t_3a": 1.716,
+      "P_t_ge_2_3a": 0.3883,
+      "E_t_5a": 2.216,
+      "P_t_ge_2_5a": 0.5854,
+      "anos_E_t_2": 4.07,
+      "anos_80pct": 8.22,
+      "fecha_E_t_2_si_preregistro_hoy": "2030-12-29",
+      "fecha_80pct_si_preregistro_hoy": "2035-02-22",
+      "P_t_ge_2_1a_bootstrap": 0.1375,
+      "P_t_ge_2_2a_bootstrap": 0.2702,
+      "P_t_ge_2_3a_bootstrap": 0.3835,
+      "P_t_ge_2_5a_bootstrap": 0.588
+     },
+     "mitad_neto": {
+      "edge": 6.91992,
+      "mu_sobre_sigma": 0.03273,
+      "E_t_1a": 0.495,
+      "P_t_ge_2_1a": 0.0662,
+      "E_t_2a": 0.701,
+      "P_t_ge_2_2a": 0.0969,
+      "E_t_3a": 0.858,
+      "P_t_ge_2_3a": 0.1268,
+      "E_t_5a": 1.108,
+      "P_t_ge_2_5a": 0.1862,
+      "anos_E_t_2": 16.3,
+      "anos_80pct": 32.89,
+      "fecha_E_t_2_si_preregistro_hoy": "2043-03-20",
+      "fecha_80pct_si_preregistro_hoy": "2059-10-25",
+      "P_t_ge_2_1a_bootstrap": 0.054,
+      "P_t_ge_2_2a_bootstrap": 0.0875,
+      "P_t_ge_2_3a_bootstrap": 0.1155,
+      "P_t_ge_2_5a_bootstrap": 0.176
+     },
+     "harvey_liu": {
+      "edge": 4.53669,
+      "mu_sobre_sigma": 0.02146,
+      "E_t_1a": 0.325,
+      "P_t_ge_2_1a": 0.0469,
+      "E_t_2a": 0.459,
+      "P_t_ge_2_2a": 0.0617,
+      "E_t_3a": 0.563,
+      "P_t_ge_2_3a": 0.0753,
+      "E_t_5a": 0.726,
+      "P_t_ge_2_5a": 0.1014,
+      "anos_E_t_2": 37.91,
+      "anos_80pct": 76.53,
+      "fecha_E_t_2_si_preregistro_hoy": "2064-10-30",
+      "fecha_80pct_si_preregistro_hoy": "2103-06-16",
+      "P_t_ge_2_1a_bootstrap": 0.0393,
+      "P_t_ge_2_2a_bootstrap": 0.055,
+      "P_t_ge_2_3a_bootstrap": 0.0645,
+      "P_t_ge_2_5a_bootstrap": 0.0938
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": 2.569651,
+      "mu_sobre_sigma": 0.01215,
+      "E_t_1a": 0.184,
+      "P_t_ge_2_1a": 0.0347,
+      "E_t_2a": 0.26,
+      "P_t_ge_2_2a": 0.0409,
+      "E_t_3a": 0.319,
+      "P_t_ge_2_3a": 0.0463,
+      "E_t_5a": 0.411,
+      "P_t_ge_2_5a": 0.0561,
+      "anos_E_t_2": 118.17,
+      "anos_80pct": 238.55,
+      "fecha_E_t_2_si_preregistro_hoy": "2145-02-03",
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0295,
+      "P_t_ge_2_2a_bootstrap": 0.0343,
+      "P_t_ge_2_3a_bootstrap": 0.0357,
+      "P_t_ge_2_5a_bootstrap": 0.047
+     },
+     "harvey_liu_N_alto": {
+      "edge": 4.262186,
+      "mu_sobre_sigma": 0.02016,
+      "E_t_1a": 0.305,
+      "P_t_ge_2_1a": 0.0451,
+      "E_t_2a": 0.432,
+      "P_t_ge_2_2a": 0.0584,
+      "E_t_3a": 0.529,
+      "P_t_ge_2_3a": 0.0706,
+      "E_t_5a": 0.682,
+      "P_t_ge_2_5a": 0.0938,
+      "anos_E_t_2": 42.95,
+      "anos_80pct": 86.71,
+      "fecha_E_t_2_si_preregistro_hoy": "2069-11-15",
+      "fecha_80pct_si_preregistro_hoy": "2113-08-19",
+      "P_t_ge_2_1a_bootstrap": 0.0385,
+      "P_t_ge_2_2a_bootstrap": 0.0517,
+      "P_t_ge_2_3a_bootstrap": 0.0597,
+      "P_t_ge_2_5a_bootstrap": 0.087
+     }
+    },
+    "gate_dos_miradas": {
+     "K1": {
+      "umbrales": [
+       2.797,
+       1.977
+      ],
+      "n_final": 1846.2,
+      "anos_primera_mirada": 4.03,
+      "anos_final": 8.06,
+      "fecha_primera_mirada_si_preregistro_hoy": "2030-12-12",
+      "fecha_final_si_preregistro_hoy": "2034-12-22",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.2096,
+       "total_sin_inutilidad": 0.8001,
+       "total_con_inutilidad": 0.797
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0358,
+       "total_sin_inutilidad": 0.2873,
+       "total_con_inutilidad": 0.2849
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.016,
+       "total_sin_inutilidad": 0.1483,
+       "total_con_inutilidad": 0.1469
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0076,
+       "total_sin_inutilidad": 0.0747,
+       "total_con_inutilidad": 0.0739
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0145,
+       "total_sin_inutilidad": 0.1358,
+       "total_con_inutilidad": 0.1345
+      }
+     },
+     "K2": {
+      "umbrales": [
+       3.183,
+       2.25
+      ],
+      "n_final": 2227.1,
+      "anos_primera_mirada": 4.86,
+      "anos_final": 9.72,
+      "fecha_primera_mirada_si_preregistro_hoy": "2031-10-12",
+      "fecha_final_si_preregistro_hoy": "2036-08-20",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.1591,
+       "total_sin_inutilidad": 0.8001,
+       "total_con_inutilidad": 0.7986
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0183,
+       "total_sin_inutilidad": 0.2416,
+       "total_con_inutilidad": 0.2406
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0068,
+       "total_sin_inutilidad": 0.109,
+       "total_con_inutilidad": 0.1085
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0027,
+       "total_sin_inutilidad": 0.0474,
+       "total_con_inutilidad": 0.0472
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.006,
+       "total_sin_inutilidad": 0.098,
+       "total_con_inutilidad": 0.0975
+      }
+     }
+    }
+   },
+   "ejecutable_por_capital": {
+    "100": 0.0,
+    "1000": 0.4103,
+    "10000": 1.0
+   },
+   "conclusion": "80 % de potencia en 8.2 años con el edge histórico, 32.9 con la mitad y 76.5 con Harvey-Liu. Primera mirada del gate (K = 1) hacia 2030-12."
+  },
+  "C4b": {
+   "id": "C4b",
+   "nombre": "ETH · ORB de dirección con límite maker al cierre del rango",
+   "plataforma": "Binance futuros USDT-M",
+   "nivel": "⚠️ / C",
+   "plantilla": "binance_futures_eth_orbdir_maker",
+   "ensayo": "ORB_NY_EJEC-02 (en las condiciones de M1_OPER-01)",
+   "unidad": "R por sesión",
+   "plantilla_tamano": {
+    "riesgo_pct": 0.1,
+    "tope_apalancamiento": 1.5,
+    "ida_y_vuelta_pb": 9.0
+   },
+   "ventana": [
+    "2020-09-15",
+    "2026-09-09"
+   ],
+   "operaciones": 1343,
+   "sesiones": 1371,
+   "operaciones_por_ano": 224.5,
+   "sesiones_por_ano": 229.18,
+   "comprobaciones": {
+    "max_desviacion_capital_pb": 0.003158,
+    "media_capital_pb": 1.4278,
+    "media_p1_pb": 1.4278
+   },
+   "edge_por_sesion_p1": {
+    "metrica": "R netos por sesión",
+    "media": 0.157131,
+    "ic95": [
+     -0.017283,
+     0.341111
+    ],
+    "fuente": "p1_c13_c4b.json#C4b.C4b_mixed.per_session.R_net (bootstrap de pruebas-cripto)"
+   },
+   "descomposicion": {
+    "riesgo_pct": 0.1,
+    "R_neto_medio_por_operacion": 0.1604,
+    "pb_neto_medio_por_operacion": 7.2,
+    "stop_pb_p10_p50_p90": [
+     21.7,
+     56.9,
+     136.5
+    ],
+    "pct_operaciones_con_tope": 0.45,
+    "nocional_medio_x": 0.236,
+    "E_f_por_E_pb_pct_ano": 3.8149,
+    "covarianza_f_pb_pct_ano": -0.5427,
+    "pct_ano_reconstruido": 3.2722
+   },
+   "rentabilidad": {
+    "n_sesiones": 1371,
+    "sesiones_por_ano": 229.18,
+    "anos_de_muestra": 5.98,
+    "bloque": 20,
+    "media_pct_ano": 3.2722,
+    "ic95_pct_ano": [
+     -0.7999,
+     7.7016
+    ],
+    "t_simple": 1.629,
+    "sharpe_anual": 0.666,
+    "sharpe_anual_ic95": [
+     -0.183,
+     1.41
+    ],
+    "maxdd_historico_pct": 8.8617,
+    "un_ano_p5_p50_p95_pct": [
+     -4.8539,
+     2.9551,
+     12.8456
+    ],
+    "p_ano_negativo": 0.2818,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     3.8247,
+     7.5165,
+     9.307
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.2644,
+    "p_maxdd_1ano_ge_10pct": 0.0054,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.6095,
+      7.3262
+     ],
+     "bloque_60": [
+      -0.6767,
+      7.4888
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1371,
+    "sesiones_por_ano": 229.18,
+    "anos_de_muestra": 5.98,
+    "bloque": 20,
+    "media_pct_ano": -1.4965,
+    "ic95_pct_ano": [
+     -5.7053,
+     2.9148
+    ],
+    "t_simple": -0.744,
+    "sharpe_anual": -0.304,
+    "sharpe_anual_ic95": [
+     -1.296,
+     0.538
+    ],
+    "maxdd_historico_pct": 17.2821,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -5.3889,
+      2.6264
+     ],
+     "bloque_60": [
+      -5.7872,
+      2.9056
+     ]
+    }
+   },
+   "rentabilidad_entrada_taker": {
+    "n_sesiones": 1371,
+    "sesiones_por_ano": 229.18,
+    "anos_de_muestra": 5.98,
+    "bloque": 20,
+    "media_pct_ano": 0.8538,
+    "ic95_pct_ano": [
+     -3.2975,
+     5.3512
+    ],
+    "t_simple": 0.422,
+    "sharpe_anual": 0.172,
+    "sharpe_anual_ic95": [
+     -0.75,
+     0.978
+    ],
+    "maxdd_historico_pct": 12.5816,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -3.0564,
+      4.9826
+     ],
+     "bloque_60": [
+      -3.4859,
+      5.2988
+     ]
+    }
+   },
+   "robustez_p1_pct_ano": {
+    "una_vela_de_retraso": {
+     "media": -0.4552,
+     "ic95": [
+      -2.9618,
+      2.0976
+     ],
+     "fuente": "p1_c13_c4b.json#C4b.C4b_mixed_delay1.per_session.equity_bp (bootstrap de pruebas-cripto)"
+    },
+    "costes_x2": {
+     "media": -1.4965,
+     "ic95": [
+      -5.1612,
+      2.4242
+     ],
+     "fuente": "p1_c13_c4b.json#C4b.C4b_mixed_costx2.per_session.equity_bp (bootstrap de pruebas-cripto)"
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 73,
+    "desde": "2020-09",
+    "hasta": "2026-09",
+    "combinacion_pct_ano": 3.235,
+    "btc26_pct_ano": 13.1279,
+    "diferencia_pct_ano": -9.8929,
+    "ic95": [
+     -26.0994,
+     5.1846
+    ]
+   },
+   "potencia": {
+    "n_historico": 1371,
+    "unidades_por_ano": 229.18,
+    "media": 0.157131,
+    "desviacion": 3.460551,
+    "t_neto": 1.681,
+    "mu_sobre_sigma": 0.04541,
+    "N_usado": 259.0,
+    "bruto_media": 0.368347,
+    "bruto_t": 3.923,
+    "coste_medio": 0.211216,
+    "harvey_liu": {
+     "t": 3.9232,
+     "p": 8.73667350047507e-05,
+     "p_ajustado": 0.02262798436623043,
+     "t_ajustado": 2.2797,
+     "factor": 0.5810654048690341
+    },
+    "harvey_liu_N_alto": {
+     "t": 3.9232,
+     "p": 8.73667350047507e-05,
+     "p_ajustado": 0.025685820091396704,
+     "t_ajustado": 2.2309,
+     "factor": 0.5686448631406471
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 0.157131,
+      "mu_sobre_sigma": 0.04541,
+      "E_t_1a": 0.687,
+      "P_t_ge_2_1a": 0.0947,
+      "E_t_2a": 0.972,
+      "P_t_ge_2_2a": 0.152,
+      "E_t_3a": 1.191,
+      "P_t_ge_2_3a": 0.2091,
+      "E_t_5a": 1.537,
+      "P_t_ge_2_5a": 0.3217,
+      "anos_E_t_2": 8.47,
+      "anos_80pct": 17.09,
+      "fecha_E_t_2_si_preregistro_hoy": "2035-05-21",
+      "fecha_80pct_si_preregistro_hoy": "2044-01-04",
+      "P_t_ge_2_1a_bootstrap": 0.054,
+      "P_t_ge_2_2a_bootstrap": 0.1098,
+      "P_t_ge_2_3a_bootstrap": 0.1695,
+      "P_t_ge_2_5a_bootstrap": 0.2985
+     },
+     "mitad_neto": {
+      "edge": 0.078565,
+      "mu_sobre_sigma": 0.0227,
+      "E_t_1a": 0.344,
+      "P_t_ge_2_1a": 0.0488,
+      "E_t_2a": 0.486,
+      "P_t_ge_2_2a": 0.065,
+      "E_t_3a": 0.595,
+      "P_t_ge_2_3a": 0.0801,
+      "E_t_5a": 0.769,
+      "P_t_ge_2_5a": 0.1091,
+      "anos_E_t_2": 33.86,
+      "anos_80pct": 68.36,
+      "fecha_E_t_2_si_preregistro_hoy": "2060-10-12",
+      "fecha_80pct_si_preregistro_hoy": "2095-04-11",
+      "P_t_ge_2_1a_bootstrap": 0.0243,
+      "P_t_ge_2_2a_bootstrap": 0.038,
+      "P_t_ge_2_3a_bootstrap": 0.0537,
+      "P_t_ge_2_5a_bootstrap": 0.084
+     },
+     "harvey_liu": {
+      "edge": 0.002818,
+      "mu_sobre_sigma": 0.00081,
+      "E_t_1a": 0.012,
+      "P_t_ge_2_1a": 0.0234,
+      "E_t_2a": 0.017,
+      "P_t_ge_2_2a": 0.0237,
+      "E_t_3a": 0.021,
+      "P_t_ge_2_3a": 0.0239,
+      "E_t_5a": 0.028,
+      "P_t_ge_2_5a": 0.0243,
+      "anos_E_t_2": 26328.61,
+      "anos_80pct": 53149.63,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0095,
+      "P_t_ge_2_2a_bootstrap": 0.0092,
+      "P_t_ge_2_3a_bootstrap": 0.0125,
+      "P_t_ge_2_5a_bootstrap": 0.0127
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": -0.027043,
+      "mu_sobre_sigma": -0.00781,
+      "E_t_1a": -0.118,
+      "P_t_ge_2_1a": 0.0171,
+      "E_t_2a": -0.167,
+      "P_t_ge_2_2a": 0.0151,
+      "E_t_3a": -0.205,
+      "P_t_ge_2_3a": 0.0137,
+      "E_t_5a": -0.265,
+      "P_t_ge_2_5a": 0.0118,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0063,
+      "P_t_ge_2_2a_bootstrap": 0.007,
+      "P_t_ge_2_3a_bootstrap": 0.0075,
+      "P_t_ge_2_5a_bootstrap": 0.0057
+     },
+     "harvey_liu_N_alto": {
+      "edge": -0.001758,
+      "mu_sobre_sigma": -0.00051,
+      "E_t_1a": -0.008,
+      "P_t_ge_2_1a": 0.0223,
+      "E_t_2a": -0.011,
+      "P_t_ge_2_2a": 0.0222,
+      "E_t_3a": -0.013,
+      "P_t_ge_2_3a": 0.022,
+      "E_t_5a": -0.017,
+      "P_t_ge_2_5a": 0.0218,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0085,
+      "P_t_ge_2_2a_bootstrap": 0.0088,
+      "P_t_ge_2_3a_bootstrap": 0.0115,
+      "P_t_ge_2_5a_bootstrap": 0.011
+     }
+    },
+    "gate_dos_miradas": {
+     "K1": {
+      "umbrales": [
+       2.797,
+       1.977
+      ],
+      "n_final": 3836.6,
+      "anos_primera_mirada": 8.37,
+      "anos_final": 16.74,
+      "fecha_primera_mirada_si_preregistro_hoy": "2035-04-16",
+      "fecha_final_si_preregistro_hoy": "2043-08-29",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.2097,
+       "total_sin_inutilidad": 0.8001,
+       "total_con_inutilidad": 0.797
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0357,
+       "total_sin_inutilidad": 0.2872,
+       "total_con_inutilidad": 0.2848
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0029,
+       "total_sin_inutilidad": 0.0281,
+       "total_con_inutilidad": 0.0277
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0008,
+       "total_sin_inutilidad": 0.0074,
+       "total_con_inutilidad": 0.0073
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0024,
+       "total_sin_inutilidad": 0.0232,
+       "total_con_inutilidad": 0.023
+      }
+     },
+     "K2": {
+      "umbrales": [
+       3.183,
+       2.25
+      ],
+      "n_final": 4627.9,
+      "anos_primera_mirada": 10.1,
+      "anos_final": 20.19,
+      "fecha_primera_mirada_si_preregistro_hoy": "2037-01-06",
+      "fecha_final_si_preregistro_hoy": "2047-02-11",
+      "P_aprobar_historico": {
+       "primera_mirada": 0.1591,
+       "total_sin_inutilidad": 0.8001,
+       "total_con_inutilidad": 0.7987
+      },
+      "P_aprobar_mitad_neto": {
+       "primera_mirada": 0.0183,
+       "total_sin_inutilidad": 0.2415,
+       "total_con_inutilidad": 0.2405
+      },
+      "P_aprobar_harvey_liu": {
+       "primera_mirada": 0.0008,
+       "total_sin_inutilidad": 0.0144,
+       "total_con_inutilidad": 0.0143
+      },
+      "P_aprobar_mitad_bruto_menos_coste": {
+       "primera_mirada": 0.0002,
+       "total_sin_inutilidad": 0.0028,
+       "total_con_inutilidad": 0.0028
+      },
+      "P_aprobar_harvey_liu_N_alto": {
+       "primera_mirada": 0.0007,
+       "total_sin_inutilidad": 0.0114,
+       "total_con_inutilidad": 0.0114
+      }
+     }
+    }
+   },
+   "ejecutable_por_capital": {
+    "100": 0.4237,
+    "1000": 0.9993,
+    "10000": 1.0
+   },
+   "conclusion": "Más de 15 años al 80 % incluso con el edge histórico (17.1). Primera mirada del gate (K = 1) hacia 2035-04."
+  },
+  "C6": {
+   "id": "C6",
+   "nombre": "Spot · motor diario T3 (validación de la ejecución)",
+   "plataforma": "Binance spot",
+   "nivel": "⚠️ / C (no busca edge)",
+   "plantilla": "binance_spot_t3_trend",
+   "ensayo": "TREND-03 (log diario)",
+   "unidad": "rentabilidad diaria",
+   "plantilla_tamano": {
+    "metodo": "vol_target",
+    "volatilidad_objetivo_pct": 15,
+    "tope_apalancamiento": 1.0,
+    "ida_y_vuelta_pb": 24.0
+   },
+   "ventana": [
+    "2022-01-01",
+    "2026-03-09"
+   ],
+   "dias": 1529,
+   "cagr_historico_pct": 3.625,
+   "volatilidad_realizada_pct": 9.8533,
+   "rentabilidad": {
+    "n_sesiones": 1529,
+    "sesiones_por_ano": 365.0,
+    "anos_de_muestra": 4.19,
+    "bloque": 30,
+    "media_pct_ano": 4.0459,
+    "ic95_pct_ano": [
+     -7.9426,
+     18.4161
+    ],
+    "t_simple": 0.84,
+    "sharpe_anual": 0.411,
+    "sharpe_anual_ic95": [
+     -0.894,
+     1.683
+    ],
+    "maxdd_historico_pct": 18.2207,
+    "un_ano_p5_p50_p95_pct": [
+     -14.5644,
+     2.2844,
+     31.4195
+    ],
+    "p_ano_negativo": 0.4313,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     10.177,
+     18.62,
+     22.4276
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.965,
+    "p_maxdd_1ano_ge_10pct": 0.5184,
+    "p_maxdd_1ano_ge_20pct": 0.0285,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -5.4269,
+      13.8259
+     ],
+     "bloque_60": [
+      -8.7325,
+      19.0957
+     ]
+    }
+   },
+   "frente_a_BTC26": {
+    "meses": 51,
+    "desde": "2022-01",
+    "hasta": "2026-03",
+    "combinacion_pct_ano": 4.3775,
+    "btc26_pct_ano": 6.2493,
+    "diferencia_pct_ano": -1.8718,
+    "ic95": [
+     -12.0415,
+     8.4603
+    ]
+   },
+   "potencia": {
+    "n_historico": 1529,
+    "unidades_por_ano": 365.0,
+    "media": 0.000111,
+    "desviacion": 0.005157,
+    "t_neto": 0.84,
+    "mu_sobre_sigma": 0.02149,
+    "N_usado": 21.0,
+    "harvey_liu": {
+     "t": 0.8404,
+     "p": 0.40067666906540567,
+     "p_ajustado": 1.0,
+     "t_ajustado": 0.0,
+     "factor": 0.0
+    },
+    "reduccion_sobre": "neto (sin bruto separable)",
+    "edges": {
+     "historico": {
+      "edge": 0.000111,
+      "mu_sobre_sigma": 0.02149,
+      "E_t_1a": 0.411,
+      "P_t_ge_2_1a": 0.056,
+      "E_t_2a": 0.581,
+      "P_t_ge_2_2a": 0.0779,
+      "E_t_3a": 0.711,
+      "P_t_ge_2_3a": 0.0987,
+      "E_t_5a": 0.918,
+      "P_t_ge_2_5a": 0.1397,
+      "anos_E_t_2": 23.72,
+      "anos_80pct": 47.89,
+      "fecha_E_t_2_si_preregistro_hoy": "2050-08-23",
+      "fecha_80pct_si_preregistro_hoy": "2074-10-23",
+      "P_t_ge_2_1a_bootstrap": 0.079,
+      "P_t_ge_2_2a_bootstrap": 0.1005,
+      "P_t_ge_2_3a_bootstrap": 0.129,
+      "P_t_ge_2_5a_bootstrap": 0.1835
+     },
+     "mitad_neto": {
+      "edge": 5.5e-05,
+      "mu_sobre_sigma": 0.01075,
+      "E_t_1a": 0.205,
+      "P_t_ge_2_1a": 0.0364,
+      "E_t_2a": 0.29,
+      "P_t_ge_2_2a": 0.0437,
+      "E_t_3a": 0.356,
+      "P_t_ge_2_3a": 0.05,
+      "E_t_5a": 0.459,
+      "P_t_ge_2_5a": 0.0617,
+      "anos_E_t_2": 94.9,
+      "anos_80pct": 191.57,
+      "fecha_E_t_2_si_preregistro_hoy": "2121-10-26",
+      "fecha_80pct_si_preregistro_hoy": "2218-06-29",
+      "P_t_ge_2_1a_bootstrap": 0.0578,
+      "P_t_ge_2_2a_bootstrap": 0.0665,
+      "P_t_ge_2_3a_bootstrap": 0.079,
+      "P_t_ge_2_5a_bootstrap": 0.0948
+     },
+     "harvey_liu": {
+      "edge": 0.0,
+      "mu_sobre_sigma": 0.0,
+      "E_t_1a": 0.0,
+      "P_t_ge_2_1a": 0.0228,
+      "E_t_2a": 0.0,
+      "P_t_ge_2_2a": 0.0228,
+      "E_t_3a": 0.0,
+      "P_t_ge_2_3a": 0.0228,
+      "E_t_5a": 0.0,
+      "P_t_ge_2_5a": 0.0228,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0398,
+      "P_t_ge_2_2a_bootstrap": 0.0393,
+      "P_t_ge_2_3a_bootstrap": 0.041,
+      "P_t_ge_2_5a_bootstrap": 0.0473
+     }
+    }
+   },
+   "ejecutable_por_capital": {
+    "100": false,
+    "1000": true,
+    "10000": true
+   },
+   "conclusion": "No busca edge: solo valida la ejecución en spot. Su potencia no decide nada."
+  }
+ },
+ "variantes": {
+  "M1_BNB": {
+   "id": "M1_BNB",
+   "corto": "M1 en BNB",
+   "nombre": "BNB · M1 (reglas de 09)",
+   "nivel": "⚠️, Holm 0.40",
+   "ensayo": "MOM-16",
+   "clase": "M1",
+   "simbolo": "BNBUSDT",
+   "archivo": "trades_M1_BNBUSDT.csv",
+   "unidad": "pb por sesión",
+   "tamano": "0.10 % a 1 ATR14 de D−1 (el de C13), tope 1x",
+   "tope_apalancamiento": 1.0,
+   "ventana": [
+    "2020-09-03",
+    "2026-09-09"
+   ],
+   "sesiones": 1498,
+   "sesiones_por_ano": 249.04,
+   "dimensionadas": 1488,
+   "metrica_media": 4.794,
+   "stop_pb_p10_p50_p90": [
+    285.3,
+    468.9,
+    855.7
+   ],
+   "nocional_medio_x": 0.0226,
+   "rentabilidad": {
+    "n_sesiones": 1498,
+    "sesiones_por_ano": 249.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": 0.1496,
+    "ic95_pct_ano": [
+     -0.2614,
+     0.5654
+    ],
+    "t_simple": 0.643,
+    "sharpe_anual": 0.262,
+    "sharpe_anual_ic95": [
+     -0.467,
+     0.962
+    ],
+    "maxdd_historico_pct": 1.5636,
+    "un_ano_p5_p50_p95_pct": [
+     -0.687,
+     0.1439,
+     0.9866
+    ],
+    "p_ano_negativo": 0.3929,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     0.4914,
+     0.9764,
+     1.2161
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.0,
+    "p_maxdd_1ano_ge_10pct": 0.0,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.3073,
+      0.6038
+     ],
+     "bloque_60": [
+      -0.2619,
+      0.5858
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1498,
+    "sesiones_por_ano": 249.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -0.353,
+    "ic95_pct_ano": [
+     -0.7713,
+     0.0655
+    ],
+    "t_simple": -1.516,
+    "sharpe_anual": -0.618,
+    "sharpe_anual_ic95": [
+     -1.386,
+     0.114
+    ],
+    "maxdd_historico_pct": 3.2945,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.8247,
+      0.1098
+     ],
+     "bloque_60": [
+      -0.7979,
+      0.0987
+     ]
+    }
+   },
+   "potencia": {
+    "n_historico": 1498,
+    "unidades_por_ano": 249.04,
+    "media": 4.793984,
+    "desviacion": 187.44229,
+    "t_neto": 0.99,
+    "mu_sobre_sigma": 0.02558,
+    "N_usado": 259.0,
+    "bruto_media": 13.793984,
+    "bruto_t": 2.848,
+    "coste_medio": 9.0,
+    "harvey_liu": {
+     "t": 2.8482,
+     "p": 0.004396043904450898,
+     "p_ajustado": 1.0,
+     "t_ajustado": 0.0,
+     "factor": 0.0
+    },
+    "harvey_liu_N_alto": {
+     "t": 2.8482,
+     "p": 0.004396043904450898,
+     "p_ajustado": 1.0,
+     "t_ajustado": 0.0,
+     "factor": 0.0
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 4.793984,
+      "mu_sobre_sigma": 0.02558,
+      "E_t_1a": 0.404,
+      "P_t_ge_2_1a": 0.0552,
+      "E_t_2a": 0.571,
+      "P_t_ge_2_2a": 0.0765,
+      "E_t_3a": 0.699,
+      "P_t_ge_2_3a": 0.0966,
+      "E_t_5a": 0.903,
+      "P_t_ge_2_5a": 0.1362,
+      "anos_E_t_2": 24.55,
+      "anos_80pct": 49.57,
+      "fecha_E_t_2_si_preregistro_hoy": "2051-06-23",
+      "fecha_80pct_si_preregistro_hoy": "2076-06-27",
+      "P_t_ge_2_1a_bootstrap": 0.035,
+      "P_t_ge_2_2a_bootstrap": 0.054,
+      "P_t_ge_2_3a_bootstrap": 0.0795,
+      "P_t_ge_2_5a_bootstrap": 0.1113
+     },
+     "mitad_neto": {
+      "edge": 2.396992,
+      "mu_sobre_sigma": 0.01279,
+      "E_t_1a": 0.202,
+      "P_t_ge_2_1a": 0.0361,
+      "E_t_2a": 0.285,
+      "P_t_ge_2_2a": 0.0432,
+      "E_t_3a": 0.35,
+      "P_t_ge_2_3a": 0.0494,
+      "E_t_5a": 0.451,
+      "P_t_ge_2_5a": 0.0607,
+      "anos_E_t_2": 98.22,
+      "anos_80pct": 198.27,
+      "fecha_E_t_2_si_preregistro_hoy": "2125-02-20",
+      "fecha_80pct_si_preregistro_hoy": "2225-03-13",
+      "P_t_ge_2_1a_bootstrap": 0.018,
+      "P_t_ge_2_2a_bootstrap": 0.03,
+      "P_t_ge_2_3a_bootstrap": 0.0403,
+      "P_t_ge_2_5a_bootstrap": 0.0452
+     },
+     "harvey_liu": {
+      "edge": -9.0,
+      "mu_sobre_sigma": -0.04801,
+      "E_t_1a": -0.758,
+      "P_t_ge_2_1a": 0.0029,
+      "E_t_2a": -1.072,
+      "P_t_ge_2_2a": 0.0011,
+      "E_t_3a": -1.312,
+      "P_t_ge_2_3a": 0.0005,
+      "E_t_5a": -1.694,
+      "P_t_ge_2_5a": 0.0001,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.001,
+      "P_t_ge_2_2a_bootstrap": 0.001,
+      "P_t_ge_2_3a_bootstrap": 0.0003,
+      "P_t_ge_2_5a_bootstrap": 0.0003
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": -2.103008,
+      "mu_sobre_sigma": -0.01122,
+      "E_t_1a": -0.177,
+      "P_t_ge_2_1a": 0.0147,
+      "E_t_2a": -0.25,
+      "P_t_ge_2_2a": 0.0122,
+      "E_t_3a": -0.307,
+      "P_t_ge_2_3a": 0.0105,
+      "E_t_5a": -0.396,
+      "P_t_ge_2_5a": 0.0083,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0053,
+      "P_t_ge_2_2a_bootstrap": 0.0067,
+      "P_t_ge_2_3a_bootstrap": 0.008,
+      "P_t_ge_2_5a_bootstrap": 0.0065
+     },
+     "harvey_liu_N_alto": {
+      "edge": -9.0,
+      "mu_sobre_sigma": -0.04801,
+      "E_t_1a": -0.758,
+      "P_t_ge_2_1a": 0.0029,
+      "E_t_2a": -1.072,
+      "P_t_ge_2_2a": 0.0011,
+      "E_t_3a": -1.312,
+      "P_t_ge_2_3a": 0.0005,
+      "E_t_5a": -1.694,
+      "P_t_ge_2_5a": 0.0001,
+      "anos_E_t_2": null,
+      "anos_80pct": null,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.001,
+      "P_t_ge_2_2a_bootstrap": 0.001,
+      "P_t_ge_2_3a_bootstrap": 0.0003,
+      "P_t_ge_2_5a_bootstrap": 0.0003
+     }
+    }
+   },
+   "conclusion": "Más de 15 años al 80 % incluso con el edge histórico (49.6)."
+  },
+  "M1_XRP": {
+   "id": "M1_XRP",
+   "corto": "M1 en XRP",
+   "nombre": "XRP · M1 (reglas de 09)",
+   "nivel": "🗑️",
+   "ensayo": "MOM-17",
+   "clase": "M1",
+   "simbolo": "XRPUSDT",
+   "archivo": "trades_M1_XRPUSDT.csv",
+   "unidad": "pb por sesión",
+   "tamano": "0.10 % a 1 ATR14 de D−1 (el de C13), tope 1x",
+   "tope_apalancamiento": 1.0,
+   "ventana": [
+    "2020-09-03",
+    "2026-09-09"
+   ],
+   "sesiones": 1498,
+   "sesiones_por_ano": 249.04,
+   "dimensionadas": 1488,
+   "metrica_media": -11.9244,
+   "stop_pb_p10_p50_p90": [
+    409.6,
+    614.5,
+    1138.6
+   ],
+   "nocional_medio_x": 0.0165,
+   "rentabilidad": {
+    "n_sesiones": 1498,
+    "sesiones_por_ano": 249.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -0.4388,
+    "ic95_pct_ano": [
+     -1.081,
+     0.1379
+    ],
+    "t_simple": -1.329,
+    "sharpe_anual": -0.542,
+    "sharpe_anual_ic95": [
+     -1.139,
+     0.214
+    ],
+    "maxdd_historico_pct": 3.1864,
+    "un_ano_p5_p50_p95_pct": [
+     -1.8282,
+     -0.372,
+     0.6905
+    ],
+    "p_ano_negativo": 0.7111,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     0.8126,
+     2.1353,
+     2.8991
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.0,
+    "p_maxdd_1ano_ge_10pct": 0.0,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -1.1527,
+      0.1857
+     ],
+     "bloque_60": [
+      -1.0981,
+      0.1351
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1498,
+    "sesiones_por_ano": 249.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -0.8066,
+    "ic95_pct_ano": [
+     -1.4653,
+     -0.2136
+    ],
+    "t_simple": -2.442,
+    "sharpe_anual": -0.996,
+    "sharpe_anual_ic95": [
+     -1.668,
+     -0.324
+    ],
+    "maxdd_historico_pct": 4.9791,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -1.4724,
+      -0.2269
+     ],
+     "bloque_60": [
+      -1.4687,
+      -0.2332
+     ]
+    }
+   },
+   "conclusion": "🗑️: neto ≤ 0 al tamaño prescrito. No se prueba."
+  },
+  "ORBDIR_BNB": {
+   "id": "ORBDIR_BNB",
+   "corto": "ORB-DIR en BNB",
+   "nombre": "BNB · ORB-DIR de NY (reglas de 09)",
+   "nivel": "🗑️",
+   "ensayo": "ORB_NY-19",
+   "clase": "ORB",
+   "simbolo": "BNBUSDT",
+   "archivo": "trades_ORB-DIR_BNBUSDT.csv",
+   "unidad": "R por sesión",
+   "tamano": "0.10 % al extremo del rango (el de C4b), tope 1x",
+   "tope_apalancamiento": 1.0,
+   "ventana": [
+    "2020-09-03",
+    "2026-09-09"
+   ],
+   "sesiones": 1504,
+   "sesiones_por_ano": 250.04,
+   "dimensionadas": 1504,
+   "metrica_media": -0.1757,
+   "stop_pb_p10_p50_p90": [
+    16.7,
+    44.2,
+    113.0
+   ],
+   "nocional_medio_x": 0.2925,
+   "rentabilidad": {
+    "n_sesiones": 1504,
+    "sesiones_por_ano": 250.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -3.957,
+    "ic95_pct_ano": [
+     -7.6932,
+     0.2006
+    ],
+    "t_simple": -2.09,
+    "sharpe_anual": -0.852,
+    "sharpe_anual_ic95": [
+     -1.977,
+     0.037
+    ],
+    "maxdd_historico_pct": 22.3986,
+    "un_ano_p5_p50_p95_pct": [
+     -10.6995,
+     -4.3294,
+     4.7453
+    ],
+    "p_ano_negativo": 0.8052,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     6.951,
+     11.7339,
+     13.4842
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.7826,
+    "p_maxdd_1ano_ge_10pct": 0.1457,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -7.4457,
+      -0.0751
+     ],
+     "bloque_60": [
+      -7.6271,
+      0.1282
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1504,
+    "sesiones_por_ano": 250.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -10.5388,
+    "ic95_pct_ano": [
+     -14.4595,
+     -6.3271
+    ],
+    "t_simple": -5.533,
+    "sharpe_anual": -2.256,
+    "sharpe_anual_ic95": [
+     -3.647,
+     -1.16
+    ],
+    "maxdd_historico_pct": 47.5208,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -14.0389,
+      -6.6799
+     ],
+     "bloque_60": [
+      -14.5595,
+      -6.493
+     ]
+    }
+   },
+   "conclusion": "🗑️: neto ≤ 0 al tamaño prescrito. No se prueba."
+  },
+  "ORBBRK_BNB": {
+   "id": "ORBBRK_BNB",
+   "corto": "ORB-BRK en BNB",
+   "nombre": "BNB · ORB-BRK de NY (reglas de 09)",
+   "nivel": "🗑️",
+   "ensayo": "ORB_NY-20",
+   "clase": "ORB",
+   "simbolo": "BNBUSDT",
+   "archivo": "trades_ORB-BRK_BNBUSDT.csv",
+   "unidad": "R por sesión",
+   "tamano": "0.10 % al extremo del rango (el de C4b), tope 1x",
+   "tope_apalancamiento": 1.0,
+   "ventana": [
+    "2020-09-03",
+    "2026-09-09"
+   ],
+   "sesiones": 1510,
+   "sesiones_por_ano": 251.04,
+   "dimensionadas": 1510,
+   "metrica_media": -0.0819,
+   "stop_pb_p10_p50_p90": [
+    29.3,
+    62.5,
+    142.8
+   ],
+   "nocional_medio_x": 0.1899,
+   "rentabilidad": {
+    "n_sesiones": 1510,
+    "sesiones_por_ano": 251.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -2.0495,
+    "ic95_pct_ano": [
+     -4.8395,
+     0.8309
+    ],
+    "t_simple": -1.487,
+    "sharpe_anual": -0.606,
+    "sharpe_anual_ic95": [
+     -1.572,
+     0.23
+    ],
+    "maxdd_historico_pct": 14.5834,
+    "un_ano_p5_p50_p95_pct": [
+     -7.4676,
+     -2.2225,
+     4.2543
+    ],
+    "p_ano_negativo": 0.7211,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     4.7188,
+     8.4886,
+     10.1657
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.4465,
+    "p_maxdd_1ano_ge_10pct": 0.0117,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -4.6722,
+      0.6884
+     ],
+     "bloque_60": [
+      -5.0833,
+      1.0382
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1510,
+    "sesiones_por_ano": 251.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -6.3404,
+    "ic95_pct_ano": [
+     -9.2372,
+     -3.2419
+    ],
+    "t_simple": -4.587,
+    "sharpe_anual": -1.87,
+    "sharpe_anual_ic95": [
+     -2.953,
+     -0.89
+    ],
+    "maxdd_historico_pct": 33.4025,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -9.0248,
+      -3.6323
+     ],
+     "bloque_60": [
+      -9.3698,
+      -3.1215
+     ]
+    }
+   },
+   "conclusion": "🗑️: neto ≤ 0 al tamaño prescrito. No se prueba."
+  },
+  "ORBDIR_XRP": {
+   "id": "ORBDIR_XRP",
+   "corto": "ORB-DIR en XRP",
+   "nombre": "XRP · ORB-DIR de NY (reglas de 09)",
+   "nivel": "🗑️",
+   "ensayo": "ORB_NY-21",
+   "clase": "ORB",
+   "simbolo": "XRPUSDT",
+   "archivo": "trades_ORB-DIR_XRPUSDT.csv",
+   "unidad": "R por sesión",
+   "tamano": "0.10 % al extremo del rango (el de C4b), tope 1x",
+   "tope_apalancamiento": 1.0,
+   "ventana": [
+    "2020-09-03",
+    "2026-09-09"
+   ],
+   "sesiones": 1486,
+   "sesiones_por_ano": 247.05,
+   "dimensionadas": 1486,
+   "metrica_media": -0.0971,
+   "stop_pb_p10_p50_p90": [
+    21.6,
+    54.8,
+    145.7
+   ],
+   "nocional_medio_x": 0.2365,
+   "rentabilidad": {
+    "n_sesiones": 1486,
+    "sesiones_por_ano": 247.05,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -2.1812,
+    "ic95_pct_ano": [
+     -5.9413,
+     1.6923
+    ],
+    "t_simple": -1.221,
+    "sharpe_anual": -0.498,
+    "sharpe_anual_ic95": [
+     -1.525,
+     0.349
+    ],
+    "maxdd_historico_pct": 16.2224,
+    "un_ano_p5_p50_p95_pct": [
+     -9.2378,
+     -2.483,
+     5.9326
+    ],
+    "p_ano_negativo": 0.6967,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     5.8227,
+     10.573,
+     12.8098
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.6395,
+    "p_maxdd_1ano_ge_10pct": 0.0717,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -5.6343,
+      1.3273
+     ],
+     "bloque_60": [
+      -5.988,
+      1.7221
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1486,
+    "sesiones_por_ano": 247.05,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -7.4405,
+    "ic95_pct_ano": [
+     -11.3215,
+     -3.4557
+    ],
+    "t_simple": -4.14,
+    "sharpe_anual": -1.688,
+    "sharpe_anual_ic95": [
+     -2.875,
+     -0.717
+    ],
+    "maxdd_historico_pct": 37.107,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -10.7816,
+      -3.7183
+     ],
+     "bloque_60": [
+      -11.4368,
+      -3.332
+     ]
+    }
+   },
+   "conclusion": "🗑️: neto ≤ 0 al tamaño prescrito. No se prueba."
+  },
+  "ORBBRK_XRP": {
+   "id": "ORBBRK_XRP",
+   "corto": "ORB-BRK en XRP",
+   "nombre": "XRP · ORB-BRK de NY (reglas de 09)",
+   "nivel": "🗑️",
+   "ensayo": "ORB_NY-22",
+   "clase": "ORB",
+   "simbolo": "XRPUSDT",
+   "archivo": "trades_ORB-BRK_XRPUSDT.csv",
+   "unidad": "R por sesión",
+   "tamano": "0.10 % al extremo del rango (el de C4b), tope 1x",
+   "tope_apalancamiento": 1.0,
+   "ventana": [
+    "2020-09-03",
+    "2026-09-09"
+   ],
+   "sesiones": 1509,
+   "sesiones_por_ano": 250.87,
+   "dimensionadas": 1509,
+   "metrica_media": -0.0479,
+   "stop_pb_p10_p50_p90": [
+    36.9,
+    78.8,
+    184.9
+   ],
+   "nocional_medio_x": 0.1476,
+   "rentabilidad": {
+    "n_sesiones": 1509,
+    "sesiones_por_ano": 250.87,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -1.2006,
+    "ic95_pct_ano": [
+     -4.0776,
+     1.724
+    ],
+    "t_simple": -0.863,
+    "sharpe_anual": -0.352,
+    "sharpe_anual_ic95": [
+     -1.326,
+     0.466
+    ],
+    "maxdd_historico_pct": 12.5927,
+    "un_ano_p5_p50_p95_pct": [
+     -6.654,
+     -1.4289,
+     5.1038
+    ],
+    "p_ano_negativo": 0.655,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     4.3039,
+     7.9055,
+     9.5839
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.3596,
+    "p_maxdd_1ano_ge_10pct": 0.006,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -3.7792,
+      1.6009
+     ],
+     "bloque_60": [
+      -4.12,
+      1.6874
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1509,
+    "sesiones_por_ano": 250.87,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": -4.5332,
+    "ic95_pct_ano": [
+     -7.445,
+     -1.4918
+    ],
+    "t_simple": -3.257,
+    "sharpe_anual": -1.328,
+    "sharpe_anual_ic95": [
+     -2.413,
+     -0.398
+    ],
+    "maxdd_historico_pct": 25.7293,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -7.2017,
+      -1.7291
+     ],
+     "bloque_60": [
+      -7.2748,
+      -1.6351
+     ]
+    }
+   },
+   "conclusion": "🗑️: neto ≤ 0 al tamaño prescrito. No se prueba."
+  },
+  "H35": {
+   "id": "H35",
+   "corto": "H35",
+   "nombre": "ETH + BTC · mantener las ganadoras de M1 (diferencia frente a cerrar)",
+   "nivel": "⚠️, sin efecto",
+   "ensayo": "M1_OPER-02",
+   "clase": "H35",
+   "simbolo": "ETHUSDT+BTCUSDT",
+   "archivo": "trades_H35_hold_*.csv",
+   "unidad": "pb por sesión",
+   "tamano": "0.10 % a 1 ATR14 de D−1 por moneda (el de C13), tope 1.5x",
+   "tope_apalancamiento": 1.5,
+   "ventana": [
+    "2020-09-03",
+    "2026-09-09"
+   ],
+   "sesiones": 1498,
+   "sesiones_por_ano": 249.04,
+   "dimensionadas": 1344,
+   "metrica_media": 5.7249,
+   "stop_pb_p10_p50_p90": [
+    295.6,
+    469.9,
+    792.0
+   ],
+   "nocional_medio_x": 0.0224,
+   "rentabilidad": {
+    "n_sesiones": 1498,
+    "sesiones_por_ano": 249.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": 0.4426,
+    "ic95_pct_ano": [
+     -0.1681,
+     1.0822
+    ],
+    "t_simple": 1.087,
+    "sharpe_anual": 0.443,
+    "sharpe_anual_ic95": [
+     -0.183,
+     1.01
+    ],
+    "maxdd_historico_pct": 1.4302,
+    "un_ano_p5_p50_p95_pct": [
+     -0.8203,
+     0.4273,
+     1.7923
+    ],
+    "p_ano_negativo": 0.2883,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     0.692,
+     1.33,
+     1.6629
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.0,
+    "p_maxdd_1ano_ge_10pct": 0.0,
+    "p_maxdd_1ano_ge_20pct": 0.0,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.3289,
+      1.2242
+     ],
+     "bloque_60": [
+      -0.1091,
+      0.978
+     ]
+    }
+   },
+   "rentabilidad_costes_x2": {
+    "n_sesiones": 1498,
+    "sesiones_por_ano": 249.04,
+    "anos_de_muestra": 6.02,
+    "bloque": 20,
+    "media_pct_ano": 0.5328,
+    "ic95_pct_ano": [
+     -0.1037,
+     1.1642
+    ],
+    "t_simple": 1.3,
+    "sharpe_anual": 0.53,
+    "sharpe_anual_ic95": [
+     -0.11,
+     1.09
+    ],
+    "maxdd_historico_pct": 1.4086,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -0.247,
+      1.344
+     ],
+     "bloque_60": [
+      -0.0094,
+      1.0997
+     ]
+    }
+   },
+   "potencia": {
+    "n_historico": 1498,
+    "unidades_por_ano": 249.04,
+    "media": 5.724859,
+    "desviacion": 321.902153,
+    "t_neto": 0.688,
+    "mu_sobre_sigma": 0.01778,
+    "N_usado": 259.0,
+    "bruto_media": 4.157271,
+    "bruto_t": 0.502,
+    "coste_medio": -1.567588,
+    "harvey_liu": {
+     "t": 0.5018,
+     "p": 0.6157832101417801,
+     "p_ajustado": 1.0,
+     "t_ajustado": 0.0,
+     "factor": 0.0
+    },
+    "harvey_liu_N_alto": {
+     "t": 0.5018,
+     "p": 0.6157832101417801,
+     "p_ajustado": 1.0,
+     "t_ajustado": 0.0,
+     "factor": 0.0
+    },
+    "reduccion_sobre": "bruto (el coste se resta entero)",
+    "edges": {
+     "historico": {
+      "edge": 5.724859,
+      "mu_sobre_sigma": 0.01778,
+      "E_t_1a": 0.281,
+      "P_t_ge_2_1a": 0.0428,
+      "E_t_2a": 0.397,
+      "P_t_ge_2_2a": 0.0545,
+      "E_t_3a": 0.486,
+      "P_t_ge_2_3a": 0.065,
+      "E_t_5a": 0.628,
+      "P_t_ge_2_5a": 0.085,
+      "anos_E_t_2": 50.78,
+      "anos_80pct": 102.51,
+      "fecha_E_t_2_si_preregistro_hoy": "2077-09-13",
+      "fecha_80pct_si_preregistro_hoy": "2129-06-08",
+      "P_t_ge_2_1a_bootstrap": 0.0138,
+      "P_t_ge_2_2a_bootstrap": 0.018,
+      "P_t_ge_2_3a_bootstrap": 0.0307,
+      "P_t_ge_2_5a_bootstrap": 0.0485
+     },
+     "mitad_neto": {
+      "edge": 2.862429,
+      "mu_sobre_sigma": 0.00889,
+      "E_t_1a": 0.14,
+      "P_t_ge_2_1a": 0.0315,
+      "E_t_2a": 0.198,
+      "P_t_ge_2_2a": 0.0358,
+      "E_t_3a": 0.243,
+      "P_t_ge_2_3a": 0.0395,
+      "E_t_5a": 0.314,
+      "P_t_ge_2_5a": 0.0459,
+      "anos_E_t_2": 203.13,
+      "anos_80pct": 410.05,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.008,
+      "P_t_ge_2_2a_bootstrap": 0.0103,
+      "P_t_ge_2_3a_bootstrap": 0.015,
+      "P_t_ge_2_5a_bootstrap": 0.0192
+     },
+     "harvey_liu": {
+      "edge": 1.567588,
+      "mu_sobre_sigma": 0.00487,
+      "E_t_1a": 0.077,
+      "P_t_ge_2_1a": 0.0272,
+      "E_t_2a": 0.109,
+      "P_t_ge_2_2a": 0.0293,
+      "E_t_3a": 0.133,
+      "P_t_ge_2_3a": 0.031,
+      "E_t_5a": 0.172,
+      "P_t_ge_2_5a": 0.0338,
+      "anos_E_t_2": 677.29,
+      "anos_80pct": 1367.24,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0063,
+      "P_t_ge_2_2a_bootstrap": 0.0067,
+      "P_t_ge_2_3a_bootstrap": 0.0123,
+      "P_t_ge_2_5a_bootstrap": 0.0115
+     },
+     "mitad_bruto_menos_coste": {
+      "edge": 3.646223,
+      "mu_sobre_sigma": 0.01133,
+      "E_t_1a": 0.179,
+      "P_t_ge_2_1a": 0.0343,
+      "E_t_2a": 0.253,
+      "P_t_ge_2_2a": 0.0403,
+      "E_t_3a": 0.31,
+      "P_t_ge_2_3a": 0.0455,
+      "E_t_5a": 0.4,
+      "P_t_ge_2_5a": 0.0548,
+      "anos_E_t_2": 125.18,
+      "anos_80pct": 252.71,
+      "fecha_E_t_2_si_preregistro_hoy": "2152-02-08",
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.01,
+      "P_t_ge_2_2a_bootstrap": 0.0127,
+      "P_t_ge_2_3a_bootstrap": 0.018,
+      "P_t_ge_2_5a_bootstrap": 0.0238
+     },
+     "harvey_liu_N_alto": {
+      "edge": 1.567588,
+      "mu_sobre_sigma": 0.00487,
+      "E_t_1a": 0.077,
+      "P_t_ge_2_1a": 0.0272,
+      "E_t_2a": 0.109,
+      "P_t_ge_2_2a": 0.0293,
+      "E_t_3a": 0.133,
+      "P_t_ge_2_3a": 0.031,
+      "E_t_5a": 0.172,
+      "P_t_ge_2_5a": 0.0338,
+      "anos_E_t_2": 677.29,
+      "anos_80pct": 1367.24,
+      "fecha_E_t_2_si_preregistro_hoy": null,
+      "fecha_80pct_si_preregistro_hoy": null,
+      "P_t_ge_2_1a_bootstrap": 0.0063,
+      "P_t_ge_2_2a_bootstrap": 0.0067,
+      "P_t_ge_2_3a_bootstrap": 0.0123,
+      "P_t_ge_2_5a_bootstrap": 0.0115
+     }
+    }
+   },
+   "referencia_p3_pb_por_sesion": {
+    "hi": 22.413055,
+    "lo": -10.666576,
+    "mean": 5.724858,
+    "n": 1498,
+    "p": 0.491245,
+    "sd": 321.902152,
+    "sharpe_obs": 0.017784,
+    "t": 0.68833
+   },
+   "conclusion": "Más de 15 años al 80 % incluso con el edge histórico (> 100)."
+  }
+ },
+ "C0": {
+  "efectivo": {
+   "media_pct_ano": 0.0,
+   "ic95_pct_ano": [
+    0.0,
+    0.0
+   ],
+   "maxdd_pct": 0.0,
+   "referencia_letra_tesoro_3m": {
+    "tasa_pct": 4.21,
+    "serie": "Treasury bills (secondary market), 3-month, discount basis",
+    "fecha_dato": "2026-11-30",
+    "publicacion": "H.15 Selected Interest Rates (Daily), release date 2026-12-01",
+    "url": "https://www.federalreserve.gov/releases/h15/",
+    "descarga": "2026-12-02",
+    "sha256_pagina_descargada": "2c6059ad41046567f2e24273ea068d164fe6d1756cecb3e17687d7759baa7e84"
+   }
+  },
+  "precio_btc": "cierre diario del perpetuo BTCUSDT (proxy del spot; el spot diario solo está en la muestra bloqueada)",
+  "btc_100pct": {
+   "ventana": [
+    "2020-09-02",
+    "2026-09-08"
+   ],
+   "media_pct_ano": 47.9174,
+   "ic95_pct_ano": [
+    -0.5222,
+    97.9716
+   ],
+   "maxdd_historico_pct": 76.6696
+  },
+  "btc26_fijo": {
+   "regla": "26 % del capital en BTC y 74 % en efectivo al 0 %; vuelta al 26 % el primer día de cada mes",
+   "ventana": [
+    "2020-09-02",
+    "2026-09-08"
+   ],
+   "cagr_pct": 12.6517,
+   "rentabilidad": {
+    "n_sesiones": 2193,
+    "sesiones_por_ano": 365.0,
+    "anos_de_muestra": 6.01,
+    "bloque": 30,
+    "media_pct_ano": 13.0714,
+    "ic95_pct_ano": [
+     0.009,
+     26.7636
+    ],
+    "t_simple": 2.117,
+    "sharpe_anual": 0.864,
+    "sharpe_anual_ic95": [
+     0.001,
+     1.749
+    ],
+    "maxdd_historico_pct": 28.2132,
+    "un_ano_p5_p50_p95_pct": [
+     -13.1453,
+     12.2839,
+     49.6928
+    ],
+    "p_ano_negativo": 0.2335,
+    "maxdd_1ano_p50_p95_p99_pct": [
+     11.8531,
+     22.6339,
+     28.1372
+    ],
+    "p_maxdd_1ano_ge_5pct": 0.9906,
+    "p_maxdd_1ano_ge_10pct": 0.6741,
+    "p_maxdd_1ano_ge_20pct": 0.0955,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      0.6031,
+      25.156
+     ],
+     "bloque_60": [
+      -1.1307,
+      27.468
+     ]
+    }
+   },
+   "exposicion_maxima_pct": 37.5821,
+   "por_ano_natural_pct": {
+    "2021": 19.6687,
+    "2022": -20.2848,
+    "2023": 31.2838,
+    "2024": 27.6015,
+    "2025": -0.4807
+   },
+   "en_la_ventana_de_C6": {
+    "n_sesiones": 1525,
+    "sesiones_por_ano": 365.0,
+    "anos_de_muestra": 4.18,
+    "bloque": 30,
+    "media_pct_ano": 6.2771,
+    "ic95_pct_ano": [
+     -7.0029,
+     19.7134
+    ],
+    "t_simple": 0.954,
+    "sharpe_anual": 0.467,
+    "sharpe_anual_ic95": [
+     -0.519,
+     1.471
+    ],
+    "maxdd_historico_pct": 21.9665,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -6.6828,
+      18.9738
+     ],
+     "bloque_60": [
+      -7.9492,
+      20.3228
+     ]
+    }
+   }
+  },
+  "dca_historico": {
+   "regla": "12 compras mensuales de 26 %/12 del capital inicial (la primera, el primer día), sin pasar del 26 % del capital; si BTC queda por debajo del 26 %, la compra mensual sigue; si pasa del 26 % el primer día del mes, se vende el exceso",
+   "ventana": [
+    "2020-09-02",
+    "2026-09-08"
+   ],
+   "cagr_pct": 9.1438,
+   "rentabilidad": {
+    "n_sesiones": 2193,
+    "sesiones_por_ano": 365.0,
+    "anos_de_muestra": 6.01,
+    "bloque": 30,
+    "media_pct_ano": 9.703,
+    "ic95_pct_ano": [
+     -1.933,
+     21.6987
+    ],
+    "t_simple": 1.731,
+    "sharpe_anual": 0.706,
+    "sharpe_anual_ic95": [
+     -0.141,
+     1.558
+    ],
+    "maxdd_historico_pct": 27.7496,
+    "ic95_pct_ano_sensibilidad": {
+     "bloque_1": [
+      -1.3767,
+      20.4007
+     ],
+     "bloque_60": [
+      -3.1061,
+      22.2912
+     ]
+    }
+   },
+   "maxdd_pct": 27.7496,
+   "exposicion_media_pct": 24.1337,
+   "exposicion_maxima_pct": 34.7414
+  },
+  "dca_ano_1_bootstrap": {
+   "regla": "la misma, empezando en 0 % de BTC; 12 compras en el año (días 0, 30, 61…); bloques de 30 días",
+   "trayectorias": 10000,
+   "un_ano_p5_p50_p95_pct": [
+    -8.7299,
+    5.8926,
+    31.9808
+   ],
+   "media_pct_ano": 7.9912,
+   "exposicion_media_pct": 14.9666,
+   "ic95_media_aprox_pct_ano": [
+    -0.0782,
+    14.663
+   ],
+   "nota_ic": "aproximación: exposición media del primer año x IC95 de la media anual de BTC (sin capitalizar); la media simulada capitaliza y puede quedar algo fuera",
+   "maxdd_1ano_p50_p95_p99_pct": [
+    8.0714,
+    14.7696,
+    17.7264
+   ],
+   "p_maxdd_1ano_ge_20pct": 0.0025,
+   "p_ano_negativo": 0.2989
+  },
+  "minimos": {
+   "spot_usd": {
+    "valor": 5.0,
+    "fuente": "VERIFICACION.md C22 (mínimo de spot ~5 USD)",
+    "estado": "incierto"
+   },
+   "compra_mensual_usd_por_capital": {
+    "100": 2.17,
+    "1000": 21.67,
+    "10000": 216.67
+   }
+  }
+ },
+ "conciliacion_gate": {
+  "C11": {
+   "mu_sobre_sigma_aqui": 0.08533,
+   "ritmo_aqui": 123.69,
+   "anos_E_t_2_aqui": 4.44,
+   "anos_80pct_t2_fijo_aqui": 8.97,
+   "gate_K1_n_final_aqui": 1086.5,
+   "gate_K1_anos_aqui": 8.78,
+   "gate_K2_n_final_aqui": 1310.6,
+   "gate_K2_anos_aqui": 10.6,
+   "publicado_sharpe": 0.08541,
+   "publicado_ritmo": 125.5,
+   "publicado_K1_n_final": 1084.4,
+   "publicado_K1_anos": 8.64,
+   "publicado_n_E_t_196": 526.6,
+   "publicado_n_80pct_fijo_196": 1076.0,
+   "publicado_K2_n_final": 1308.0,
+   "publicado_K2_anos": 10.42
+  },
+  "C2": {
+   "mu_sobre_sigma_aqui": 0.03776,
+   "ritmo_aqui": 121.2,
+   "anos_E_t_2_aqui": 23.14,
+   "anos_80pct_t2_fijo_aqui": 46.72,
+   "gate_K1_n_final_aqui": 5546.7,
+   "gate_K1_anos_aqui": 45.76,
+   "gate_K2_n_final_aqui": 6690.8,
+   "gate_K2_anos_aqui": 55.2,
+   "publicado_sharpe": 0.03777,
+   "publicado_ritmo": 122.8,
+   "publicado_K1_n_final": 5545.3,
+   "publicado_K1_anos": 45.16,
+   "publicado_n_E_t_196": 2693.1,
+   "publicado_n_80pct_fijo_196": 5502.4
+  },
+  "C12": {
+   "mu_sobre_sigma_aqui": 0.04355,
+   "ritmo_aqui": 118.89,
+   "anos_E_t_2_aqui": 17.74,
+   "anos_80pct_t2_fijo_aqui": 35.81,
+   "gate_K1_n_final_aqui": 4170.9,
+   "gate_K1_anos_aqui": 35.08,
+   "gate_K2_n_final_aqui": 5031.2,
+   "gate_K2_anos_aqui": 42.32,
+   "publicado_sharpe": 0.04352,
+   "publicado_ritmo": 122.8,
+   "publicado_K1_n_final": 4176.1,
+   "publicado_K1_anos": 34.01,
+   "publicado_n_E_t_196": 2028.2,
+   "publicado_n_80pct_fijo_196": 4143.8
+  },
+  "C13": {
+   "mu_sobre_sigma_aqui": 0.06546,
+   "ritmo_aqui": 229.18,
+   "anos_E_t_2_aqui": 4.07,
+   "anos_80pct_t2_fijo_aqui": 8.22,
+   "gate_K1_n_final_aqui": 1846.2,
+   "gate_K1_anos_aqui": 8.06,
+   "gate_K2_n_final_aqui": 2227.1,
+   "gate_K2_anos_aqui": 9.72,
+   "publicado_sharpe": 0.06546,
+   "publicado_ritmo": 229.18,
+   "publicado_K1_n_final": 1846.2,
+   "publicado_K1_anos": 8.06,
+   "publicado_n_E_t_196": 896.7,
+   "publicado_n_80pct_fijo_196": 1832.0,
+   "publicado_K2_n_final": 2227.1,
+   "publicado_K2_anos": 9.72
+  },
+  "C4b": {
+   "mu_sobre_sigma_aqui": 0.04541,
+   "ritmo_aqui": 229.18,
+   "anos_E_t_2_aqui": 8.47,
+   "anos_80pct_t2_fijo_aqui": 17.09,
+   "gate_K1_n_final_aqui": 3836.6,
+   "gate_K1_anos_aqui": 16.74,
+   "gate_K2_n_final_aqui": 4627.9,
+   "gate_K2_anos_aqui": 20.19,
+   "publicado_sharpe": 0.04541,
+   "publicado_ritmo": 229.18,
+   "publicado_K1_n_final": 3836.6,
+   "publicado_K1_anos": 16.74,
+   "publicado_n_E_t_196": 1863.3,
+   "publicado_n_80pct_fijo_196": 3806.9
+  }
+ },
+ "gate_publicado": {
+  "fuente": "tests/daytrade/aritmetica_daytrade.py::compute",
+  "N_log": 259,
+  "obf": {
+   "c1": 2.796509923833253,
+   "c2": 1.9774311307979686
+  },
+  "obf_K2": {
+   "c1": 3.182639679109293,
+   "c2": 2.2504660991715584
+  }
+ }
+}
