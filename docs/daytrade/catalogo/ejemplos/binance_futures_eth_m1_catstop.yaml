@@ -134,8 +134,8 @@ max_trades_per_day: 1
 
 execution_condition:
   fill_rate_wilson_low_min: 0.90
-  min_sessions: 60
-  latency_p99_max_ms: 5000
+  min_sessions: 69
+  latency_max_ms: 5000
   stop_confirmed_within_s: 5
   fallback_id: null
 

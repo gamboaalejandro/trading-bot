@@ -394,11 +394,11 @@
           "required": [
             "fill_rate_wilson_low_min",
             "min_sessions",
-            "latency_p99_max_ms",
+            "latency_max_ms",
             "stop_confirmed_within_s",
             "fallback_id"
           ],
-          "description": "H24. Condición de ejecución medida en la demo de Binance para preregistrar esta versión: límite inferior de Wilson de la tasa de llenado de la entrada post-only, latencia p99 entre el cierre de la vela y el acuse de la orden, y stop confirmado en el exchange tras cada fill. La decisión la toma un script que solo lee métricas de ejecución.",
+          "description": "H24. Condición de ejecución medida en la demo de Binance para preregistrar esta versión: límite inferior de Wilson de la tasa de llenado de la entrada post-only, latencia máxima entre el cierre de la vela y el acuse de la orden, y stop confirmado en el exchange tras cada fill. La decisión la toma un script que solo lee métricas de ejecución.",
           "properties": {
             "fill_rate_wilson_low_min": {
               "type": "number",
@@ -409,11 +409,6 @@
               "type": "integer",
               "minimum": 5,
               "maximum": 1000
-            },
-            "latency_p99_max_ms": {
-              "type": "integer",
-              "minimum": 100,
-              "maximum": 900000
             },
             "stop_confirmed_within_s": {
               "type": "integer",
@@ -430,6 +425,12 @@
                   "pattern": "^[a-z0-9][a-z0-9_]{2,63}$"
                 }
               ]
+            },
+            "latency_max_ms": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900000,
+              "description": "Latencia máxima observada, en milisegundos, entre el cierre de la vela de la señal y el acuse de la orden de entrada, en todas las sesiones medidas. Con una operación al día no hay muestra para estimar un percentil 99."
             }
           }
         }
