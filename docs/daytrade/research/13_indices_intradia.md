@@ -16,8 +16,9 @@ réplica en GitHub, foro); **[CÁLCULO]** sale de un script de `13_indices/`; **
    [IC95 +2.5; +4.8], supera a Holm y al placebo, y es positiva en los tres subperiodos. Con el coste del CFD (0.64 pb
    ida y vuelta) deja +3.0 pb [+1.9; +4.2]. Se replica en el CFD US100 2014-2023: +3.9 pb neto [+1.8; +6.0]. Pero en
    SPY después del paper (2024-05 a 2026-04) se queda en +0.6 pb [−2.7; +4.0], y depende de la cola (el 5 % de las
-   mejores sesiones aporta el 199 % del bruto). **Nivel propuesto: ✅ pendiente de reproducción independiente; ⚠️
-   hasta entonces** [CÁLCULO].
+   mejores sesiones aporta el 199 % del bruto). Su DSR ilustrativo, dentro de muestra, no llega a 0.95 con la varianza
+   empírica de los ensayos. **Nivel propuesto: ✅ pendiente de reproducción independiente; ⚠️ hasta entonces**
+   [CÁLCULO; OPINIÓN].
 2. **Momentum de la última media hora (Gao, Han, Li y Zhou): 🗑️.** Existió en SPY hasta 2013 (+2.5 pb/día) y
    desapareció después (−0.2 pb [−1.3; +0.9] en 2014-2026). En QQQ y en el CFD US100 es ≈0. Su coste de equilibrio,
    1.2 pb, no cubre el coste real [CÁLCULO].
