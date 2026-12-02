@@ -90,7 +90,7 @@ def wilson(k: int, n: int, z: float = 1.959964) -> list[float] | None:
     return [round(100 * (mid - half), 4), round(100 * (mid + half), 4)]
 
 
-def iso(ms: int | float | None) -> str | None:
+def iso(ms: float | None) -> str | None:
     if ms is None or (isinstance(ms, float) and not np.isfinite(ms)):
         return None
     return dt.datetime.fromtimestamp(int(ms) / 1000, tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
@@ -260,7 +260,7 @@ def official_klines(sym: str, report: dict | None = None) -> pd.DataFrame:
     both = monthly.merge(daily, on="open_time", suffixes=("_m", "_d"))
     if report is not None:
         report["official_daily_files"] = len(daily_files)
-        report["official_daily_monthly_overlap_bars"] = int(len(both))
+        report["official_daily_monthly_overlap_bars"] = len(both)
         report["official_daily_monthly_conflicts"] = int(sum(
             (both[f"{c}_m"].to_numpy(float) != both[f"{c}_d"].to_numpy(float)).sum() for c in OHLCV))
         report["official_bars_from_daily_only"] = int((~daily.open_time.isin(monthly.open_time)).sum())
@@ -310,14 +310,14 @@ def compare_klines(sym: str) -> dict:
         "local_file": f"futures/{sym}_15m.csv",
         "local_sha256": sha256_file(LOCAL_FUT / f"{sym}_15m.csv"),
         "window_utc": [iso(lo), iso(hi)],
-        "rows_local": int(len(loc)),
-        "rows_official_in_window": int(len(off)),
+        "rows_local": len(loc),
+        "rows_official_in_window": len(off),
         "official_duplicates": dup_off,
         "official_misaligned": int((off.open_time % BAR_MS != 0).sum()),
         "official_close_time_ok_pct": round(float(((off.close_time - off.open_time) == BAR_MS - 1).mean() * 100), 4),
-        "matched": int(len(both)),
-        "missing_in_local": int(len(only_off)),
-        "extra_in_local": int(len(only_loc)),
+        "matched": len(both),
+        "missing_in_local": len(only_off),
+        "extra_in_local": len(only_loc),
     })
     eq = {}
     for c in OHLCV:
@@ -351,7 +351,7 @@ def compare_klines(sym: str) -> dict:
     day = pd.to_datetime(b2.timestamp, unit="ms", utc=True).dt.date
     g = pd.DataFrame({"day": day, "l": b2.volume_loc, "o": b2.volume_off}).groupby("day")[["l", "o"]].sum()
     dd = (g.l - g.o).abs()
-    res["volume_daily_sum_days"] = int(len(g))
+    res["volume_daily_sum_days"] = len(g)
     res["volume_daily_sum_days_diff_gt_1e-6"] = int((dd > 1e-6).sum())
     res["volume_daily_sum_days_rel_diff_gt_1pct"] = int((dd / g.o > 0.01).sum())
     res["volume_total_rel_diff"] = float((b2.volume_loc.sum() - b2.volume_off.sum()) / b2.volume_off.sum())
@@ -385,7 +385,7 @@ def compare_klines(sym: str) -> dict:
     res["official_zero_volume_bars"] = int((off_all["volume"] == 0).sum())
     # gaps of the official grid inside the window (missing bars in BOTH sources)
     grid = np.arange(lo, hi + 1, BAR_MS)
-    res["official_grid_missing"] = int(len(np.setdiff1d(grid, off.open_time.to_numpy())))
+    res["official_grid_missing"] = len(np.setdiff1d(grid, off.open_time.to_numpy()))
     res["official_grid_missing_utc"] = [iso(t) for t in np.setdiff1d(grid, off.open_time.to_numpy())[:40]]
     return res
 
@@ -405,7 +405,7 @@ def compare_funding(sym: str) -> dict:
         + 86_400_000 - 1
     n_local_after = int((loc.timestamp > archive_end).sum())
     loc = loc[loc.timestamp <= archive_end]
-    lo, hi = int(loc.timestamp.min()), int(loc.timestamp.max())
+    lo = int(loc.timestamp.min())
     off_w = off[(off.t_min >= lo) & (off.t_min <= archive_end)].drop_duplicates("t_min", keep="last")
     m = loc.merge(off_w, left_on="timestamp", right_on="t_min", how="outer", indicator=True)
     both = m[m._merge == "both"]
@@ -416,19 +416,19 @@ def compare_funding(sym: str) -> dict:
         "local_file": f"funding/{sym}.csv",
         "local_sha256": sha256_file(LOCAL_FUND / f"{sym}.csv"),
         "window_utc": [iso(lo), iso(archive_end)],
-        "rows_local_in_window": int(len(loc)),
+        "rows_local_in_window": len(loc),
         "rows_local_after_archive_not_contrasted": n_local_after,
-        "rows_official_in_window": int(len(off_w)),
+        "rows_official_in_window": len(off_w),
         "official_calc_time_not_on_minute": int((jitter != 0).sum()),
         "official_interval_hours": {str(k): int(v) for k, v in off_w.funding_interval_hours.value_counts().sort_index().items()},
-        "matched": int(len(both)),
+        "matched": len(both),
         "identical_pct": round(float((a == b).mean() * 100), 4) if len(a) else None,
         "equal_within_1e-12_pct": round(float((np.abs(a - b) <= 1e-12).mean() * 100), 4) if len(a) else None,
         "equal_within_1e-12_wilson95": wilson(int((np.abs(a - b) <= 1e-12).sum()), len(a)),
         "n_diff": int((a != b).sum()),
         "max_abs_diff": float(np.max(np.abs(a - b))) if len(a) else None,
-        "missing_in_local": int(len(only_off)),
-        "extra_in_local": int(len(only_loc)),
+        "missing_in_local": len(only_off),
+        "extra_in_local": len(only_loc),
         "official_exact_zero_pct": round(float((off_w.last_funding_rate == 0).mean() * 100), 2),
         "official_exact_0p01pct_pct": round(float((off_w.last_funding_rate == 0.0001).mean() * 100), 2),
     }
@@ -507,7 +507,7 @@ def structural_qc(df: pd.DataFrame, lo: int, hi: int) -> dict:
         runs = np.split(missing, np.where(np.diff(missing) != BAR_MS)[0] + 1)
         longest = max(len(r) for r in runs)
     return {
-        "rows": int(len(d)),
+        "rows": len(d),
         "first_utc": iso(d.open_time.min()) if len(d) else None,
         "last_utc": iso(d.open_time.max()) if len(d) else None,
         "duplicates": int(d.open_time.duplicated().sum()),
@@ -517,8 +517,8 @@ def structural_qc(df: pd.DataFrame, lo: int, hi: int) -> dict:
         "ohlc_inconsistent": int(((h < np.maximum(o, c)) | (l > np.minimum(o, c)) | (l <= 0)).sum()),
         "zero_volume_bars": int((d.volume == 0).sum()),
         "zero_trade_bars": int((d["count"] == 0).sum()),
-        "grid_bars_expected": int(len(grid)),
-        "grid_bars_missing": int(len(missing)),
+        "grid_bars_expected": len(grid),
+        "grid_bars_missing": len(missing),
         "longest_gap_bars": int(longest),
     }
 

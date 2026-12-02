@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Build and check the canonical calendars of config/calendars/ (single source of truth, principle V).
 
 The engine reads ONLY config/calendars/. The CSVs are generated: never edit them by hand. To change a date,
@@ -477,7 +476,9 @@ def build_meta(sessions: pd.DataFrame, events: pd.DataFrame, expiries: pd.DataFr
     files = {}
     for f in FILES:
         p = OUT / f
-        files[f] = {"sha256": sha256_file(p), "rows": int(sum(1 for _ in open(p, encoding="utf-8")) - 1)}
+        with open(p, encoding="utf-8") as fh:
+            n_rows = sum(1 for _ in fh) - 1
+        files[f] = {"sha256": sha256_file(p), "rows": n_rows}
     return {
         "generator": "scripts/build_calendars.py",
         "generator_version": GENERATOR_VERSION,
