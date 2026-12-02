@@ -27,7 +27,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
+import common11 as cm
 
 SYMBOLS = ("BTCUSDT", "ETHUSDT")
 EXPIRIES = cm.REPO / "config" / "calendars" / "expiries.csv"
@@ -62,7 +62,7 @@ def ratio_ci(a: np.ndarray, b: np.ndarray, seed: int = cm.SEED, n_boot: int = cm
     ra = a[rng.integers(0, len(a), (n_boot, len(a)))].mean(1)
     rb = b[rng.integers(0, len(b), (n_boot, len(b)))].mean(1)
     lo, hi = np.percentile(ra / rb, [2.5, 97.5])
-    return {"ratio": float(a.mean() / b.mean()), "lo": float(lo), "hi": float(hi), "n_a": int(len(a)), "n_b": int(len(b))}
+    return {"ratio": float(a.mean() / b.mean()), "lo": float(lo), "hi": float(hi), "n_a": len(a), "n_b": len(b)}
 
 
 def diff_ci(a: np.ndarray, b: np.ndarray, seed: int = cm.SEED, n_boot: int = cm.N_BOOT) -> dict:
@@ -70,7 +70,7 @@ def diff_ci(a: np.ndarray, b: np.ndarray, seed: int = cm.SEED, n_boot: int = cm.
     rng = np.random.default_rng(seed)
     d = a[rng.integers(0, len(a), (n_boot, len(a)))].mean(1) - b[rng.integers(0, len(b), (n_boot, len(b)))].mean(1)
     lo, hi = np.percentile(d, [2.5, 97.5])
-    return {"diff": float(a.mean() - b.mean()), "lo": float(lo), "hi": float(hi), "n_a": int(len(a)), "n_b": int(len(b))}
+    return {"diff": float(a.mean() - b.mean()), "lo": float(lo), "hi": float(hi), "n_a": len(a), "n_b": len(b)}
 
 
 def window_rv(b: cm.Bars, starts: pd.DatetimeIndex, nbars: int) -> np.ndarray:
@@ -178,13 +178,13 @@ def main() -> None:
 def write_md(res: dict) -> None:
     c = res["comprobacion_fechas"]
     L = ["# H27 (cripto) · Días de vencimiento de CME y Deribit frente al resto (descriptivo, sin ensayos)", "",
-         "Grupos de sesiones de NYSE: `venc_mensual` (día de vencimiento del futuro de BTC del CME, que coincide con el "
+         ("Grupos de sesiones de NYSE: `venc_mensual` (día de vencimiento del futuro de BTC del CME, que coincide con el "
          "vencimiento mensual de Deribit salvo festivos), `venc_trimestral` (los de marzo, junio, septiembre y diciembre), "
-         "`otros_viernes` (control por día de la semana) y `resto`. IC95 bootstrap por sesión.", "",
-         f"Fechas por regla frente a `config/calendars/expiries.csv`: CME, diferencias {c['cme_regla_propia_vs_archivo'] or 'ninguna'}; "
+         "`otros_viernes` (control por día de la semana) y `resto`. IC95 bootstrap por sesión."), "",
+         (f"Fechas por regla frente a `config/calendars/expiries.csv`: CME, diferencias {c['cme_regla_propia_vs_archivo'] or 'ninguna'}; "
          f"Deribit, diferencias {c['deribit_regla_propia_vs_archivo'] or 'ninguna'}. Vencimientos del CME adelantados por festivo: "
          f"{'; '.join(c['cme_desplazados_por_festivo']) or 'ninguno'}. Si la regla se leyera con 'y' (hábil en los dos países), "
-         f"cambiaría: {'; '.join(c['cme_lectura_y_difiere_en']) or 'nada'}.", ""]
+         f"cambiaría: {'; '.join(c['cme_lectura_y_difiere_en']) or 'nada'}."), ""]
     for sym, o in res["simbolos"].items():
         L += [f"## {sym}", "", f"Sesiones por grupo: {o['n']}; trimestrales: {o['n_trimestral']}.", "",
               "| Volatilidad (cociente frente a…) | venc. mensual / resto | venc. trimestral / resto | venc. mensual / otros viernes |",
@@ -192,29 +192,29 @@ def write_md(res: dict) -> None:
         for lab, name in (("rv_sesion_NY", "Sesión de NY (09:30-cierre)"), ("rv_deribit_0730_0800_utc", "Liquidación de Deribit (07:30-08:00 UTC)"),
                           ("rv_cme_1500_1600_londres", "Liquidación del CME (15:00-16:00 Londres)")):
             v = o[lab]
-            cell = lambda r: f"×{r['ratio']:.2f} [{r['lo']:.2f}; {r['hi']:.2f}] (n {r['n_a']} / {r['n_b']})"  # noqa: E731
+            cell = lambda r: f"×{r['ratio']:.2f} [{r['lo']:.2f}; {r['hi']:.2f}] (n {r['n_a']} / {r['n_b']})"
             L.append(f"| {name} | {cell(v['venc_mensual_vs_resto'])} | {cell(v['venc_trimestral_vs_resto'])} | {cell(v['venc_mensual_vs_otros_viernes'])} |")
         L += ["", "| Setup (bruto) | venc. mensual | venc. trimestral | otros viernes | resto | mensual − resto | mensual − otros viernes |",
               "|---|---|---|---|---|---|---|"]
         for k, nd in (("ORB_DIR_bruto_R", 3), ("ORB_BRK_bruto_R", 3), ("M1_bruto_pb", 1)):
             v = o[k]
-            f = lambda s: cm.fmt(s, nd=nd)  # noqa: E731
-            d = lambda r: f"{r['diff']:+.{nd}f} [{r['lo']:+.{nd}f}; {r['hi']:+.{nd}f}]"  # noqa: E731
+            f = lambda s, nd=nd: cm.fmt(s, nd=nd)
+            d = lambda r, nd=nd: f"{r['diff']:+.{nd}f} [{r['lo']:+.{nd}f}; {r['hi']:+.{nd}f}]"
             L.append(f"| {k} | {f(v['venc_mensual'])} | {f(v['venc_trimestral'])} | {f(v['otros_viernes'])} | {f(v['resto'])} | "
                      f"{d(v['mensual_menos_resto'])} | {d(v['mensual_menos_otros_viernes'])} |")
         L.append("")
         q = o["NFP"]
-        cell = lambda r: f"×{r['ratio']:.2f} [{r['lo']:.2f}; {r['hi']:.2f}] (n {r['n_a']} / {r['n_b']})"  # noqa: E731
+        cell = lambda r: f"×{r['ratio']:.2f} [{r['lo']:.2f}; {r['hi']:.2f}] (n {r['n_a']} / {r['n_b']})"
         L += [f"### {sym} · días de NFP (informe de empleo, 08:30 ET; `config/calendars/us_events.csv`)", "",
               f"Sesiones: {q['n']}.", "",
               f"- Volatilidad de 08:30 a 09:00 ET, NFP / sin NFP: {cell(q['rv_0830_0900_et_nfp_vs_sin_nfp'])}.",
-              f"- Volatilidad de la sesión de NY, NFP / sin NFP: {cell(q['rv_sesion_NY_nfp_vs_sin_nfp'])}; "
-              f"NFP en viernes / otros viernes sin NFP: {cell(q['rv_sesion_NY_nfp_vs_viernes_sin_nfp'])}.", "",
+              (f"- Volatilidad de la sesión de NY, NFP / sin NFP: {cell(q['rv_sesion_NY_nfp_vs_sin_nfp'])}; "
+              f"NFP en viernes / otros viernes sin NFP: {cell(q['rv_sesion_NY_nfp_vs_viernes_sin_nfp'])}."), "",
               "| Setup (bruto) | NFP | sin NFP | NFP − sin NFP | NFP en viernes − viernes sin NFP |", "|---|---|---|---|---|"]
         for k, nd in (("ORB_DIR_bruto_R", 3), ("ORB_BRK_bruto_R", 3), ("M1_bruto_pb", 1)):
             v = q[k]
-            f = lambda s: cm.fmt(s, nd=nd)  # noqa: E731
-            d = lambda r: f"{r['diff']:+.{nd}f} [{r['lo']:+.{nd}f}; {r['hi']:+.{nd}f}]"  # noqa: E731
+            f = lambda s, nd=nd: cm.fmt(s, nd=nd)
+            d = lambda r, nd=nd: f"{r['diff']:+.{nd}f} [{r['lo']:+.{nd}f}; {r['hi']:+.{nd}f}]"
             L.append(f"| {k} | {f(v['nfp'])} | {f(v['sin_nfp'])} | {d(v['nfp_menos_sin_nfp'])} | {d(v['nfp_viernes_menos_viernes_sin_nfp'])} |")
         L.append("")
     (cm.RESULTS / "p5_h27_vencimientos.md").write_text("\n".join(L) + "\n", encoding="utf-8")

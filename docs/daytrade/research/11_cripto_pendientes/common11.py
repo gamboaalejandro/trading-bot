@@ -28,7 +28,7 @@ for p in (HERE, STUDY09):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import common as c09  # noqa: E402  (09 study helpers: loaders, calendar, summarize, holm)
+import common as c09
 
 DATA_ROOT = c09.DATA_ROOT
 SEED = c09.SEED

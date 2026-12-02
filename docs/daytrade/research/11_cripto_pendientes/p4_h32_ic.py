@@ -26,7 +26,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
+import common11 as cm
 
 R09 = cm.STUDY09 / "results"
 VB = cm.REPO / "docs/daytrade/catalogo/verificacion/B"
@@ -172,7 +172,7 @@ def boot_stat(x: np.ndarray, fn, seed: int = cm.SEED, n_boot: int = cm.N_BOOT) -
     idx = rng.integers(0, len(x), size=(n_boot, len(x)))
     bs = np.array([fn(x[i]) for i in idx])
     lo, hi = np.percentile(bs, [2.5, 97.5])
-    return {"n": int(len(x)), "mean": float(fn(x)), "lo": float(lo), "hi": float(hi), "t": None}
+    return {"n": len(x), "mean": float(fn(x)), "lo": float(lo), "hi": float(hi), "t": None}
 
 
 def recompute() -> dict:
@@ -191,11 +191,11 @@ def recompute() -> dict:
             t = b_orb.add_costs(fn(b, s, n), b, s)
             t = t[t.valid]
             x = np.sort(t.gross_R.to_numpy())
-            k1 = max(1, int(round(0.01 * len(x))))
+            k1 = max(1, round(0.01 * len(x)))
             lo, hi = np.percentile(x, [1, 99])
             add("E3", f"ORB-{kind} {sym}: sin el 1 % mejor de las operaciones", cm.summ(x[:-k1]), "R", "recálculo con b_orb.py", "recálculo")
             add("E3", f"ORB-{kind} {sym}: media winsorizada 1-99", cm.summ(np.clip(x, lo, hi)), "R", "recálculo con b_orb.py", "recálculo")
-            k5 = max(1, int(round(0.05 * len(x))))
+            k5 = max(1, round(0.05 * len(x)))
             add("C26", f"ORB-{kind} {sym}: sin el 5 % mejor de las operaciones", cm.summ(x[:-k5]), "R", "recálculo con b_orb.py", "recálculo")
         # per-session expectation of the maker variants exactly as verifier B defined them
         base = b_orb.orb_dir(b, s, n)
@@ -214,7 +214,7 @@ def recompute() -> dict:
         # M1 tails and median
         m = c_momentum.build(sym, cal)["M1"]
         g = np.sort(np.sign(m.x.to_numpy()) * m.y.to_numpy() * 1e4)
-        k1 = max(1, int(round(0.01 * len(g))))
+        k1 = max(1, round(0.01 * len(g)))
         lo, hi = np.percentile(g, [1, 99])
         add("E4", f"M1 {sym}: sin el 1 % mejor de las sesiones", cm.summ(g[:-k1]), "pb", "recálculo con c_momentum.py", "recálculo")
         add("E4", f"M1 {sym}: media winsorizada 1-99", cm.summ(np.clip(g, lo, hi)), "pb", "recálculo con c_momentum.py", "recálculo")
@@ -252,7 +252,7 @@ def voltarget() -> dict:
     ref = J(VB / "results/verify_b_crypto.json")["trend_dd"]
     assert abs(sharpe(series["BTC_voltarget_15pct"]) - ref["causal_voltarget_15pct_sigma90"]["sharpe"]) < 1e-3
     assert abs(maxdd(series["BTC_voltarget_15pct"]) - ref["causal_voltarget_15pct_sigma90"]["maxdd"]) < 1e-3
-    out = {"ventana": [str(w0.date()), str(w1.date())], "dias": int(len(rr)), "bloque_dias": BLOCK}
+    out = {"ventana": [str(w0.date()), str(w1.date())], "dias": len(rr), "bloque_dias": BLOCK}
     for name, x in series.items():
         rng = np.random.default_rng(cm.SEED)
         iid = [rng.integers(0, len(x), len(x)) for _ in range(cm.N_BOOT)]
@@ -278,8 +278,8 @@ def main() -> None:
     cm.save_json(res, "p4_h32_ic.json")
     vt = extra["voltarget"]
     L = ["# H32 (cripto) · Intervalos de confianza de las cifras que el catálogo daba sin IC", "",
-         "IC95: bootstrap por sesión u operación (percentil, 2 000 remuestreos) o Wilson para proporciones. "
-         "'consulta' = el IC ya estaba en un JSON del repo; 'recálculo' = recalculado con el código de 09 o del verificador B.", "",
+         ("IC95: bootstrap por sesión u operación (percentil, 2 000 remuestreos) o Wilson para proporciones. "
+         "'consulta' = el IC ya estaba en un JSON del repo; 'recálculo' = recalculado con el código de 09 o del verificador B."), "",
          "## BTC con volatilidad objetivo del 15 % (verif. B, B27)", "",
          f"Ventana {vt['ventana'][0]} a {vt['ventana'][1]} ({vt['dias']} días). Bootstrap iid por día y por bloques de {vt['bloque_dias']} días.", "",
          "| Serie | Sharpe | IC95 iid | IC95 bloques | MaxDD | Rango 95 % del MaxDD iid | Rango 95 % del MaxDD bloques |", "|---|---|---|---|---|---|---|"]

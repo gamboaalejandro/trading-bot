@@ -20,8 +20,8 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
-from trials_daytrade import AGENT, TAG_PREREG, open_log, record_once  # noqa: E402
+import common11 as cm
+from trials_daytrade import AGENT, TAG_PREREG, open_log, record_once
 
 SYMBOL = "ETHUSDT"
 RISK = 0.0010        # P1: 0.10 % of equity at the stop (C13 and C4b templates)
@@ -177,7 +177,7 @@ def session_frame(b: cm.Bars, sess: pd.DataFrame, rows: list[dict], cost_bp: flo
 def block(t: pd.DataFrame) -> dict:
     """Per-session and per-trade statistics of one scenario."""
     tr = t[t.traded]
-    out = {"sessions": int(len(t)), "trades": int(len(tr)),
+    out = {"sessions": len(t), "trades": len(tr),
            "per_session": {"gross_bp": cm.summ(t.gross_bp_sess), "net_bp": cm.summ(t.net_bp),
                            "R_net": cm.summ(t.R_net), "R_gross": cm.summ(t.R_gross), "equity_bp": cm.summ(t.equity_bp)},
            "per_trade": {"gross_bp": cm.summ(tr.gross_bp), "net_bp": cm.summ(tr.net_bp), "R_gross": cm.summ(tr.R),
@@ -188,14 +188,14 @@ def block(t: pd.DataFrame) -> dict:
     if "reason" in tr:
         out["stops"] = cm.wilson(int((tr.reason == "stop").sum()), len(tr))
         st = tr[tr.reason == "stop"]
-        out["stopped_R_gross"] = cm.summ(st.R) if len(st) >= 5 else {"n": int(len(st)), "mean": float(st.R.mean()) if len(st) else None}
+        out["stopped_R_gross"] = cm.summ(st.R) if len(st) >= 5 else {"n": len(st), "mean": float(st.R.mean()) if len(st) else None}
     years = pd.DatetimeIndex(t.index).year
     out["per_session_by_year_gross_bp"] = {int(y): cm.summ(t.gross_bp_sess[years == y]) for y in sorted(set(years))}
     sp = cm.subperiod_of(t.index)
     out["per_session_by_subperiod"] = {p: {"gross_bp": cm.summ(t.gross_bp_sess[sp == p]), "net_bp": cm.summ(t.net_bp[sp == p])}
                                        for p in cm.SUBPERIODS}
     x = np.sort(t.net_bp.to_numpy())
-    k1 = max(1, int(round(0.01 * len(x))))
+    k1 = max(1, round(0.01 * len(x)))
     out["net_bp_without_top1pct_sessions"] = cm.summ(x[:-k1])
     out["sharpe_session_annual"] = (float(t.equity_bp.mean() / t.equity_bp.std(ddof=1) * np.sqrt(252))
                                     if t.equity_bp.std(ddof=1) > 0 else None)
@@ -247,7 +247,7 @@ def main() -> None:
     m_idx = b.idx(sess.close_utc - 2 * cm.BAR)   # bar 15:30-15:45 ET
     atr_prev = atr.reindex(sess.index - pd.Timedelta(days=1)).to_numpy()
     ok = np.array([s >= 0 and m >= 0 and b.complete(s, m) for s, m in zip(s_idx, m_idx)]) & np.isfinite(atr_prev)
-    excl = {"sesiones_calendario_sin_eventos": int(len(sess)), "fuera_de_datos_o_incompletas": int((~ok).sum())}
+    excl = {"sesiones_calendario_sin_eventos": len(sess), "fuera_de_datos_o_incompletas": int((~ok).sum())}
     sess, s_idx, m_idx, atr_prev = sess[ok], s_idx[ok], m_idx[ok], atr_prev[ok]
 
     def c13(fill, stop, strict=True, delay=0):
@@ -258,10 +258,10 @@ def main() -> None:
 
     C = cm.COSTS_RT_BP
     res = {"preregistro_trial_id": tid, "c4b_trial_id": c4b_id, "provenance": prov, "sesiones": excl,
-           "sesiones_operables": int(len(sess)), "periodo": [str(sess.index.min().date()), str(sess.index.max().date())]}
+           "sesiones_operables": len(sess), "periodo": [str(sess.index.min().date()), str(sess.index.max().date())]}
 
     # D0: replica of 09 M1 (all full NYSE days, exit at the close) as a sanity check
-    import c_momentum  # noqa: E402
+    import c_momentum
     d0 = c_momentum.build(SYMBOL, c_momentum.load_calendar())["M1"]
     g0 = np.sign(d0.x.to_numpy()) * d0.y.to_numpy() * 1e4
     res["D0_replica_09_gross_bp"] = cm.summ(g0)
@@ -345,7 +345,7 @@ def main() -> None:
     c4b_all = session_frame(b, sess_all, [run_c4b(b, s, m, True) for s, m in zip(sa, ma)], C["mixed"])
     res["post_hoc_sin_vetos"] = {
         "nota": "no preregistrado: añadido tras ver los resultados; mide el efecto de los vetos FOMC/IPC en esta muestra",
-        "sesiones": int(len(sess_all)), "sesiones_con_evento": int(ev.sum()),
+        "sesiones": len(sess_all), "sesiones_con_evento": int(ev.sum()),
         "C13_mixed_net_bp_all_days": cm.summ(c13_all.net_bp), "C13_mixed_net_bp_event_days": cm.summ(c13_all.net_bp[ev.to_numpy()]),
         "C4b_mixed_R_all_days": cm.summ(c4b_all.R_net), "C4b_mixed_R_event_days": cm.summ(c4b_all.R_net[ev.to_numpy()])}
 
@@ -400,8 +400,8 @@ def write_md(res: dict) -> None:
     f, f3 = cm.fmt, (lambda s: cm.fmt(s, nd=3))
     C, K = res["C13"], res["C4b"]
     L = ["# H12 · C13 (M1 de ETH con stop de catástrofe) y C4b en igualdad de condiciones", "",
-         f"Ensayo `{res['preregistro_trial_id']}` (preregistro en `p1_c13_catstop_fill.py`). Sesiones operables: "
-         f"{res['sesiones_operables']} ({res['periodo'][0]} a {res['periodo'][1]}). Celdas: media [IC95 bootstrap por sesión] (t, n).", "",
+         (f"Ensayo `{res['preregistro_trial_id']}` (preregistro en `p1_c13_catstop_fill.py`). Sesiones operables: "
+         f"{res['sesiones_operables']} ({res['periodo'][0]} a {res['periodo'][1]}). Celdas: media [IC95 bootstrap por sesión] (t, n)."), "",
          f"Réplica de M1 de 09 (sanidad): {f(res['D0_replica_09_gross_bp'])} pb.", "",
          "## Descomposición (pb del nocional por sesión operable; 0 si no hay operación)", "",
          "| Paso | Bruto | Neto |", "|---|---|---|"]
@@ -413,12 +413,12 @@ def write_md(res: dict) -> None:
         p = C[k]["per_session"]
         L.append(f"| {lab} | {f(p['gross_bp'])} | {f(p['net_bp'])} |")
     a = res["a_stop"]
-    L += ["", f"**(a) Stop a 1 ATR:** D3/D2 = {a['ratio_D3_over_D2'] if a['ratio_D3_over_D2'] is None else round(a['ratio_D3_over_D2'], 3)}; "
+    L += ["", (f"**(a) Stop a 1 ATR:** D3/D2 = {a['ratio_D3_over_D2'] if a['ratio_D3_over_D2'] is None else round(a['ratio_D3_over_D2'], 3)}; "
           f"diferencia D3 − D2 {f(a['diff_D3_minus_D2'])}; pasa el criterio de 2/3: **{a['passes_two_thirds']}**. "
-          f"Salidas por stop: {cm.fmt_w(C['C13_mixed']['stops'])}.",
-          f"**(b) Llenado:** {cm.fmt_w(res['b_fill']['fill_rate'])} (tocando: {cm.fmt_w(res['b_fill']['fill_rate_touch'])}). "
+          f"Salidas por stop: {cm.fmt_w(C['C13_mixed']['stops'])}."),
+          (f"**(b) Llenado:** {cm.fmt_w(res['b_fill']['fill_rate'])} (tocando: {cm.fmt_w(res['b_fill']['fill_rate_touch'])}). "
           f"Bruto de las llenadas sin stop {f(res['b_fill']['filled_gross_bp_no_stop'])}; de las no llenadas "
-          f"{f(res['b_fill']['unfilled_gross_bp_no_stop'])}.", "",
+          f"{f(res['b_fill']['unfilled_gross_bp_no_stop'])}."), "",
           "## Robustez de C13 (neto por sesión, pb)", "", "| Variante | Neto por sesión |", "|---|---|"]
     for k in ("C13_mixed_costx2", "C13_mixed_fundingx2", "C13_mixed_touch", "C13_mixed_delay1"):
         L.append(f"| {k} | {f(C[k]['per_session']['net_bp'])} |")
@@ -433,16 +433,16 @@ def write_md(res: dict) -> None:
     L.append(f"\nLlenado de C4b: {cm.fmt_w(res['C4b_fill']['fill_rate'])}.")
     ph = res["post_hoc_sin_vetos"]
     L += ["", "## Sin los vetos de FOMC e IPC (no preregistrado, añadido tras ver los resultados)", "",
-          f"Sesiones: {ph['sesiones']} ({ph['sesiones_con_evento']} con evento). C13 neto mixto por sesión: "
+          (f"Sesiones: {ph['sesiones']} ({ph['sesiones_con_evento']} con evento). C13 neto mixto por sesión: "
           f"{f(ph['C13_mixed_net_bp_all_days'])} pb; solo días con evento: {f(ph['C13_mixed_net_bp_event_days'])} pb. "
-          f"C4b neto mixto por sesión: {f3(ph['C4b_mixed_R_all_days'])} R; solo días con evento: {f3(ph['C4b_mixed_R_event_days'])} R."]
+          f"C4b neto mixto por sesión: {f3(ph['C4b_mixed_R_all_days'])} R; solo días con evento: {f3(ph['C4b_mixed_R_event_days'])} R.")]
     cp = res["comparacion"]
     L += ["", "## Comparación en igualdad de condiciones (coste mixto, P1 0.10 %, P3 ≤ 1.5x)", "",
           "| Métrica | C13 | C4b | C13 − C4b |", "|---|---|---|---|",
           f"| pb del capital por sesión | {f(cp['equity_bp_per_session']['C13'], nd=3)} | {f(cp['equity_bp_per_session']['C4b'], nd=3)} | {f(cp['equity_bp_per_session']['diff_C13_minus_C4b'], nd=3)} |",
           f"| % del capital al año | {f(cp['pct_equity_per_year']['C13'], nd=2)} | {f(cp['pct_equity_per_year']['C4b'], nd=2)} | |",
-          f"| Sharpe anualizado por sesión | {cp['sharpe_annual']['C13']:.2f} | {cp['sharpe_annual']['C4b']:.2f} | "
-          f"{cp['sharpe_annual']['diff_C13_minus_C4b']['diff']:+.2f} [{cp['sharpe_annual']['diff_C13_minus_C4b']['lo']:+.2f}; {cp['sharpe_annual']['diff_C13_minus_C4b']['hi']:+.2f}] |",
+          (f"| Sharpe anualizado por sesión | {cp['sharpe_annual']['C13']:.2f} | {cp['sharpe_annual']['C4b']:.2f} | "
+          f"{cp['sharpe_annual']['diff_C13_minus_C4b']['diff']:+.2f} [{cp['sharpe_annual']['diff_C13_minus_C4b']['lo']:+.2f}; {cp['sharpe_annual']['diff_C13_minus_C4b']['hi']:+.2f}] |"),
           f"| Nocional medio (x capital) | {cp['notional_x_mean_traded']['C13']:.3f} | {cp['notional_x_mean_traded']['C4b']:.3f} | |",
           "", f"Correlación por sesión entre los dos: {cp['correlation_equity_sessions']:.2f}. Sesiones operables por año: {cp['sesiones_por_ano']:.0f}.", ""]
     (cm.RESULTS / "p1_c13_c4b.md").write_text("\n".join(L) + "\n", encoding="utf-8")

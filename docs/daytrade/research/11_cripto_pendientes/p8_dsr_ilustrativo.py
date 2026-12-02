@@ -21,8 +21,8 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
-from trials_daytrade import n_for_dsr, open_log  # noqa: E402
+import common11 as cm
+from trials_daytrade import n_for_dsr, open_log
 
 GAMMA = 0.5772156649
 Z = NormalDist()
@@ -38,7 +38,7 @@ def dsr(x: np.ndarray, v: float, n: float) -> dict:
     skew, kurt = float(s.skew()), float(s.kurt() + 3)
     star = sr_star(v, n)
     den = math.sqrt(max(1e-12, 1 - skew * sr + (kurt - 1) / 4 * sr ** 2))
-    return {"N": n, "SR_sesion": sr, "SR_estrella": star, "asimetria": skew, "curtosis": kurt, "T": int(len(x)),
+    return {"N": n, "SR_sesion": sr, "SR_estrella": star, "asimetria": skew, "curtosis": kurt, "T": len(x),
             "DSR": Z.cdf((sr - star) * math.sqrt(len(x) - 1) / den)}
 
 
@@ -65,16 +65,16 @@ def main() -> None:
                            "neto_mixto_V_nula": dsr(net, v0, n), "bruto_V_nula": dsr(gross, v0, n)}
     cm.save_json(res, "p8_dsr_ilustrativo.json")
     L = ["# DSR ilustrativo de C13 con el N de los logs de ensayos (en muestra; no es el gate)", "",
-         f"V empírica = varianza del Sharpe por observación de la métrica primaria de {len(srs)} ensayos de cripto intradía "
-         f"= {v:.5f}. V nula = 1/T = {v0:.5f} (varianza de un Sharpe estimado con T sesiones si no hay efecto).", "",
+         (f"V empírica = varianza del Sharpe por observación de la métrica primaria de {len(srs)} ensayos de cripto intradía "
+         f"= {v:.5f}. V nula = 1/T = {v0:.5f} (varianza de un Sharpe estimado con T sesiones si no hay efecto)."), "",
          "| N usado | N | V | SR* por sesión | SR de C13 neto mixto | DSR neto mixto | SR de C13 bruto | DSR bruto |",
          "|---|---|---|---|---|---|---|---|"]
     for lab, d in res["C13"].items():
         for vlab, a, b in (("empírica", d["neto_mixto"], d["bruto"]), ("nula", d["neto_mixto_V_nula"], d["bruto_V_nula"])):
             L.append(f"| {lab} | {a['N']:.0f} | {vlab} | {a['SR_estrella']:.4f} | {a['SR_sesion']:.4f} | {a['DSR']:.3f} | "
                      f"{b['SR_sesion']:.4f} | {b['DSR']:.3f} |")
-    L += ["", "El gate de la constitución pide DSR >= 0.95 sobre un Sharpe fuera de muestra (walk-forward); esto es solo la "
-          "cuenta en muestra con el N de hoy."]
+    L += ["", ("El gate de la constitución pide DSR >= 0.95 sobre un Sharpe fuera de muestra (walk-forward); esto es solo la "
+          "cuenta en muestra con el N de hoy.")]
     (cm.RESULTS / "p8_dsr_ilustrativo.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
 

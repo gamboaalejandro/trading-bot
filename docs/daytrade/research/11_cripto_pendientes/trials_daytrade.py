@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parents[4]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from apps.research.validation.trials_log import METRICS, TRIAL, TrialsLog  # noqa: E402
+from apps.research.validation.trials_log import METRICS, TRIAL, TrialsLog
 
 TRIALS_DIR = REPO / "data" / "trials" / "daytrade"
 README = TRIALS_DIR / "README.md"
@@ -29,7 +29,7 @@ AGENT = "pruebas-cripto"
 TAG_RETRO = "retroactivo"
 TAG_PREREG = "preregistrado"
 TAG_LOST = "perdido-aprox"
-_BLOCK = re.compile(r"<!-- cuotas:inicio -->\s*```json\s*(\{.*?\})\s*```\s*<!-- cuotas:fin -->", re.S)
+_BLOCK = re.compile(r"<!-- cuotas:inicio -->\s*```json\s*(\{.*?\})\s*```\s*<!-- cuotas:fin -->", re.DOTALL)
 
 
 def read_quotas() -> dict:

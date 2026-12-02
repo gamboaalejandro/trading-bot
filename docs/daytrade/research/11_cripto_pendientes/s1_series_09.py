@@ -17,7 +17,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
+import common11 as cm
 
 SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT")
 RISK, LEV_CAP = 0.0010, 1.5
@@ -28,7 +28,7 @@ COSTS = {"maker": cm.COSTS_RT_BP["maker"], "mixto": cm.COSTS_RT_BP["mixed"], "ta
 def write(df: pd.DataFrame, name: str) -> dict:
     path = cm.RESULTS / name
     path.write_text(df.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
-    return {"filas": int(len(df)), "sha256": cm.sha256(path)}
+    return {"filas": len(df), "sha256": cm.sha256(path)}
 
 
 def orb_series(sym: str, cal: pd.DataFrame) -> dict:

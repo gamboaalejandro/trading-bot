@@ -25,8 +25,8 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
-from trials_daytrade import AGENT, TAG_PREREG, open_log, record_once  # noqa: E402
+import common11 as cm
+from trials_daytrade import AGENT, TAG_PREREG, open_log, record_once
 
 SYMBOLS = ("ETHUSDT", "BTCUSDT")
 TRAIL_ATR = 3.0
@@ -206,7 +206,6 @@ def main() -> None:
     cal = cm.c09.load_calendar()
     import c_momentum
     res = {"trial_id": tid, "provenance": prov, "por_moneda": {}}
-    allsess = None
     per_sess = {}
     E = []
     for sym in SYMBOLS:
@@ -223,7 +222,7 @@ def main() -> None:
         ev["n_blocked"] = ev.blocked_dates.apply(len)
         x = ev[ev.extended]
         res["por_moneda"][sym] = {
-            "sesiones_B0": int(len(t)), "ganadoras_al_cierre": int(len(ev)), "extendidas": int(ev.extended.sum()),
+            "sesiones_B0": len(t), "ganadoras_al_cierre": len(ev), "extendidas": int(ev.extended.sum()),
             "motivo_no_extendida": ev[~ev.extended].reason.value_counts().to_dict(),
             "motivo_salida": x.reason.value_counts().to_dict(), "horas_mediana": float(x.hours.median()),
             "horas_p90": float(x.hours.quantile(0.9)), "bloqueadas_B0": int(t.blocked.sum()),
@@ -240,10 +239,10 @@ def main() -> None:
         write_trades(sym, t, ev)
     # pooled per NYSE session (sum of both symbols; a session missing in one symbol counts 0 there)
     S = {k: pd.concat(v, axis=1).fillna(0.0).sum(axis=1).sort_index() for k, v in per_sess.items()}
-    res["sesiones"] = int(len(S["mixed"]))
+    res["sesiones"] = len(S["mixed"])
     res["delta_por_sesion"] = {k: cm.summ(S[k]) for k in ("gross", "maker", "mixed", "taker", "mixed_costx2", "mixed_fundx2")}
     x = np.sort(S["mixed"].to_numpy())
-    res["delta_por_sesion"]["mixed_sin_top1pct"] = cm.summ(x[:-max(1, int(round(0.01 * len(x))))])
+    res["delta_por_sesion"]["mixed_sin_top1pct"] = cm.summ(x[:-max(1, round(0.01 * len(x)))])
     res["B0_mixed_por_sesion"] = cm.summ(S["B0_mixed"])
     res["H1_mixed_por_sesion"] = cm.summ(S["B0_mixed"] + S["mixed"])
     sp = cm.subperiod_of(S["mixed"].index)

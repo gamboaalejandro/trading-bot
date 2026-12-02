@@ -19,8 +19,8 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
-from trials_daytrade import AGENT, TAG_PREREG, open_log, record_once  # noqa: E402
+import common11 as cm
+from trials_daytrade import AGENT, TAG_PREREG, open_log, record_once
 
 SYMBOLS = ("BNBUSDT", "XRPUSDT")
 FILES = [f"{k}/{s}{suf}" for s in SYMBOLS for k, suf in (("futures", "_15m.csv"), ("futures", "_1d.csv"), ("funding", ".csv"))]
@@ -70,7 +70,7 @@ def orb_ny(sym: str, cal: pd.DataFrame, rng) -> dict:
         if kind == "DIR":
             t["opp_R"] = b_orb.orb_dir(b, s, n, flip=True)["R"]
         t = t[t.valid].reset_index(drop=True)
-        r = {"n": int(len(t)), "gross_R": cm.summ(t.gross_R), "gross_bp": cm.summ(t.gross_bp),
+        r = {"n": len(t), "gross_R": cm.summ(t.gross_R), "gross_bp": cm.summ(t.gross_bp),
              "risk_bp_median": float(t.risk_bp.median()), "stopped_pct": float(100 * t.stopped.mean()),
              "amb_pct": float(100 * t.amb.mean()), "fund_R_mean": float(t.fund_R.mean())}
         for k in ("maker", "mixed", "taker"):
@@ -113,7 +113,7 @@ def m1(sym: str, cal: pd.DataFrame, rng) -> dict:
     yrs = pd.DatetimeIndex(t.index).year
     r["by_year_gross_bp"] = {int(y): cm.summ(g[yrs == y]) for y in sorted(set(yrs))}
     x = np.sort(g)
-    r["gross_without_top1pct"] = cm.summ(x[:-max(1, int(round(0.01 * len(x))))])
+    r["gross_without_top1pct"] = cm.summ(x[:-max(1, round(0.01 * len(x)))])
     return r
 
 
@@ -153,7 +153,7 @@ def main() -> None:
 
 
 def write_md(res: dict) -> None:
-    f3 = lambda s: cm.fmt(s, nd=3)  # noqa: E731
+    f3 = lambda s: cm.fmt(s, nd=3)
     L = ["# H13 · BNB y XRP en la apertura de NY con las reglas de 09", "",
          "Celdas: media [IC95 bootstrap por operación] (t, n). R en el ORB, pb en M1. Neto = tras coste de ida y vuelta y funding.", "",
          "| Prueba | Símbolo | Bruto | Neto mixto | Neto taker | Placebo de hora (percentil) | Placebo de dirección o permutación | Signo 2020-21 / 2022-23 / 2024-26 |",

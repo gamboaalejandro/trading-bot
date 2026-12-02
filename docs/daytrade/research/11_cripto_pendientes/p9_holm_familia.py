@@ -15,8 +15,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import common11 as cm  # noqa: E402
-from trials_daytrade import TAG_PREREG, open_log  # noqa: E402
+import common11 as cm
+from trials_daytrade import TAG_PREREG, open_log
 
 
 def primary_p(m: dict) -> float | None:
@@ -55,8 +55,8 @@ def main() -> None:
            "nuevos": [r for r in rows if r["tag"] == TAG_PREREG], "filas": rows}
     cm.save_json(res, "p9_holm_familia.json")
     L = [f"# Holm sobre la familia ampliada de cripto intradía ({len(with_p)} ensayos con p)", "",
-         f"Familia ampliada: todos los ensayos de `cripto_intradia.jsonl` ({len(with_p)}). Familia de 09 más los nuevos: "
-         f"{len(fam09)}. p = p bilateral de la métrica primaria de cada ensayo (bruto).", "",
+         (f"Familia ampliada: todos los ensayos de `cripto_intradia.jsonl` ({len(with_p)}). Familia de 09 más los nuevos: "
+         f"{len(fam09)}. p = p bilateral de la métrica primaria de cada ensayo (bruto)."), "",
          f"Sobreviven (Holm < 0.05) en la ampliada: {', '.join(res['sobreviven_ampliada']) or 'ninguno'}.",
          f"En la de 09 más los nuevos: {', '.join(res['sobreviven_09_mas_nuevos']) or 'ninguno'}.", "",
          "## Ensayos nuevos (preregistrados el 2026-12-02)", "",

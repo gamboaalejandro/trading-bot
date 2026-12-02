@@ -32,8 +32,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from common11 import REPO, wilson  # noqa: E402
-from trials_daytrade import AGENT, TAG_LOST, TAG_RETRO, open_log, p_two_sided, record_once  # noqa: E402
+from common11 import REPO, wilson
+from trials_daytrade import (
+    AGENT,
+    TAG_LOST,
+    TAG_RETRO,
+    open_log,
+    p_two_sided,
+    record_once,
+)
 
 D09 = "docs/daytrade/research/09_cripto"
 VB = "docs/daytrade/catalogo/verificacion/B"
