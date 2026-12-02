@@ -333,6 +333,22 @@ def main() -> None:
         "C13": cm.summ(a.equity_bp * spy / 100), "C4b": cm.summ(c4.equity_bp * spy / 100),
         "nota": "media por sesión x sesiones operables por año / 100 (% del capital al año, sin capitalizar)"}
 
+    # NOT preregistered (added after seeing the results): the same rules without the FOMC/CPI vetoes, to measure how
+    # much of the in-sample figure comes from leaving out event days whose M1 result was already known (09, B3).
+    sess_all = cm.nyse_sessions(veto_events=False, full_days_only=True)
+    sa, ma = b.idx(sess_all.open_utc), b.idx(sess_all.close_utc - 2 * cm.BAR)
+    aa = atr.reindex(sess_all.index - pd.Timedelta(days=1)).to_numpy()
+    oka = np.array([s >= 0 and m >= 0 and b.complete(s, m) for s, m in zip(sa, ma)]) & np.isfinite(aa)
+    sess_all, sa, ma, aa = sess_all[oka], sa[oka], ma[oka], aa[oka]
+    ev = sess_all.fomc | sess_all.cpi
+    c13_all = session_frame(b, sess_all, [run_c13(b, s, m, x, True, True) for s, m, x in zip(sa, ma, aa)], C["mixed"])
+    c4b_all = session_frame(b, sess_all, [run_c4b(b, s, m, True) for s, m in zip(sa, ma)], C["mixed"])
+    res["post_hoc_sin_vetos"] = {
+        "nota": "no preregistrado: añadido tras ver los resultados; mide el efecto de los vetos FOMC/IPC en esta muestra",
+        "sesiones": int(len(sess_all)), "sesiones_con_evento": int(ev.sum()),
+        "C13_mixed_net_bp_all_days": cm.summ(c13_all.net_bp), "C13_mixed_net_bp_event_days": cm.summ(c13_all.net_bp[ev.to_numpy()]),
+        "C4b_mixed_R_all_days": cm.summ(c4b_all.R_net), "C4b_mixed_R_event_days": cm.summ(c4b_all.R_net[ev.to_numpy()])}
+
     # criteria
     prim = res["C13"]["C13_mixed"]["per_session"]["net_bp"]
     gross = res["C13"]["C13_mixed"]["per_session"]["gross_bp"]
@@ -415,6 +431,11 @@ def write_md(res: dict) -> None:
         p = K[k]["per_session"]
         L.append(f"| {k} | {f3(p['R_gross'])} | {f3(p['R_net'])} |")
     L.append(f"\nLlenado de C4b: {cm.fmt_w(res['C4b_fill']['fill_rate'])}.")
+    ph = res["post_hoc_sin_vetos"]
+    L += ["", "## Sin los vetos de FOMC e IPC (no preregistrado, añadido tras ver los resultados)", "",
+          f"Sesiones: {ph['sesiones']} ({ph['sesiones_con_evento']} con evento). C13 neto mixto por sesión: "
+          f"{f(ph['C13_mixed_net_bp_all_days'])} pb; solo días con evento: {f(ph['C13_mixed_net_bp_event_days'])} pb. "
+          f"C4b neto mixto por sesión: {f3(ph['C4b_mixed_R_all_days'])} R; solo días con evento: {f3(ph['C4b_mixed_R_event_days'])} R."]
     cp = res["comparacion"]
     L += ["", "## Comparación en igualdad de condiciones (coste mixto, P1 0.10 %, P3 ≤ 1.5x)", "",
           "| Métrica | C13 | C4b | C13 − C4b |", "|---|---|---|---|",

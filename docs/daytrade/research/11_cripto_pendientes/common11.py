@@ -91,6 +91,9 @@ def summ(x, seed: int = SEED) -> dict:
     s = c09.summarize(x, seed=seed)
     if len(x) >= 2:
         sd = float(x.std(ddof=1))
+        if sd <= 1e-9 * max(1.0, abs(float(x.mean()))):  # degenerate (all equal): no t, p or Sharpe
+            sd = 0.0
+            s.update({"t": float("nan"), "p": float("nan")})
         s["sd"] = sd
         s["sharpe_obs"] = float(x.mean() / sd) if sd > 0 else float("nan")
     return s
