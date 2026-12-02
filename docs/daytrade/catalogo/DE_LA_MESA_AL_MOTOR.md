@@ -65,7 +65,7 @@ son los que usan los documentos del proyecto; 010 está propuesto para la skill 
 | **011 · Servicio de calendarios** (propuesta) | `check` diario en el motor, alertas a 30 días de `review_by` y de `valid_until`, procedimiento mensual de revisión con bls.gov y federalreserve.gov desde la máquina del usuario | El motor no abre posiciones si `check` falla (test); la alerta salta en un test con fecha simulada; cada cambio de fecha queda con su fuente |
 | **012 · Log y gate intradía** (propuesta) | Implementación de `GATE_INTRADIA.md`; registro de cada prueba hacia delante; captura y bloqueo de las muestras hacia delante; `HoldoutLock` generalizado | Reproduce las cifras de `GATE_INTRADIA.md` §7; tests con fixtures deterministas; una muestra bloqueada no se puede leer sin el registro de apertura |
 
-El orden lógico es 011 → 005 y 006 en paralelo → 012 → demo (§5). 007 y 008 pueden esperar a la demo.
+El orden lógico es 011 → 005 y 006 en paralelo → 012 → demo (§5). 007 y 008 pueden esperar a la demo. El preregistro de las versiones por defecto no espera a ninguna (§3).
 
 ---
 
@@ -120,19 +120,20 @@ Quedan dos textos por alinear con esa decisión (no son de este agente):
 
 | Paso | Qué es | Bloquea | Fecha más temprana [OPINIÓN, salvo cifras CÁLCULO] |
 |---|---|---|---|
-| 1 | Specs 011, 005 y 006 (calendarios, MT5, motor) | Todo lo demás | 2027 (meses de trabajo) |
-| 2 | Revisión de 5 perspectivas de C11, C13 y los límites (principio VII, H19) | El preregistro | Con el paso 1 |
-| 3 | El usuario confirma `config/daytrade_risk.yml` y elige broker de MT5 (§10) | La demo con órdenes | Cuando quiera |
-| 4 | **Preregistro de C11 y C13** (las versiones por defecto, §8) con el commit que fija la fecha | El reloj del gate | Cuanto antes: el reloj del OOS hacia delante empieza aquí |
-| 5 | Demo: 1 semana en sombra y al menos 4 semanas con órdenes sin incidencias graves (§5) | El paso 6 | ~5 semanas tras el paso 1 |
+| 1 | Revisión de 5 perspectivas de C11, C13 y los límites (principio VII, H19) | El preregistro | Cuando se haga |
+| 2 | **Preregistro de C11 y C13** (las versiones por defecto, §8): el commit fija las reglas y la fecha | El reloj del gate | Justo después del paso 1. No necesita el motor: la historia (WF y PBO) se calcula antes de la primera mirada, y los datos hacia delante se acumulan desde la fecha del commit |
+| 3 | Specs 011, 005, 006 y 012 (calendarios, MT5, motor y gate) | La demo y la evaluación | 2027 (meses de trabajo) |
+| 4 | El usuario confirma `config/daytrade_risk.yml` y elige broker de MT5 (§10) | La demo con órdenes | Cuando quiera |
+| 5 | Demo: 1 semana en sombra y al menos 4 semanas con órdenes sin incidencias graves (§5) | El paso 6 | ~5 semanas tras el paso 3 |
 | 6 | Opcional: 100 USD reales en Binance para validar la ejecución (constitución I, excepción) | Nada: nunca es evidencia | Tras el paso 5 |
 | 7 | Mediciones de la demo con su n (coste, llenado, latencia) | La elección de versión (§8) y el coste ×1 del gate | C13: ≈69 sesiones (≈16 semanas); C11: 20 fills de stop (≈8 semanas) [CÁLCULO] |
-| 8 | Primera mirada del gate intradía | El dinero real por el edge | C11 ≈4.3 años y C13 ≈4.0 años después del paso 4 [CÁLCULO]: ~2031 |
+| 8 | Primera mirada del gate intradía | El dinero real por el edge | C11 ≈4.3 años y C13 ≈4.0 años después del paso 2 [CÁLCULO]: ~2031 |
 | 9 | Nivel B → demo prolongada ≥ 3 meses → dinero real escalado | — | Solo si el gate da B y el usuario lo decide (`GATE_INTRADIA.md` §3.2) |
 
-Recomendación [OPINIÓN]: no esperar a la demo para preregistrar las versiones por defecto. El coste ×1 del gate es el
-que se mida después en la demo (`GATE_INTRADIA.md` §6.2), así que el preregistro puede fijar la regla del coste sin
-conocer aún su valor, y cada mes de espera retrasa la primera mirada un mes.
+Recomendación [OPINIÓN]: no esperar al motor ni a la demo para preregistrar las versiones por defecto. El coste ×1 del
+gate es el que se mida después en la demo (`GATE_INTRADIA.md` §6.2), así que el preregistro puede fijar la regla del
+coste sin conocer aún su valor, y cada mes de espera retrasa la primera mirada un mes. Si después la demo dice que la
+versión por defecto no se puede ejecutar (§8), la alternativa necesita su propio preregistro y su reloj empieza de cero.
 
 ---
 
@@ -358,7 +359,7 @@ Constitución VI y PLAN §7.9. Cada paso del camino exige lo anterior más lo su
 
 | Paso | Precondición | Cómo se comprueba |
 |---|---|---|
-| Demo | Claves de demo propias (Binance Demo Trading), separadas de testnet y de real; sin permiso de retiro; con lista blanca de IP; solo en variables de entorno o en un `.env` fuera de git | `core/secrets.py` (lee solo variables de entorno y rechaza valores de ejemplo); nunca en el repo, en logs ni en el chat |
+| Demo | Claves de demo propias (Binance Demo Trading), separadas de testnet y de real; sin permiso de retiro; con lista blanca de IP; solo en variables de entorno o en un `.env` fuera de git | `core/secrets.py` (lee solo variables de entorno y rechaza valores de ejemplo); nunca en el repo, en logs ni en el chat. Hoy tiene un par para spot demo y otro para el testnet de futuros: la spec 006 debe fijar qué par usa la demo de futuros (`demo-fapi.binance.com`) [VERIFICAR si Demo Trading da una sola clave para spot y futuros] |
 | Demo de MT5 | El usuario inicia sesión a mano en el terminal; el bot se adjunta sin contraseña | La contraseña nunca está en el repo ni en variables del bot |
 | **Antes de cualquier dinero real** | **Rotar en Binance las claves que siguen en el historial de git** (decisión del usuario, 2026-11-13; hotfix 2.2.1) | El usuario lo confirma con una fila con fecha en `DECISIONES_USUARIO.md` (nunca la clave) |
 | 100 USD reales | Una clave real **nueva**, creada para esto, sin permiso de retiro, con lista blanca de IP y solo con el permiso del mercado que se valida; en el exchange solo el capital del paso (recomendación tras el hackeo de 2026-10-29, `DECISIONES_USUARIO.md`) | `TRADING_MODE=live`, `LIVE_TRADING_CONFIRM=I_UNDERSTAND`, `user_confirmed: true` en `risk_limits.yml` y en `daytrade_risk.yml`, y comprobación del tipo de cuenta en el arranque |

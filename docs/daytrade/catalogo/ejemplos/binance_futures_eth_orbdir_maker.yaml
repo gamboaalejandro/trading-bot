@@ -133,7 +133,7 @@ execution_condition:
   min_sessions: 69
   latency_max_ms: 5000
   stop_confirmed_within_s: 5
-  fallback_id: binance_futures_eth_m1_catstop
+  fallback_id: null
 
 costs:
   decision_scenario: mixed_with_fill_model

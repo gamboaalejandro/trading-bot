@@ -166,7 +166,7 @@ descubrieron las combinaciones.
 | Muestra | Para qué | Regla |
 |---|---|---|
 | Spot ETHUSDT de 15 min, 2017-08 a 2020-08 (765 sesiones) | Confirmar la **señal bruta** de C13 o C4b (es spot y otro régimen: no sirve para el neto) | Veto si el IC95 del bruto queda entero por debajo de 0 |
-| Velas M1 del broker de MT5 anteriores al preregistro, si se exportan y se bloquean sin mirarlas | Confirmar C11, C2 o C12 | Veto si el IC95 del neto queda entero por debajo de 0. Se excluye 2024-08-22 a 2026-08-21: QQQ ya se miró en ese periodo |
+| Velas M1 del broker de MT5 posteriores al 2026-08-21 y anteriores al preregistro, si se exportan y se bloquean sin mirarlas | Confirmar C11, C2 o C12 | Veto si el IC95 del neto queda entero por debajo de 0. Antes de esa fecha no hay nada intacto: el mismo fenómeno ya se miró en SPY (hasta el 2026-04-09) y en QQQ (2024-08-22 a 2026-08-21), índices muy correlacionados con el Nasdaq-100 [OPINIÓN] |
 
 Se abren una sola vez, justo después del preregistro, y el resultado se publica sea cual sea. Un buen resultado en una
 muestra intacta **no** sustituye a la muestra hacia delante.
@@ -182,7 +182,9 @@ muestra intacta **no** sustituye a la muestra hacia delante.
   mejor neto medio en **todos los bloques anteriores**, y se mide en ese bloque.
 - La serie de los bloques medidos es el WF de la combinación. Se publica su neto medio con IC95 y la fracción de
   bloques positivos.
-- **Para preregistrar** hace falta un neto medio del WF > 0. Es un filtro de entrada, no la prueba que decide.
+- Hace falta un neto medio del WF > 0 **antes de la primera mirada**. Es un filtro de entrada, no la prueba que decide.
+  Como la historia no cambia, se puede calcular después del preregistro sin contaminar nada: las reglas ya están
+  fijadas.
 
 ### 6.2 Costes ×1 y ×2
 
@@ -249,8 +251,8 @@ muestra intacta **no** sustituye a la muestra hacia delante.
     gap).
 - **Cálculo:** matriz de resultados por sesión (sesiones × variantes), 16 bloques, `pbo_cscv(M, S=16)` de
   `apps/research/validation/pbo.py`.
-- **Dónde:** en la historia, al preregistrar. En la mirada final, otra vez sobre la muestra hacia delante: el motor de
-  la spec 006 calcula en sombra todas las variantes de la familia, sin enviar órdenes.
+- **Dónde:** en la historia, antes de la primera mirada. En la mirada final, otra vez sobre la muestra hacia delante:
+  el motor de la spec 006 calcula en sombra todas las variantes de la familia, sin enviar órdenes.
 - **Umbral:** PBO ≤ 0.30 en los dos cálculos (el del PLAN).
 
 ### 6.6 Benchmarks nulos
@@ -306,8 +308,9 @@ en la unidad de la métrica principal]:
 
 ### 8.1 Secuencia
 
-1. **Al preregistrar:** WF de la historia con neto > 0 (§6.1), PBO de la historia ≤ 0.30 (§6.5) y las muestras
-   intactas sin veto (§5.3). Si falla algo, no se preregistra (sigue en C).
+1. **Antes de la primera mirada:** WF de la historia con neto > 0 (§6.1), PBO de la historia ≤ 0.30 (§6.5) y las
+   muestras intactas sin veto (§5.3). Si falla algo, C y retirada. El preregistro no tiene que esperar a estos cálculos:
+   la fecha del commit es la que pone en marcha el reloj de la muestra hacia delante.
 2. **Primera mirada** (n de §7): si el neto ≤ 0, C y retirada. Si z ≥ umbral de la primera mirada y se cumple todo lo
    del nivel B, nivel B. Si no, se sigue.
 3. **Mirada final:** si z ≥ umbral final y se cumple todo lo del nivel B, nivel B (o A si además se cumple lo de A).
