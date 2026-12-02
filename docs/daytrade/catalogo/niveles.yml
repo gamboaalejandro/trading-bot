@@ -42,6 +42,9 @@
 #               la ruta de un campo de la plantilla; el validador exige que coincida.
 #   probado     parámetros con los que se midió la pieza. Otro valor es una variante nueva: cuenta como
 #               ensayo en el log de day trading.
+#   chequeo     (filtros) tipo de chequeo de combination.schema.json que implementa el filtro.
+#   via_veto    (F4, F5) el filtro se declara como veto de calendario en news_vetoes.
+#   tipos_stop, tipos_trailing  (salidas) tipos de stop o de trailing del esquema que implementan la pieza.
 
 version: 1
 catalogo: "docs/daytrade/CATALOGO_ESTRATEGIAS.md v0.2 (2026-11-30)"
@@ -123,7 +126,7 @@ piezas:
   B1:
     nombre: "Día hábil de NYSE frente a fin de semana o festivo"
     ficha: [candidato]
-    detectores: [xnys_session, xnys_closed]
+    detectores: [xnys_session, xnys_closed, xnys_early_close]
     binance_futures: candidato
   B2:
     nombre: "FOMC"
@@ -405,6 +408,7 @@ piezas:
   F1:
     nombre: "Coste estimado / R > 0.10"
     ficha: [candidato, debil]
+    chequeo: cost_to_r_max
     tabla_plataformas: true
     mt5: candidato
     binance_futures: debil
@@ -412,76 +416,91 @@ piezas:
   F2:
     nombre: "Spread > 2 × la mediana de ese minuto, o ida y vuelta de US100 > 1.5 pb"
     ficha: [candidato]
+    chequeo: spread_max
     mt5: candidato
   F3:
     nombre: "Calendario caducado"
     ficha: [candidato]
+    chequeo: calendar_valid
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato
   F4:
     nombre: "Día de FOMC: no se abre el setup de apertura en todo el día"
     ficha: [candidato]
+    via_veto: FOMC   # se declara en news_vetoes, no en filters
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato
   F5:
     nombre: "IPC: no operar la apertura (cripto)"
     ficha: [candidato]
+    via_veto: CPI   # se declara en news_vetoes, no en filters
     binance_futures: candidato
     binance_spot: candidato
   F6:
     nombre: "Ventana del dato de las 10:00 o de un discurso de la Fed"
     ficha: [no_comprobable]
+    chequeo: data_window_skip
     mt5: no_comprobable
   F7:
     nombre: "Día de resultados de la acción"
     ficha: [no_comprobable]
+    chequeo: earnings_day_skip
     mt5: no_comprobable
   F8:
     nombre: "Volatilidad no programada, halt, incidencia del exchange o spread anómalo"
     ficha: [candidato]
+    chequeo: anomaly_pause
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato
   F9:
     nombre: "Tercil alto de volatilidad (cripto): mitad de riesgo o no operar"
     ficha: [debil]
+    chequeo: vol_tercile_reduce
     binance_futures: debil
     binance_spot: debil
   F10:
     nombre: "US100 sin gap: no hay ORB"
     ficha: [candidato]
+    chequeo: no_gap_skip
     mt5: candidato
   F11:
     nombre: "Fin de semana o festivo de NYSE (cripto)"
     ficha: [candidato]
+    chequeo: weekend_or_holiday_skip
     binance_futures: candidato
     binance_spot: candidato
   F12:
     nombre: "Funding extremo en contra justo antes de una liquidación"
     ficha: [debil]
+    chequeo: funding_against_skip
     binance_futures: debil
   F13:
     nombre: "En contra de la continuación tras un shock ≥ 4σ"
     ficha: [debil]
+    chequeo: shock_continuation_guard
     binance_futures: debil
     binance_spot: debil
   F14:
     nombre: "Datos incompletos o viejos"
     ficha: [candidato]
+    chequeo: data_complete
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato
   F15:
     nombre: "Tamaño por debajo del mínimo"
     ficha: [candidato]
+    chequeo: min_size
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato
   F16:
     nombre: "Kill-switch activo"
     ficha: [candidato]
+    chequeo: kill_switch
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato
@@ -490,6 +509,7 @@ piezas:
   S1:
     nombre: "Stop en el servidor o exchange desde la entrada"
     ficha: [candidato]
+    tipos_stop: [atr_multiple, range_opposite]
     tabla_plataformas: true
     mt5: candidato
     binance_futures: candidato
@@ -497,6 +517,7 @@ piezas:
   S2:
     nombre: "Stop en el extremo opuesto del rango"
     ficha: [candidato]
+    tipos_stop: [range_opposite]
     mt5: candidato
     binance_futures: candidato
   S3:
@@ -509,6 +530,7 @@ piezas:
   S4:
     nombre: "Trailing"
     ficha: [candidato, debil]
+    tipos_trailing: [signal_exit, chandelier_atr, donchian_mid]
     tabla_plataformas: true
     mt5: debil
     binance_futures: debil
@@ -542,6 +564,7 @@ piezas:
   S9:
     nombre: "Stop de catástrofe diario"
     ficha: [candidato]
+    tipos_stop: [daily_catastrophe_atr]
     mt5: candidato
     binance_futures: candidato
     binance_spot: candidato

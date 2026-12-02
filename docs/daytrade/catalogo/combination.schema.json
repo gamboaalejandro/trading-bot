@@ -1,68 +1,182 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:trading-bot:daytrade:combination:1.0",
-  "title": "Combinación de trading (plantilla de preregistro)",
-  "description": "Plantilla que el usuario llena y el motor ejecuta. Cada campo apunta a piezas del catálogo (docs/daytrade/CATALOGO_ESTRATEGIAS.md). El kill-switch (-2 %/-5 % diario, 10 %/20 % de drawdown) y los techos en código viven en config/risk_limits.yml y NO se pueden cambiar desde aquí: una combinación solo puede ser más estricta. validar_combinaciones.py añade las comprobaciones que un JSON Schema no puede hacer (basura, piezas no comprobables, techos leídos del config).",
+  "$id": "urn:trading-bot:daytrade:combination:2.0",
+  "title": "Combinación de trading (plantilla de preregistro, versión 2 con tipos)",
+  "description": "Plantilla de una combinación del catálogo (docs/daytrade/CATALOGO_ESTRATEGIAS.md). HOY ES UN DOCUMENTO DE PREREGISTRO: fija las reglas antes de mirar datos nuevos. Ningún código la ejecuta todavía. El motor que la ejecutará es el de la spec 006 (motor de sesión multiplataforma y laboratorio de combinaciones; ver docs/daytrade/catalogo/DE_LA_MESA_AL_MOTOR.md). Desde la versión 2, todo lo que el motor necesita tiene tipo: tipos de día con detectores y parámetros, setup, filtros, salidas, tamaño (con los insumos de Kelly P4) y costes por lado. Los textos libres (hypothesis, risk_covered, comment, notes) son el argumento para las personas; el motor no los lee. El kill-switch y los techos viven en config/risk_limits.yml y config/daytrade_risk.yml: una combinación solo puede ser más estricta. Los niveles de las piezas viven en docs/daytrade/catalogo/niveles.yml. validar_combinaciones.py añade las comprobaciones que un JSON Schema no puede hacer.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version", "id", "name", "catalog_ref", "status", "created", "platform", "instruments",
-    "horizon", "shadow", "hypothesis", "day_types", "setup", "filters", "exits", "risk",
-    "news_vetoes", "max_trades_per_day", "costs", "notes"
+    "schema_version",
+    "id",
+    "name",
+    "catalog_ref",
+    "status",
+    "purpose",
+    "created",
+    "platform",
+    "instruments",
+    "horizon",
+    "shadow",
+    "executable_by",
+    "clock",
+    "hypothesis",
+    "day_types",
+    "setup",
+    "filters",
+    "exits",
+    "sizing",
+    "news_vetoes",
+    "max_trades_per_day",
+    "costs",
+    "notes"
   ],
   "properties": {
-    "schema_version": {"const": "1.0"},
+    "schema_version": {
+      "const": "2.0"
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9_]{2,63}$",
       "description": "Identificador único en minúsculas; coincide con el nombre del archivo."
     },
-    "name": {"type": "string", "minLength": 5, "maxLength": 120},
+    "name": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120
+    },
     "catalog_ref": {
       "type": "string",
       "pattern": "^(C[0-9]{1,2}[a-z]?|NEW)$",
       "description": "Combinación del catálogo (C0-C13, C4b) o NEW si es un diseño nuevo, que cuenta como ensayo."
     },
     "status": {
-      "enum": ["draft", "preregistered", "backtest", "gate_a", "gate_b", "gate_c", "demo", "retired"],
-      "description": "draft: en diseño. preregistered: reglas congeladas y commiteadas antes de ver datos fuera de muestra. gate_*: resultado del gate. demo: operando en demo."
+      "enum": [
+        "draft",
+        "preregistered",
+        "backtest",
+        "gate_a",
+        "gate_b",
+        "gate_c",
+        "demo",
+        "retired"
+      ],
+      "description": "draft: en diseño. preregistered: reglas congeladas y commiteadas antes de ver datos fuera de muestra. gate_*: resultado del gate. demo: operando en demo. retired: retirada por la regla de retirement o por el gate."
     },
-    "created": {"type": "string", "format": "date"},
+    "purpose": {
+      "enum": [
+        "edge",
+        "execution_validation"
+      ],
+      "description": "edge: busca un rendimiento neto positivo y pasa el gate. execution_validation: solo valida la ejecución (C6, C10); no es evidencia de nada y queda exenta de P4."
+    },
+    "created": {
+      "type": "string",
+      "format": "date"
+    },
     "platform": {
-      "enum": ["binance_spot", "binance_futures", "mt5"],
-      "description": "Una combinación opera en una sola plataforma. El módulo multiplataforma (C9) combina varias con el presupuesto conjunto de risk.joint_budget_group."
+      "enum": [
+        "binance_spot",
+        "binance_futures",
+        "mt5"
+      ],
+      "description": "Una combinación opera en una sola plataforma. Varias combinaciones comparten presupuesto con sizing.joint_budget (P7)."
     },
     "instruments": {
       "type": "array",
       "minItems": 1,
       "maxItems": 10,
       "uniqueItems": true,
-      "items": {"type": "string", "pattern": "^[A-Z0-9]{2,20}$"},
-      "description": "Símbolos. En MT5, el nombre genérico (US100); el alias del broker (NAS100, USTEC) va en la configuración del conector. Cada instrumento extra es un ensayo."
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]{2,20}$"
+      },
+      "description": "Símbolos. En MT5, el nombre genérico (US100); el alias del broker va en la configuración del conector (spec 005). Cada instrumento extra es un ensayo."
     },
     "horizon": {
-      "enum": ["intraday", "multi_day"],
-      "description": "intraday: plano el mismo día (exige time_exit). multi_day: motor diario o de 4 h (exige trailing)."
+      "enum": [
+        "intraday",
+        "multi_day"
+      ],
+      "description": "intraday: plano el mismo día (exige exits.time_exit). multi_day: motor diario (exige exits.trailing)."
     },
     "shadow": {
       "type": "boolean",
       "description": "true: solo registra señales y nunca envía órdenes."
     },
+    "executable_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec",
+        "status"
+      ],
+      "description": "Qué código ejecutará esta plantilla. Hoy ninguna plantilla intradía tiene motor.",
+      "properties": {
+        "spec": {
+          "enum": [
+            "006",
+            "baseline_daily_engine"
+          ]
+        },
+        "status": {
+          "enum": [
+            "not_built",
+            "built_reads_template",
+            "built_does_not_read_template"
+          ],
+          "description": "not_built: el motor no existe. built_does_not_read_template: existe un motor (el diario T3) pero no lee esta plantilla; la plantilla documenta lo que hace."
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "internal",
+        "session_tz",
+        "mt5_server_model"
+      ],
+      "description": "Relojes (constitución II): tiempo interno en UTC; sesiones de EE. UU. en America/New_York con horario de verano; la hora del servidor de MT5 se convierte de forma explícita.",
+      "properties": {
+        "internal": {
+          "const": "UTC"
+        },
+        "session_tz": {
+          "const": "America/New_York"
+        },
+        "mt5_server_model": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": "ny_plus_7",
+              "description": "Servidor 'New York close': 09:30 ET son las 16:30 de servidor todo el año. El motor mide el desfase cada sesión y, si no coincide, no opera (HALT por reloj incoherente)."
+            }
+          ]
+        }
+      }
+    },
     "hypothesis": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["claim", "mechanism", "evidence", "why_this_platform", "refuted_if", "counter_arguments"],
-      "description": "El argumento es obligatorio. Sin mecanismo ni criterio de refutación, la combinación no se preregistra.",
+      "required": [
+        "claim",
+        "mechanism",
+        "evidence",
+        "why_this_platform",
+        "refuted_if",
+        "counter_arguments"
+      ],
+      "description": "El argumento es obligatorio y va en prosa: es para las personas. Sin mecanismo ni criterio de refutación, la combinación no se preregistra.",
       "properties": {
         "claim": {
           "type": "string",
-          "minLength": 30,
-          "description": "Qué edge se espera, en una frase medible: setup, mercado, días y magnitud."
+          "minLength": 30
         },
         "mechanism": {
           "type": "string",
-          "minLength": 80,
-          "description": "Por qué debería existir: quién pierde el dinero que se gana o qué fricción lo crea."
+          "minLength": 80
         },
         "evidence": {
           "type": "array",
@@ -70,158 +184,1541 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["ref", "level", "summary"],
+            "required": [
+              "ref",
+              "level",
+              "summary"
+            ],
             "properties": {
-              "ref": {"type": "string", "pattern": "^(U|B|R|D|E|F|S|P|N)[0-9]{1,2}$"},
-              "level": {
-                "enum": ["candidate", "weak"],
-                "description": "candidate = ✅, weak = ⚠️. Una pieza 🗑️ o 🔒 no puede ser evidencia. El validador comprueba que el nivel no sea mejor que el del catálogo."
+              "ref": {
+                "type": "string",
+                "pattern": "^(U|B|R|D|E|F|S|P|N)[0-9]{1,2}$"
               },
-              "summary": {"type": "string", "minLength": 15}
+              "level": {
+                "enum": [
+                  "candidate",
+                  "weak"
+                ],
+                "description": "candidate = ✅, weak = ⚠️. Una pieza 🗑️ o 🔒 no es evidencia. El validador comprueba con niveles.yml que el nivel declarado no sea mejor que el real."
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 15
+              }
             }
           }
         },
         "why_this_platform": {
           "type": "string",
-          "minLength": 30,
-          "description": "Por qué en esta plataforma: coste en R y evidencia propia en ese mercado. Un contexto de otro mercado no vale."
+          "minLength": 30
         },
         "refuted_if": {
           "type": "string",
-          "minLength": 30,
-          "description": "Resultado concreto que la refutaría, fijado antes de mirar."
+          "minLength": 30
         },
         "counter_arguments": {
           "type": "array",
           "minItems": 1,
-          "items": {"type": "string", "minLength": 15},
-          "description": "Las debilidades conocidas, copiadas de la ficha del catálogo."
+          "items": {
+            "type": "string",
+            "minLength": 15
+          }
         }
       }
     },
     "day_types": {
       "type": "array",
       "minItems": 1,
-      "description": "Reglas ex ante en orden de prioridad: la primera que se cumple decide. Los vetos van primero. U = US100 (§2.3), B = Binance (§2.4), R = motor diario (§2.5), NEW_* = tipo nuevo, que cuenta como ensayo.",
+      "description": "Reglas ex ante en orden de prioridad: la primera que se cumple decide. Los vetos van primero. Cada regla es un detector con tipo (when) y una acción. El detector fija cuándo se conoce el dato; ninguno usa información posterior a la decisión.",
       "items": {
+        "$ref": "#/$defs/day_type"
+      },
+      "contains": {
         "type": "object",
-        "additionalProperties": false,
-        "required": ["ref", "rule", "known_at", "inputs", "action"],
+        "required": [
+          "action"
+        ],
         "properties": {
-          "ref": {"type": "string", "pattern": "^((U|B|R)[0-9]{1,2}|NEW_[A-Z0-9_]{2,30})$"},
-          "rule": {"type": "string", "minLength": 10},
-          "known_at": {
-            "enum": ["calendar", "before_open", "at_open", "bar_close"],
-            "description": "Cuándo se conoce. Nunca después de la decisión."
-          },
-          "inputs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 2}},
-          "action": {"enum": ["trade", "skip", "half_risk"]},
-          "post_hoc": {
-            "type": "boolean",
-            "description": "true si se descubrió mirando resultados: exige datos nuevos y su propio preregistro."
+          "action": {
+            "const": "trade"
           }
         }
-      },
-      "contains": {"type": "object", "required": ["action"], "properties": {"action": {"const": "trade"}}}
+      }
     },
     "setup": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["piece", "variant", "signal", "timeframe", "entry_order", "direction", "entry_window", "first_trigger_only"],
-      "properties": {
-        "piece": {"type": "string", "pattern": "^E[0-9]{1,2}$"},
-        "variant": {"type": "string", "minLength": 2},
-        "signal": {"type": "string", "minLength": 20, "description": "Regla exacta, con velas cerradas y todos los parámetros."},
-        "timeframe": {"enum": ["M1", "M5", "M15", "H1", "H4", "D1"]},
-        "range_minutes": {"type": "integer", "minimum": 1, "maximum": 240},
-        "entry_order": {
-          "enum": ["stop_at_level", "market_next_bar_open", "limit_post_only"],
-          "description": "limit_post_only exige limit_valid_bars; si no se llena, no se opera y se registra."
-        },
-        "limit_valid_bars": {"type": "integer", "minimum": 1, "maximum": 4},
-        "direction": {"enum": ["long_only", "short_only", "both"]},
-        "entry_window": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["tz", "start", "end"],
-          "properties": {
-            "tz": {"enum": ["America/New_York", "UTC"]},
-            "start": {"$ref": "#/$defs/hhmm"},
-            "end": {"$ref": "#/$defs/hhmm"}
-          }
-        },
-        "first_trigger_only": {"type": "boolean"}
-      },
-      "allOf": [
-        {
-          "if": {"properties": {"entry_order": {"const": "limit_post_only"}}, "required": ["entry_order"]},
-          "then": {"required": ["limit_valid_bars"]}
-        }
-      ]
+      "$ref": "#/$defs/setup"
     },
     "filters": {
       "type": "array",
       "minItems": 4,
-      "description": "Filtros de NO entrar (F1-F16). Cada uno tapa un riesgo distinto. F3, F14, F15 y F16 son obligatorios.",
+      "description": "Filtros de NO entrar (F1-F16). Cada uno tapa un riesgo distinto. F3, F14, F15 y F16 son obligatorios. F4 y F5 se declaran en news_vetoes.",
+      "items": {
+        "$ref": "#/$defs/filter"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "const": "F3"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "const": "F14"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "const": "F15"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "const": "F16"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "exits": {
+      "$ref": "#/$defs/exits"
+    },
+    "sizing": {
+      "$ref": "#/$defs/sizing"
+    },
+    "news_vetoes": {
+      "type": "array",
+      "description": "Vetos de calendario con fallo seguro. Las fechas salen de config/calendars/us_events.csv (config/daytrade_risk.yml, calendars). Si el calendario no cubre la fecha, no se opera.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["ref", "rule", "risk_covered"],
+        "required": [
+          "event",
+          "scope",
+          "fail_safe"
+        ],
         "properties": {
-          "ref": {"type": "string", "pattern": "^F[0-9]{1,2}$"},
-          "rule": {"type": "string", "minLength": 10},
-          "risk_covered": {"type": "string", "minLength": 10}
+          "event": {
+            "$ref": "#/$defs/event"
+          },
+          "scope": {
+            "enum": [
+              "full_day",
+              "opening_setup",
+              "window"
+            ],
+            "description": "full_day: ningún setup en todo el día. opening_setup: no se abre el setup de apertura. window: no se entra en una ventana alrededor del dato."
+          },
+          "window_minutes_before": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 240
+          },
+          "window_minutes_after": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 240
+          },
+          "fail_safe": {
+            "const": true
+          },
+          "comment": {
+            "type": "string"
+          }
         }
+      }
+    },
+    "news_watch": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/event"
       },
-      "allOf": [
-        {"contains": {"type": "object", "required": ["ref"], "properties": {"ref": {"const": "F3"}}}},
-        {"contains": {"type": "object", "required": ["ref"], "properties": {"ref": {"const": "F14"}}}},
-        {"contains": {"type": "object", "required": ["ref"], "properties": {"ref": {"const": "F15"}}}},
-        {"contains": {"type": "object", "required": ["ref"], "properties": {"ref": {"const": "F16"}}}}
+      "description": "Eventos que NO se vetan pero cuyo resultado se publica aparte (subgrupo vigilado; H28 en US100: IPC y NFP)."
+    },
+    "max_trades_per_day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "costs": {
+      "$ref": "#/$defs/costs"
+    },
+    "retirement": {
+      "$ref": "#/$defs/retirement"
+    },
+    "preregistration": {
+      "$ref": "#/$defs/preregistration"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "execution_condition": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fill_rate_wilson_low_min",
+            "min_sessions",
+            "latency_p99_max_ms",
+            "stop_confirmed_within_s",
+            "fallback_id"
+          ],
+          "description": "H24. Condición de ejecución medida en la demo de Binance para preregistrar esta versión: límite inferior de Wilson de la tasa de llenado de la entrada post-only, latencia p99 entre el cierre de la vela y el acuse de la orden, y stop confirmado en el exchange tras cada fill. La decisión la toma un script que solo lee métricas de ejecución.",
+          "properties": {
+            "fill_rate_wilson_low_min": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "min_sessions": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 1000
+            },
+            "latency_p99_max_ms": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900000
+            },
+            "stop_confirmed_within_s": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "fallback_id": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_]{2,63}$"
+                }
+              ]
+            }
+          }
+        }
       ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "binance_spot"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "horizon": {
+            "const": "multi_day"
+          },
+          "setup": {
+            "properties": {
+              "direction": {
+                "const": "long_only"
+              }
+            }
+          },
+          "sizing": {
+            "properties": {
+              "leverage_cap": {
+                "properties": {
+                  "max_effective": {
+                    "maximum": 1
+                  }
+                }
+              }
+            }
+          },
+          "exits": {
+            "properties": {
+              "stop": {
+                "properties": {
+                  "order_type": {
+                    "const": "stop_loss_spot"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "binance_futures"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "exits": {
+            "properties": {
+              "stop": {
+                "required": [
+                  "working_type"
+                ],
+                "properties": {
+                  "order_type": {
+                    "const": "stop_market_reduce_only"
+                  }
+                }
+              }
+            }
+          },
+          "costs": {
+            "properties": {
+              "decision_scenario": {
+                "enum": [
+                  "taker",
+                  "mixed_with_fill_model"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "enum": [
+              "binance_spot",
+              "binance_futures"
+            ]
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "instruments": {
+            "items": {
+              "pattern": "^[A-Z0-9]{2,15}USDT$"
+            }
+          },
+          "clock": {
+            "properties": {
+              "mt5_server_model": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "mt5"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "clock": {
+            "properties": {
+              "mt5_server_model": {
+                "const": "ny_plus_7"
+              }
+            }
+          },
+          "exits": {
+            "properties": {
+              "stop": {
+                "properties": {
+                  "order_type": {
+                    "const": "mt5_sl"
+                  }
+                }
+              }
+            }
+          },
+          "costs": {
+            "required": [
+              "measured_condition"
+            ],
+            "properties": {
+              "decision_scenario": {
+                "const": "measured_spread"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "horizon": {
+            "const": "intraday"
+          }
+        },
+        "required": [
+          "horizon"
+        ]
+      },
+      "then": {
+        "properties": {
+          "exits": {
+            "properties": {
+              "time_exit": {
+                "type": "object"
+              }
+            }
+          },
+          "max_trades_per_day": {
+            "maximum": 3
+          },
+          "news_vetoes": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "event",
+                "scope"
+              ],
+              "properties": {
+                "event": {
+                  "const": "FOMC"
+                },
+                "scope": {
+                  "const": "full_day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "horizon": {
+            "const": "multi_day"
+          }
+        },
+        "required": [
+          "horizon"
+        ]
+      },
+      "then": {
+        "properties": {
+          "exits": {
+            "properties": {
+              "trailing": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "costs": {
+            "properties": {
+              "decision_scenario": {
+                "const": "mixed_with_fill_model"
+              }
+            },
+            "required": [
+              "decision_scenario"
+            ]
+          }
+        },
+        "required": [
+          "costs"
+        ]
+      },
+      "then": {
+        "properties": {
+          "setup": {
+            "properties": {
+              "entry": {
+                "properties": {
+                  "order": {
+                    "const": "limit_post_only"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "edge"
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sizing": {
+            "properties": {
+              "kelly_p4": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "preregistered",
+              "backtest",
+              "gate_a",
+              "gate_b",
+              "gate_c",
+              "demo",
+              "retired"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "preregistration",
+          "retirement"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "hhmm": {
+      "type": "string",
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "tz": {
+      "enum": [
+        "America/New_York",
+        "UTC"
+      ]
+    },
+    "event": {
+      "enum": [
+        "FOMC",
+        "FOMC_ESTRATEGIA",
+        "CPI",
+        "NFP",
+        "US_10AM_DATA",
+        "FED_SPEECH",
+        "EARNINGS",
+        "EXCHANGE_INCIDENT"
+      ],
+      "description": "FOMC, FOMC_ESTRATEGIA, CPI y NFP tienen fechas en config/calendars/us_events.csv. US_10AM_DATA, FED_SPEECH y EARNINGS no tienen calendario (🔒): el validador los rechaza. EXCHANGE_INCIDENT viene del estado del exchange en vivo."
+    },
+    "atr_definition": {
+      "oneOf": [
+        {
+          "const": "atr14_rth_wilder",
+          "description": "H15. ATR14 de Wilder sobre el rango verdadero de la SESIÓN REGULAR (09:30-16:00 ET), construida con las velas M1 del broker: máximo y mínimo de las velas de 09:30 a 15:59 y, para el rango verdadero, el cierre regular anterior (cierre de la vela M1 de 15:59 de la sesión previa). Semilla: media simple de los 14 primeros rangos. Se usa el valor de D−1, conocido antes de la apertura. No se usan velas D1 del CFD, que son de 24 h."
+        },
+        {
+          "const": "atr14_utc_daily_wilder",
+          "description": "ATR14 de Wilder sobre las velas diarias UTC (00:00-24:00) del propio instrumento (perpetuo o spot), semilla con la media de los 14 primeros rangos verdaderos y sin rellenar días que faltan; valor de D−1. Es el que usó el ensayo M1_OPER-01 (C13)."
+        }
+      ]
+    },
+    "price_ref": {
+      "oneOf": [
+        {
+          "const": "cfd_rth_open_m1",
+          "description": "Apertura regular del CFD: precio de apertura de la vela M1 de las 16:30 de servidor (09:30 ET con servidor NY+7). Bid, como todas las velas de MT5."
+        },
+        {
+          "const": "cfd_rth_prev_close_m1",
+          "description": "Cierre regular anterior del CFD: cierre de la vela M1 de las 22:59 de servidor (15:59-16:00 ET) de la sesión regular previa."
+        },
+        {
+          "const": "nyse_open_bar_open_15m",
+          "description": "Cripto: apertura de la vela de 15 min que empieza en la apertura de NYSE (XNYS)."
+        },
+        {
+          "const": "nyse_prev_close_bar_close_15m",
+          "description": "Cripto: cierre de la vela de 15 min que termina en el cierre de NYSE de la sesión previa."
+        }
+      ]
+    },
+    "empty": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 0
+    },
+    "day_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "when",
+        "action"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^((U|B|R)[0-9]{1,2}|NEW_[A-Z0-9_]{2,30})$",
+          "description": "U = US100 (§2.3), B = Binance (§2.4), R = motor diario (§2.5), NEW_* = tipo nuevo, que cuenta como ensayo."
+        },
+        "when": {
+          "$ref": "#/$defs/detector"
+        },
+        "action": {
+          "enum": [
+            "trade",
+            "skip",
+            "half_risk"
+          ]
+        },
+        "post_hoc": {
+          "type": "boolean",
+          "description": "true si se descubrió mirando resultados: exige datos nuevos y su propio preregistro."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Solo para personas; el motor no lo lee."
+        }
+      }
+    },
+    "detector": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "description": "Un único detector con sus parámetros. Se conoce: por calendario (xnys_*, weekend_utc, event_day), antes de la apertura (inside_day, vol_tercile, trend_sma, btc_below_sma, funding_*), en la apertura (gap_atr), al cierre de una vela intradía (open_drive, shock_sigma) o al cierre de la vela diaria (daily_bar_close).",
+      "properties": {
+        "xnys_session": {
+          "$ref": "#/$defs/empty"
+        },
+        "xnys_closed": {
+          "$ref": "#/$defs/empty"
+        },
+        "xnys_early_close": {
+          "$ref": "#/$defs/empty"
+        },
+        "weekend_utc": {
+          "$ref": "#/$defs/empty"
+        },
+        "event_day": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "event"
+          ],
+          "properties": {
+            "event": {
+              "$ref": "#/$defs/event"
+            }
+          }
+        },
+        "gap_atr": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "threshold_atr",
+            "comparison",
+            "atr",
+            "open_price",
+            "prev_close"
+          ],
+          "description": "gap = (open_price − prev_close) / ATR de D−1. abs_ge: se cumple si |gap| ≥ threshold_atr; abs_lt: si |gap| < threshold_atr.",
+          "properties": {
+            "threshold_atr": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 5
+            },
+            "comparison": {
+              "enum": [
+                "abs_ge",
+                "abs_lt"
+              ]
+            },
+            "atr": {
+              "$ref": "#/$defs/atr_definition"
+            },
+            "open_price": {
+              "$ref": "#/$defs/price_ref"
+            },
+            "prev_close": {
+              "$ref": "#/$defs/price_ref"
+            }
+          }
+        },
+        "inside_day": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis"
+          ],
+          "properties": {
+            "basis": {
+              "enum": [
+                "rth_session",
+                "utc_daily"
+              ]
+            }
+          }
+        },
+        "open_drive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at_et",
+            "max_retrace_atr",
+            "min_progress_atr",
+            "atr"
+          ],
+          "properties": {
+            "at_et": {
+              "$ref": "#/$defs/hhmm"
+            },
+            "max_retrace_atr": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "min_progress_atr": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 5
+            },
+            "atr": {
+              "$ref": "#/$defs/atr_definition"
+            }
+          }
+        },
+        "vol_tercile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tercile",
+            "lookback_sessions",
+            "cut_low_pct",
+            "cut_high_pct",
+            "atr"
+          ],
+          "description": "x = ATR14 / cierre de D−1; tercil según los percentiles cut_low_pct y cut_high_pct de x en las lookback_sessions previas.",
+          "properties": {
+            "tercile": {
+              "enum": [
+                "low",
+                "mid",
+                "high"
+              ]
+            },
+            "lookback_sessions": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 1000
+            },
+            "cut_low_pct": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 100
+            },
+            "cut_high_pct": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 100
+            },
+            "atr": {
+              "$ref": "#/$defs/atr_definition"
+            }
+          }
+        },
+        "trend_sma": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sma_days",
+            "side",
+            "close"
+          ],
+          "properties": {
+            "sma_days": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 400
+            },
+            "side": {
+              "enum": [
+                "above",
+                "below"
+              ]
+            },
+            "close": {
+              "enum": [
+                "rth_close",
+                "utc_daily_close"
+              ]
+            }
+          }
+        },
+        "funding_extreme": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "value"
+          ],
+          "properties": {
+            "rule": {
+              "enum": [
+                "last_settlement_ge_pct",
+                "mean3d_percentile_ge",
+                "mean3d_apr_gt_pct"
+              ]
+            },
+            "value": {
+              "type": "number"
+            }
+          }
+        },
+        "shock_sigma": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "k_sigma",
+            "bar_minutes",
+            "sigma_lookback_days",
+            "within_hours",
+            "direction"
+          ],
+          "properties": {
+            "k_sigma": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "bar_minutes": {
+              "enum": [
+                15
+              ]
+            },
+            "sigma_lookback_days": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 365
+            },
+            "within_hours": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 72
+            },
+            "direction": {
+              "enum": [
+                "up",
+                "down",
+                "any"
+              ]
+            }
+          }
+        },
+        "funding_window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "settlement_hours_utc"
+          ],
+          "properties": {
+            "settlement_hours_utc": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              }
+            }
+          }
+        },
+        "daily_bar_close": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at_utc"
+          ],
+          "properties": {
+            "at_utc": {
+              "$ref": "#/$defs/hhmm"
+            }
+          }
+        },
+        "btc_below_sma": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sma_days"
+          ],
+          "properties": {
+            "sma_days": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 400
+            }
+          }
+        }
+      }
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "piece",
+        "variant",
+        "timeframe",
+        "session_anchor",
+        "signal",
+        "entry",
+        "direction",
+        "entry_window"
+      ],
+      "properties": {
+        "piece": {
+          "type": "string",
+          "pattern": "^E[0-9]{1,2}$"
+        },
+        "variant": {
+          "type": "string",
+          "pattern": "^E[0-9]{1,2}-[A-Z0-9-]{1,30}$",
+          "description": "Variante catalogada en niveles.yml (variantes_setup). Su definición con tipo debe coincidir con la plantilla."
+        },
+        "timeframe": {
+          "enum": [
+            "M1",
+            "M5",
+            "M15",
+            "H1",
+            "H4",
+            "D1"
+          ]
+        },
+        "session_anchor": {
+          "enum": [
+            "nyse_open",
+            "utc_daily_close"
+          ],
+          "description": "nyse_open: la sesión empieza en la apertura de NYSE según config/calendars/xnys_sessions.csv (09:30 ET). utc_daily_close: cierre de la vela diaria a las 00:00 UTC."
+        },
+        "signal": {
+          "$ref": "#/$defs/signal"
+        },
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "order",
+            "price",
+            "valid",
+            "first_trigger_only"
+          ],
+          "properties": {
+            "order": {
+              "enum": [
+                "stop_at_level",
+                "market_next_bar_open",
+                "limit_post_only"
+              ],
+              "description": "stop_at_level: órdenes stop en los niveles (rupturas). market_next_bar_open: a mercado en la apertura de la vela siguiente a la señal. limit_post_only: límite post-only (GTX en Binance); si no se llena, no hay operación y se registra."
+            },
+            "price": {
+              "enum": [
+                "range_extreme",
+                "signal_bar_close",
+                "next_bar_open"
+              ]
+            },
+            "valid": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 1,
+              "additionalProperties": false,
+              "description": "Validez de la orden de entrada: hasta una hora (ET o UTC) o durante un número de velas del timeframe.",
+              "properties": {
+                "until_et": {
+                  "$ref": "#/$defs/hhmm"
+                },
+                "until_utc": {
+                  "$ref": "#/$defs/hhmm"
+                },
+                "bars": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                }
+              }
+            },
+            "first_trigger_only": {
+              "type": "boolean"
+            }
+          }
+        },
+        "direction": {
+          "enum": [
+            "long_only",
+            "short_only",
+            "both"
+          ]
+        },
+        "entry_window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tz",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "tz": {
+              "$ref": "#/$defs/tz"
+            },
+            "start": {
+              "$ref": "#/$defs/hhmm"
+            },
+            "end": {
+              "$ref": "#/$defs/hhmm"
+            }
+          }
+        }
+      }
+    },
+    "signal": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "description": "Regla de dirección. Todas usan solo velas cerradas y exigen que estén todas las velas de su ventana.",
+      "properties": {
+        "range_breakout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "range_minutes",
+            "require_complete_bars",
+            "oco"
+          ],
+          "description": "Rango = máximo y mínimo de las velas de los primeros range_minutes desde session_anchor. Órdenes stop en los dos extremos; la primera que se ejecuta cancela la otra.",
+          "properties": {
+            "range_minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "require_complete_bars": {
+              "const": true
+            },
+            "oco": {
+              "enum": [
+                "emulated_cancel_other",
+                "native"
+              ],
+              "description": "MT5 no tiene OCO nativo: se emula cancelando la otra orden al primer fill."
+            }
+          }
+        },
+        "range_candle_color": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "range_minutes",
+            "require_complete_bars",
+            "doji"
+          ],
+          "description": "Dirección = signo de cierre − apertura de la vela del rango (los primeros range_minutes). Si cierra igual que abre, no se opera.",
+          "properties": {
+            "range_minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "require_complete_bars": {
+              "const": true
+            },
+            "doji": {
+              "const": "skip"
+            }
+          }
+        },
+        "window_return_sign": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to",
+            "tz",
+            "require_complete_bars",
+            "zero"
+          ],
+          "description": "Dirección = signo de cierre(vela que termina en 'to') / apertura(vela que empieza en 'from') − 1. Si es 0, no se opera.",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/hhmm"
+            },
+            "to": {
+              "$ref": "#/$defs/hhmm"
+            },
+            "tz": {
+              "$ref": "#/$defs/tz"
+            },
+            "require_complete_bars": {
+              "const": true
+            },
+            "zero": {
+              "const": "skip"
+            }
+          }
+        },
+        "trend_ensemble_t3": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "params_source"
+          ],
+          "description": "Motor diario T3 ya programado. Sus parámetros viven en config/research.yml (sizing) y en el PLAN §2.0-§2.2; aquí no se copian.",
+          "properties": {
+            "engine": {
+              "const": "portfolio_executor_t3"
+            },
+            "params_source": {
+              "const": "config/research.yml"
+            }
+          }
+        }
+      }
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "check",
+        "risk_covered"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^F[0-9]{1,2}$"
+        },
+        "check": {
+          "$ref": "#/$defs/filter_check"
+        },
+        "risk_covered": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Qué riesgo tapa (para personas)."
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    "filter_check": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "description": "El chequeo con tipo que implementa el filtro. niveles.yml dice qué chequeo corresponde a cada pieza F. Los umbrales deben ser iguales o más estrictos que los de config/daytrade_risk.yml.",
+      "properties": {
+        "cost_to_r_max": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_cost_r",
+            "cost_source"
+          ],
+          "properties": {
+            "max_cost_r": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "cost_source": {
+              "enum": [
+                "measured_spread",
+                "decision_scenario"
+              ]
+            }
+          }
+        },
+        "spread_max": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_multiple_of_minute_median",
+            "max_round_trip_bp",
+            "median_lookback_sessions"
+          ],
+          "properties": {
+            "max_multiple_of_minute_median": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "max_round_trip_bp": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "median_lookback_sessions": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 250
+            }
+          }
+        },
+        "calendar_valid": {
+          "$ref": "#/$defs/empty"
+        },
+        "anomaly_pause": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_spread_multiple_of_median",
+            "quote_source",
+            "exchange_status"
+          ],
+          "properties": {
+            "max_spread_multiple_of_median": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "quote_source": {
+              "enum": [
+                "bookTicker",
+                "mt5_ticks"
+              ]
+            },
+            "exchange_status": {
+              "const": true
+            }
+          }
+        },
+        "vol_tercile_reduce": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tercile",
+            "action"
+          ],
+          "properties": {
+            "tercile": {
+              "const": "high"
+            },
+            "action": {
+              "enum": [
+                "half_risk",
+                "skip"
+              ]
+            }
+          }
+        },
+        "no_gap_skip": {
+          "$ref": "#/$defs/empty"
+        },
+        "weekend_or_holiday_skip": {
+          "$ref": "#/$defs/empty"
+        },
+        "funding_against_skip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_rate_pct",
+            "minutes_before_settlement"
+          ],
+          "properties": {
+            "max_rate_pct": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "minutes_before_settlement": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 480
+            }
+          }
+        },
+        "shock_continuation_guard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "k_sigma",
+            "within_hours"
+          ],
+          "properties": {
+            "k_sigma": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "within_hours": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 72
+            }
+          }
+        },
+        "data_window_skip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minutes_before",
+            "minutes_after"
+          ],
+          "properties": {
+            "minutes_before": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120
+            },
+            "minutes_after": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120
+            }
+          }
+        },
+        "earnings_day_skip": {
+          "$ref": "#/$defs/empty"
+        },
+        "data_complete": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_tick_age_s",
+            "require_complete_range",
+            "require_reconciled"
+          ],
+          "properties": {
+            "max_tick_age_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 60
+            },
+            "require_complete_range": {
+              "const": true
+            },
+            "require_reconciled": {
+              "const": true
+            }
+          }
+        },
+        "min_size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rounding",
+            "source"
+          ],
+          "properties": {
+            "rounding": {
+              "const": "down"
+            },
+            "source": {
+              "enum": [
+                "exchange_info",
+                "mt5_symbol_info"
+              ]
+            }
+          }
+        },
+        "kill_switch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_positions_per_instrument",
+            "max_trades_per_day"
+          ],
+          "properties": {
+            "max_positions_per_instrument": {
+              "const": 1
+            },
+            "max_trades_per_day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        }
+      }
     },
     "exits": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["stop", "time_exit", "trailing", "breakeven", "take_profit_r"],
+      "required": [
+        "stop",
+        "time_exit",
+        "trailing",
+        "breakeven",
+        "take_profit_r"
+      ],
       "description": "Cortar pérdidas: stop en el servidor desde la entrada. Dejar correr: sin objetivo y con salida por tiempo (intradía) o trailing (varios días).",
       "properties": {
         "stop": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["ref", "rule", "placement", "order_type", "if_cannot_place"],
+          "required": [
+            "ref",
+            "kind",
+            "placement",
+            "order_type",
+            "if_cannot_place",
+            "max_unprotected_s"
+          ],
           "properties": {
-            "ref": {"enum": ["S1", "S2", "S9"]},
-            "rule": {"type": "string", "minLength": 10},
-            "placement": {"const": "server_side"},
-            "order_type": {"enum": ["mt5_sl", "stop_market_reduce_only", "stop_loss_spot"]},
-            "if_cannot_place": {"const": "close_position"}
+            "ref": {
+              "enum": [
+                "S1",
+                "S2",
+                "S9"
+              ]
+            },
+            "kind": {
+              "$ref": "#/$defs/stop_kind"
+            },
+            "placement": {
+              "const": "server_side"
+            },
+            "order_type": {
+              "enum": [
+                "mt5_sl",
+                "stop_market_reduce_only",
+                "stop_loss_spot"
+              ],
+              "description": "mt5_sl: el sl va en la propia orden. stop_market_reduce_only: STOP_MARKET con reduceOnly por POST /fapi/v1/algoOrder. stop_loss_spot: STOP_LOSS en spot, tras confirmar en exchangeInfo que el símbolo lo admite."
+            },
+            "working_type": {
+              "enum": [
+                "mark_price",
+                "contract_price"
+              ],
+              "description": "Solo futuros de Binance: precio que dispara el stop. contract_price es el del backtest (velas de último precio)."
+            },
+            "if_cannot_place": {
+              "const": "close_position"
+            },
+            "max_unprotected_s": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10,
+              "description": "Segundos máximos entre el fill y el stop confirmado en el broker. Más tiempo es una incidencia grave de la demo."
+            }
           }
         },
         "time_exit": {
           "oneOf": [
-            {"type": "null"},
+            {
+              "type": "null"
+            },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["tz", "at"],
+              "required": [
+                "tz",
+                "at",
+                "order"
+              ],
               "properties": {
-                "tz": {"enum": ["America/New_York", "UTC"]},
-                "at": {"$ref": "#/$defs/hhmm"}
+                "tz": {
+                  "$ref": "#/$defs/tz"
+                },
+                "at": {
+                  "$ref": "#/$defs/hhmm"
+                },
+                "order": {
+                  "const": "market"
+                }
               }
             }
           ]
         },
         "trailing": {
           "oneOf": [
-            {"type": "null"},
+            {
+              "type": "null"
+            },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["ref", "rule"],
+              "required": [
+                "ref",
+                "kind"
+              ],
               "properties": {
-                "ref": {"const": "S4"},
-                "rule": {"type": "string", "minLength": 10}
+                "ref": {
+                  "const": "S4"
+                },
+                "kind": {
+                  "$ref": "#/$defs/trailing_kind"
+                }
               }
             }
           ]
@@ -229,179 +1726,698 @@
         "breakeven": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["enabled"],
+          "required": [
+            "enabled"
+          ],
           "description": "S5 (⚠️): en los ORB de cripto bajó el bruto. Si se activa, es una variante preregistrada aparte.",
           "properties": {
-            "enabled": {"type": "boolean"},
-            "trigger_r": {"type": "number", "minimum": 0.5, "maximum": 10}
+            "enabled": {
+              "type": "boolean"
+            },
+            "trigger_r": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 10
+            }
           },
-          "if": {"properties": {"enabled": {"const": true}}, "required": ["enabled"]},
-          "then": {"required": ["trigger_r"]}
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "required": [
+              "trigger_r"
+            ]
+          }
         },
         "take_profit_r": {
           "description": "Objetivo fijo en R. null = sin objetivo (recomendado). Por debajo de 10R está prohibido: corta la cola que paga el edge (S6, 🗑️).",
-          "oneOf": [{"type": "null"}, {"type": "number", "minimum": 10}]
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "minimum": 10
+            }
+          ]
         }
       }
     },
-    "risk": {
+    "stop_kind": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "range_opposite": {
+          "$ref": "#/$defs/empty",
+          "description": "Stop en el extremo opuesto del rango (o de la vela del rango). Define R en los ORB (S2)."
+        },
+        "atr_multiple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "multiple",
+            "atr",
+            "from"
+          ],
+          "description": "Stop a multiple × ATR del precio de entrada (stop de catástrofe de C13).",
+          "properties": {
+            "multiple": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10
+            },
+            "atr": {
+              "$ref": "#/$defs/atr_definition"
+            },
+            "from": {
+              "const": "entry_fill"
+            }
+          }
+        },
+        "daily_catastrophe_atr": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "multiple",
+            "atr",
+            "from",
+            "move",
+            "update"
+          ],
+          "description": "S9 de los motores diarios: largos con max(stop previo, cierre − multiple × ATR14).",
+          "properties": {
+            "multiple": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10
+            },
+            "atr": {
+              "$ref": "#/$defs/atr_definition"
+            },
+            "from": {
+              "const": "daily_close"
+            },
+            "move": {
+              "const": "favourable_only"
+            },
+            "update": {
+              "const": "daily_after_close"
+            }
+          }
+        }
+      }
+    },
+    "trailing_kind": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "signal_exit": {
+          "$ref": "#/$defs/empty",
+          "description": "Sale cuando la señal del motor pasa a 0 (T3)."
+        },
+        "chandelier_atr": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "multiple",
+            "atr_bar_minutes"
+          ],
+          "properties": {
+            "multiple": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10
+            },
+            "atr_bar_minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440
+            }
+          }
+        },
+        "donchian_mid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "window_days"
+          ],
+          "properties": {
+            "window_days": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 400
+            }
+          }
+        }
+      }
+    },
+    "sizing": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sizing", "max_effective_leverage", "on_leverage_cap", "joint_budget_group"],
-      "description": "El tamaño lo calcula solo el código (constitución III). El motor aplica min(per_trade_pct, techo de Kelly P4, techo del config) y los multiplicadores del kill-switch. No hay campos para el kill-switch: no se puede relajar desde aquí.",
+      "required": [
+        "method",
+        "leverage_cap",
+        "kelly_p4",
+        "joint_budget",
+        "min_size"
+      ],
+      "description": "El tamaño lo calcula solo el código (constitución III). El motor aplica el mínimo entre el riesgo declarado, el techo P4, los techos de config/daytrade_risk.yml y de config/risk_limits.yml, y el multiplicador del kill-switch. No hay campos del kill-switch: no se puede relajar desde aquí.",
       "properties": {
-        "sizing": {"enum": ["fixed_fractional", "vol_target"]},
-        "per_trade_pct": {
+        "method": {
+          "enum": [
+            "fixed_fractional",
+            "vol_target"
+          ]
+        },
+        "per_trade_risk_pct": {
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 0.25,
-          "description": "Riesgo por operación en % del capital (0.20 = 0.20 %). Techo del esquema: 0.25 %, el tope de motores tácticos de config/risk_limits.yml, por debajo del techo en código (0.5 %)."
+          "description": "P1: riesgo por operación en % del capital de referencia (0.20 = 0.20 %). El validador aplica los techos de config/daytrade_risk.yml (0.25 % en US100, 0.10 % en cripto intradía)."
         },
-        "vol_target_annual_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 15},
-        "max_effective_leverage": {
+        "r_definition": {
+          "const": "entry_to_stop",
+          "description": "R = distancia entre el precio de entrada y el stop inicial."
+        },
+        "vol_target_annual_pct": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "maximum": 3,
-          "description": "Nocional / capital. 3x es el techo de la cuenta; el validador aplica el del config (1.5x BTC/ETH y 1x altcoins en Binance)."
+          "maximum": 15
         },
-        "on_leverage_cap": {
-          "enum": ["reduce_size", "skip_trade"],
-          "description": "Qué hacer si riesgo/stop pide más nocional que el techo."
+        "leverage_cap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_effective",
+            "on_cap"
+          ],
+          "description": "P3: nocional / capital. Con riesgo fijo, el nocional cambia cada día (riesgo / distancia al stop), así que este techo actúa.",
+          "properties": {
+            "max_effective": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3
+            },
+            "on_cap": {
+              "enum": [
+                "reduce_size",
+                "skip_trade"
+              ]
+            }
+          }
         },
-        "joint_budget_group": {
-          "type": ["string", "null"],
-          "pattern": "^[a-z0-9_]{2,30}$",
-          "description": "P7: grupo con presupuesto de riesgo conjunto (ny_open: ≤ 0.5 % del capital consolidado en la apertura)."
+        "kelly_p4": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unit",
+                "per",
+                "edge_net_mean",
+                "edge_net_sd",
+                "edge_net_ci95_low",
+                "edge_net_ci95_high",
+                "n",
+                "cost_scenario",
+                "source",
+                "cap_at_mean_pct",
+                "cap_at_ci95_low_pct"
+              ],
+              "description": "P4 (H23): Kelly solo como techo. Insumos medidos en R por operación con el coste del escenario de decisión. Techo = kelly_fraction × edge_haircut × edge / sd² (config/daytrade_risk.yml), en % del capital. Un techo ≤ 0 no deja operar. null solo con purpose execution_validation.",
+              "properties": {
+                "unit": {
+                  "const": "R"
+                },
+                "per": {
+                  "enum": [
+                    "trade",
+                    "session"
+                  ]
+                },
+                "edge_net_mean": {
+                  "type": "number"
+                },
+                "edge_net_sd": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "edge_net_ci95_low": {
+                  "type": "number"
+                },
+                "edge_net_ci95_high": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer",
+                  "minimum": 30
+                },
+                "cost_scenario": {
+                  "type": "string",
+                  "minLength": 3,
+                  "description": "Escenario de coste con el que se midió el edge neto (p. ej., 'mixto 9 pb con modelo de llenado' o '0.64 pb ida y vuelta')."
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 10,
+                  "description": "Archivo del repo con la cifra (resultado de un ensayo registrado)."
+                },
+                "cap_at_mean_pct": {
+                  "type": "number"
+                },
+                "cap_at_ci95_low_pct": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "joint_budget": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "group"
+              ],
+              "description": "P7: grupo con presupuesto de riesgo conjunto. El tope, el reparto por prioridad ex ante y si las órdenes stop pendientes cuentan viven en config/daytrade_risk.yml (joint_budget).",
+              "properties": {
+                "group": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{2,30}$"
+                }
+              }
+            }
+          ]
+        },
+        "min_size": {
+          "const": "skip_below_minimum",
+          "description": "P5 y F15: si la cantidad es menor que el mínimo, no se opera; nunca se redondea hacia arriba."
         }
       },
       "allOf": [
-        {"if": {"properties": {"sizing": {"const": "fixed_fractional"}}, "required": ["sizing"]}, "then": {"required": ["per_trade_pct"]}},
-        {"if": {"properties": {"sizing": {"const": "vol_target"}}, "required": ["sizing"]}, "then": {"required": ["vol_target_annual_pct"]}}
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "fixed_fractional"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "required": [
+              "per_trade_risk_pct",
+              "r_definition"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vol_target"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "required": [
+              "vol_target_annual_pct"
+            ]
+          }
+        }
       ]
     },
-    "news_vetoes": {
-      "type": "array",
-      "description": "Vetos de calendario con fallo seguro: si el calendario no cubre la fecha, no se opera.",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["event", "scope", "source", "fail_safe"],
-        "properties": {
-          "event": {"enum": ["FOMC", "CPI", "NFP", "US_10AM_DATA", "FED_SPEECH", "EARNINGS", "EXCHANGE_INCIDENT"]},
-          "scope": {"enum": ["full_day", "opening_setup", "window"]},
-          "window_minutes_before": {"type": "integer", "minimum": 0, "maximum": 240},
-          "window_minutes_after": {"type": "integer", "minimum": 0, "maximum": 240},
-          "source": {"type": "string", "minLength": 5},
-          "fail_safe": {"const": true}
+    "cost_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commission_bp",
+        "spread_bp",
+        "slippage_bp"
+      ],
+      "description": "Coste de un lado en pb del nocional. commission_bp: comisión del exchange o del broker. spread_bp: medio spread pagado al cruzar (0 en una entrada maker). slippage_bp: deslizamiento más allá del medio spread.",
+      "properties": {
+        "commission_bp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
         },
-        "if": {"properties": {"scope": {"const": "window"}}, "required": ["scope"]},
-        "then": {"required": ["window_minutes_before", "window_minutes_after"]}
+        "spread_bp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "slippage_bp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        }
       }
     },
-    "max_trades_per_day": {"type": "integer", "minimum": 1, "maximum": 10},
     "costs": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["decision_scenario", "round_trip_bp", "robustness"],
-      "description": "El coste se mira antes que la señal. No existe un escenario 'maker': las salidas son taker.",
+      "required": [
+        "decision_scenario",
+        "entry",
+        "exit",
+        "round_trip_bp",
+        "funding",
+        "breakeven_round_trip_bp",
+        "robustness"
+      ],
+      "description": "H25. Costes por lado en campos separados. round_trip_bp es la suma de los seis componentes y el validador la comprueba: nada se cuenta dos veces ni se omite. No existe un escenario 'maker': las salidas por stop o por tiempo son taker.",
       "properties": {
         "decision_scenario": {
-          "enum": ["taker", "mixed_with_fill_model", "measured_spread"],
-          "description": "mixed_with_fill_model: entrada límite post-only que solo se llena si el precio atraviesa el nivel, y salida taker. measured_spread: el coste medido en la demo (MT5)."
+          "enum": [
+            "taker",
+            "mixed_with_fill_model",
+            "measured_spread"
+          ],
+          "description": "mixed_with_fill_model: entrada límite post-only que solo cuenta si el precio atraviesa el nivel, y salida taker. measured_spread: coste medido en la demo de MT5 (measured_condition)."
         },
-        "round_trip_bp": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
-        "slippage_bp_per_side": {"type": "number", "minimum": 0, "maximum": 50},
-        "breakeven_round_trip_bp": {"type": ["number", "null"], "minimum": 0},
-        "condition": {"type": "string", "minLength": 10},
+        "entry": {
+          "$ref": "#/$defs/cost_side"
+        },
+        "exit": {
+          "$ref": "#/$defs/cost_side"
+        },
+        "round_trip_bp": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 200
+        },
+        "funding": {
+          "enum": [
+            "per_settlement_crossed",
+            "not_applicable"
+          ],
+          "description": "Perpetuos: el funding se cobra en cada liquidación que cruza la posición (fundingIntervalHours por símbolo); va aparte de round_trip_bp."
+        },
+        "breakeven_round_trip_bp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "breakeven_ci95_bp": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "measured_condition": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "statistic",
+                "window_et",
+                "max_round_trip_bp",
+                "min_sessions",
+                "min_stop_fills",
+                "includes",
+                "fallback_id"
+              ],
+              "description": "H24. Condición de ejecución, medida en la demo, que hay que cumplir para preregistrar esta versión. Coste de cada sesión = spread medio de los minutos de window_et + slippage medio de las entradas stop. statistic mean_upper_ci95: límite superior del IC95 (bootstrap por sesión) del coste medio de ida y vuelta. La decisión la toma un script que solo lee métricas de ejecución; el P&L de la demo no se mira.",
+              "properties": {
+                "statistic": {
+                  "const": "mean_upper_ci95"
+                },
+                "window_et": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "$ref": "#/$defs/hhmm"
+                    },
+                    "end": {
+                      "$ref": "#/$defs/hhmm"
+                    }
+                  }
+                },
+                "max_round_trip_bp": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                },
+                "min_sessions": {
+                  "type": "integer",
+                  "minimum": 5,
+                  "maximum": 500
+                },
+                "includes": {
+                  "const": "spread_and_entry_slippage"
+                },
+                "min_stop_fills": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 500,
+                  "description": "Fills de órdenes stop de entrada con los que se mide el slippage (en la demo, los de C11). 0 si la versión no entra con órdenes stop."
+                },
+                "fallback_id": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_]{2,63}$"
+                    }
+                  ],
+                  "description": "Combinación que se preregistra si la condición no se cumple (p. ej., C11 si falla la de C2). null: no se preregistra ninguna."
+                }
+              }
+            }
+          ]
+        },
         "robustness": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {"enum": ["costs_x2", "taker_entry", "delay_1_bar", "stop_worst_price", "funding_x0.5", "funding_x2", "drop_top_1pct"]},
-          "contains": {"const": "costs_x2"}
+          "items": {
+            "enum": [
+              "costs_x2",
+              "taker_entry",
+              "delay_1_bar",
+              "stop_worst_price",
+              "funding_x0.5",
+              "funding_x2",
+              "drop_top_1pct"
+            ]
+          },
+          "contains": {
+            "const": "costs_x2"
+          }
+        }
+      }
+    },
+    "retirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_trades",
+        "block_floor_r",
+        "floor_method",
+        "max_drawdown_capital_pct",
+        "execution_triggers"
+      ],
+      "description": "H21. Regla objetiva de retirada en vivo (demo o real). Se suspende la combinación (status retired, revisión humana) si: la media neta en R de un bloque de block_trades operaciones consecutivas, sin solapar, queda por debajo de block_floor_r; o su pérdida desde el máximo llega a max_drawdown_capital_pct del capital; o salta un disparador de ejecución. Obligatoria desde status preregistered.",
+      "properties": {
+        "block_trades": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 500
+        },
+        "block_floor_r": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "floor_method": {
+          "enum": [
+            "normal_approx_p05",
+            "not_applicable"
+          ],
+          "description": "normal_approx_p05: suelo = edge_net_mean − 1.645 × edge_net_sd / √block_trades, con los insumos de sizing.kelly_p4. not_applicable: solo con purpose execution_validation (no hay edge que vigilar)."
+        },
+        "max_drawdown_capital_pct": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20
+        },
+        "execution_triggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "incident_grave",
+              "measured_cost_above_breakeven_ci95_low",
+              "fill_rate_below_floor",
+              "latency_above_limit"
+            ]
+          }
         }
       }
     },
     "preregistration": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["trials_before", "counts_as_trials", "primary_metric", "decision_rule", "data", "out_of_sample"],
+      "required": [
+        "trials_log",
+        "trials_n",
+        "counts_as_trials",
+        "primary_metric",
+        "gate",
+        "data",
+        "out_of_sample",
+        "decision_rule"
+      ],
       "description": "Obligatorio desde status preregistered. Se commitea antes de mirar ningún dato fuera de muestra.",
       "properties": {
-        "trials_before": {"type": "integer", "minimum": 0, "description": "Ensayos acumulados en el log antes de este."},
-        "counts_as_trials": {"type": "integer", "minimum": 0, "description": "Ensayos que añade (uno por versión e instrumento)."},
-        "primary_metric": {"type": "string", "minLength": 10},
-        "decision_rule": {"type": "string", "minLength": 20},
-        "data": {"type": "string", "minLength": 10},
-        "out_of_sample": {"type": "string", "minLength": 10},
-        "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"}
-      }
-    },
-    "notes": {"type": "string"}
-  },
-  "allOf": [
-    {
-      "if": {"properties": {"platform": {"const": "binance_spot"}}, "required": ["platform"]},
-      "then": {
-        "properties": {
-          "horizon": {"const": "multi_day"},
-          "setup": {"properties": {"direction": {"const": "long_only"}}},
-          "risk": {"properties": {"max_effective_leverage": {"maximum": 1}}},
-          "exits": {"properties": {"stop": {"properties": {"order_type": {"const": "stop_loss_spot"}}}}}
-        }
-      }
-    },
-    {
-      "if": {"properties": {"platform": {"const": "binance_futures"}}, "required": ["platform"]},
-      "then": {
-        "properties": {
-          "exits": {"properties": {"stop": {"properties": {"order_type": {"const": "stop_market_reduce_only"}}}}},
-          "costs": {"properties": {"decision_scenario": {"enum": ["taker", "mixed_with_fill_model"]}}}
-        }
-      }
-    },
-    {
-      "if": {"properties": {"platform": {"enum": ["binance_spot", "binance_futures"]}}, "required": ["platform"]},
-      "then": {"properties": {"instruments": {"items": {"pattern": "^[A-Z0-9]{2,15}USDT$"}}}}
-    },
-    {
-      "if": {"properties": {"platform": {"const": "mt5"}}, "required": ["platform"]},
-      "then": {
-        "properties": {
-          "exits": {"properties": {"stop": {"properties": {"order_type": {"const": "mt5_sl"}}}}},
-          "costs": {"properties": {"decision_scenario": {"const": "measured_spread"}}}
-        }
-      }
-    },
-    {
-      "if": {"properties": {"horizon": {"const": "intraday"}}, "required": ["horizon"]},
-      "then": {
-        "properties": {
-          "exits": {"properties": {"time_exit": {"type": "object"}}},
-          "max_trades_per_day": {"maximum": 3},
-          "news_vetoes": {
-            "contains": {
-              "type": "object",
-              "required": ["event", "scope"],
-              "properties": {"event": {"const": "FOMC"}, "scope": {"const": "full_day"}}
+        "trials_log": {
+          "enum": [
+            "data/trials/daytrade",
+            "data/trials/trials.jsonl"
+          ]
+        },
+        "trials_n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "N del log al preregistrar (suma de data/trials/daytrade/*.jsonl, README §6). Es el N del DSR."
+        },
+        "counts_as_trials": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ensayos que añade (uno por versión e instrumento)."
+        },
+        "primary_metric": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "unit",
+            "cost_scenario"
+          ],
+          "properties": {
+            "name": {
+              "enum": [
+                "net_mean_per_trade",
+                "net_mean_per_session",
+                "sharpe_oos"
+              ]
+            },
+            "unit": {
+              "enum": [
+                "R",
+                "pb",
+                "sharpe"
+              ]
+            },
+            "cost_scenario": {
+              "enum": [
+                "taker",
+                "mixed_with_fill_model",
+                "measured_spread"
+              ]
             }
           }
+        },
+        "gate": {
+          "enum": [
+            "docs/daytrade/catalogo/GATE_INTRADIA.md",
+            "docs/research/PLAN.md#5.6"
+          ],
+          "description": "Gate que decide: el intradía (GATE_INTRADIA.md) o el del PLAN para motores diarios."
+        },
+        "data": {
+          "type": "string",
+          "minLength": 10
+        },
+        "out_of_sample": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "forward_source",
+            "starts",
+            "intact_confirmation"
+          ],
+          "description": "Fuera de muestra (GATE_INTRADIA.md §4). La muestra que decide es la de datos POSTERIORES a la fecha del commit de preregistro (forward_source). Las muestras intactas bloqueadas (HOLDOUT_LOCK.md) solo pueden confirmar o vetar, se abren una vez y se publican aparte.",
+          "properties": {
+            "forward_source": {
+              "enum": [
+                "binance_futures_15m",
+                "binance_spot_1d",
+                "mt5_broker_m1"
+              ]
+            },
+            "starts": {
+              "const": "after_preregistration_commit"
+            },
+            "intact_confirmation": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "spot_15m_2017_2020",
+                  "mt5_broker_m1_intact"
+                ]
+              }
+            }
+          }
+        },
+        "decision_rule": {
+          "type": "string",
+          "minLength": 20
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
         }
       }
-    },
-    {
-      "if": {"properties": {"horizon": {"const": "multi_day"}}, "required": ["horizon"]},
-      "then": {"properties": {"exits": {"properties": {"trailing": {"type": "object"}}}}}
-    },
-    {
-      "if": {
-        "properties": {"status": {"enum": ["preregistered", "backtest", "gate_a", "gate_b", "gate_c", "demo"]}},
-        "required": ["status"]
-      },
-      "then": {"required": ["preregistration"]}
     }
-  ],
-  "$defs": {
-    "hhmm": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
   }
 }

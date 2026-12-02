@@ -1,20 +1,26 @@
 # Combinación C4b (catálogo v0.2): alternativa a C13 en Binance.
-# Plantilla: ../combination.schema.json · Guía: ../COMO_DISENAR_COMBINACIONES.md
-schema_version: "1.0"
+# Plantilla: ../combination.schema.json (versión 2, con tipos) · Guía: ../COMO_DISENAR_COMBINACIONES.md
+#
+# HOY ES UN DOCUMENTO DE PREREGISTRO. Ningún código lo ejecuta: el motor que lo hará es el de la spec 006.
+# Cifras en las mismas condiciones que C13 (docs/daytrade/research/11_cripto_pendientes.md §3.3, dentro de muestra).
+schema_version: "2.0"
 id: binance_futures_eth_orbdir_maker
 name: "ETH · ORB de dirección con límite maker al cierre del rango"
 catalog_ref: C4b
 status: draft
+purpose: edge
 created: "2026-11-30"
 platform: binance_futures
 instruments: [ETHUSDT]
 horizon: intraday
 shadow: false
+executable_by: {spec: "006", status: not_built}
+clock: {internal: UTC, session_tz: America/New_York, mt5_server_model: null}
 
 hypothesis:
   claim: >-
-    En los días hábiles de NYSE sin FOMC ni IPC, el color de la vela de 15 min de 09:30-09:45 ET de ETHUSDT marca la
-    dirección del resto de la sesión, con un neto mixto positivo usando una entrada límite al cierre del rango.
+    En los días hábiles completos de NYSE sin FOMC ni IPC, el color de la vela de 15 min de 09:30-09:45 ET de ETHUSDT
+    marca la dirección del resto de la sesión, con un neto mixto positivo usando una entrada límite al cierre del rango.
   mechanism: >-
     Es el mismo flujo de EE. UU. que M1, capturado antes y con un stop ajustado al rango. La entrada límite al cierre
     de la vela casi siempre se llena (98 %) porque el precio suele volver a ese nivel en los 15 minutos siguientes, y
@@ -22,7 +28,7 @@ hypothesis:
   evidence:
     - ref: E3
       level: weak
-      summary: "Bruto +0.357 R (Holm 0.006, placebo de dirección p 0.002); con el modelo de llenado, +0.119 R mixto por sesión (t 1.3)"
+      summary: "Bruto +0.368 R [+0.194; +0.556] por sesión; con el modelo de llenado, +0.157 R [−0.017; +0.341] mixto por sesión"
     - ref: D7
       level: candidate
       summary: "La apertura de NY concentra el flujo: percentil 93-100 entre 96 franjas; 00:00 UTC en el 3-10"
@@ -30,130 +36,141 @@ hypothesis:
     En futuros USDT-M hay cortos y la entrada maker cuesta 0.02 %; en spot no hay cortos y el coste (19-24 pb) se come
     el edge.
   refuted_if: >-
-    En datos posteriores a 2026-09-09, con el modelo de llenado, el neto mixto por sesión es <= 0 o su IC95 incluye el 0
-    con t < 2, o la tasa de llenado medida en la demo baja del 90 %.
+    En los datos posteriores al preregistro, con el modelo de llenado, el gate intradía no se cumple, o la tasa de
+    llenado medida en la demo tiene un límite inferior de Wilson por debajo del 90 %.
   counter_arguments:
-    - "t 1.3 en neto: no es significativo."
+    - "Neto mixto por sesión con IC95 que incluye el 0."
     - "La operación mediana pierde −1 R y el edge vive en la cola."
-    - "Muy sensible a la latencia: con una vela de retraso, −0.005 R mixto."
+    - "Muy sensible a la latencia: con una vela de retraso, −0.035 R [−0.152; +0.082] mixto."
     - "Se debilita en 2024-26, y en BTC la misma versión da −0.002 R."
 
 day_types:
-  - ref: B8
-    rule: "Sábado o domingo (UTC): no hay apertura de NY."
-    known_at: calendar
-    inputs: [calendar_xnys]
-    action: skip
-  - ref: B1
-    rule: "Festivo o cierre extraordinario de NYSE según XNYS."
-    known_at: calendar
-    inputs: [calendar_xnys]
-    action: skip
-  - ref: B2
-    rule: "Día de decisión del FOMC: sin intradía en todo el día (veto por riesgo)."
-    known_at: calendar
-    inputs: [events_us]
-    action: skip
-  - ref: B3
-    rule: "Día de IPC (08:30 ET): no se opera la apertura (veto por riesgo)."
-    known_at: calendar
-    inputs: [events_us]
-    action: skip
-  - ref: B1
-    rule: "Resto de días hábiles de NYSE: la sesión empieza en la apertura según XNYS (13:30 o 14:30 UTC)."
-    known_at: calendar
-    inputs: [calendar_xnys]
-    action: trade
+  - {ref: B8, when: {weekend_utc: {}}, action: skip}
+  - {ref: B1, when: {xnys_closed: {}}, action: skip}
+  - {ref: B1, when: {xnys_early_close: {}}, action: skip, comment: "Solo días completos, como en la medida de §3.3."}
+  - {ref: B2, when: {event_day: {event: FOMC}}, action: skip}
+  - {ref: B3, when: {event_day: {event: CPI}}, action: skip}
+  - {ref: B1, when: {xnys_session: {}}, action: trade}
 
 setup:
   piece: E3
-  variant: "ORB-DIR con límite post-only al cierre del rango"
-  signal: >-
-    Vela de 15 min de 09:30-09:45 ET, cerrada y completa. Si cierra por encima de su apertura, límite post-only de
-    compra a su precio de cierre; si cierra por debajo, de venta. Caduca en 1 vela: si no se llena, no se opera y se
-    registra. Si cierra igual, no se opera.
+  variant: E3-DIR-LIMIT-CLOSE
   timeframe: M15
-  range_minutes: 15
-  entry_order: limit_post_only
-  limit_valid_bars: 1
+  session_anchor: nyse_open
+  signal:
+    range_candle_color: {range_minutes: 15, require_complete_bars: true, doji: skip}
+  entry:
+    order: limit_post_only
+    price: signal_bar_close
+    valid: {bars: 1}
+    first_trigger_only: true
   direction: both
   entry_window: {tz: America/New_York, start: "09:45", end: "10:00"}
-  first_trigger_only: true
 
 filters:
   - ref: F3
-    rule: "El calendario no cubre hoy ni los próximos días."
-    risk_covered: "Operar a ciegas en un festivo de NYSE o en un evento."
+    check: {calendar_valid: {}}
+    risk_covered: "Operar a ciegas en un festivo de NYSE o en un evento (calendario caducado)."
   - ref: F8
-    rule: "Incidencia o mantenimiento del exchange, o spread de bookTicker > 5 × su mediana."
+    check: {anomaly_pause: {max_spread_multiple_of_median: 5.0, quote_source: bookTicker, exchange_status: true}}
     risk_covered: "Colas e incidencias que el calendario no ve."
   - ref: F14
-    rule: "Falta la vela del rango, dato de más de 5 s o reconciliación pendiente."
+    check: {data_complete: {max_tick_age_s: 5, require_complete_range: true, require_reconciled: true}}
     risk_covered: "Señal falsa u orden duplicada."
   - ref: F15
-    rule: "Nocional por debajo de MIN_NOTIONAL de exchangeInfo (nunca se redondea hacia arriba)."
-    risk_covered: "Riesgo mayor del previsto."
+    check: {min_size: {rounding: down, source: exchange_info}}
+    risk_covered: "Riesgo mayor del previsto por redondear hacia arriba (MIN_NOTIONAL)."
   - ref: F16
-    rule: "Kill-switch activo, ya hay posición o ya se operó hoy."
+    check: {kill_switch: {max_positions_per_instrument: 1, max_trades_per_day: 1}}
     risk_covered: "Rachas de pérdidas y bugs."
 
 exits:
   stop:
     ref: S2
-    rule: >-
-      Stop en el extremo opuesto de la vela del rango, colocado en cuanto hay fill con STOP_MARKET reduceOnly por
-      POST /fapi/v1/algoOrder.
+    kind: {range_opposite: {}}
     placement: server_side
     order_type: stop_market_reduce_only
+    working_type: contract_price
     if_cannot_place: close_position
-  time_exit: {tz: America/New_York, at: "15:45"}
+    max_unprotected_s: 5
+  time_exit: {tz: America/New_York, at: "15:45", order: market}
   trailing: null
   breakeven: {enabled: false}
   take_profit_r: null
 
-risk:
-  sizing: fixed_fractional
-  per_trade_pct: 0.10
-  max_effective_leverage: 1.5
-  on_leverage_cap: reduce_size
-  joint_budget_group: ny_open
+sizing:
+  method: fixed_fractional
+  per_trade_risk_pct: 0.10
+  r_definition: entry_to_stop
+  leverage_cap: {max_effective: 1.5, on_cap: reduce_size}
+  kelly_p4:
+    unit: R
+    per: trade
+    edge_net_mean: 0.1604
+    edge_net_sd: 3.4964
+    edge_net_ci95_low: -0.0285
+    edge_net_ci95_high: 0.3571
+    n: 1343
+    cost_scenario: "mixto 9 pb con modelo de llenado"
+    source: "docs/daytrade/research/11_cripto_pendientes/results/p1_c13_c4b.json (C4b_mixed, per_trade, R_net)"
+    cap_at_mean_pct: 0.164
+    cap_at_ci95_low_pct: -0.029
+  joint_budget: {group: ny_open}
+  min_size: skip_below_minimum
 
 news_vetoes:
-  - event: FOMC
-    scope: full_day
-    source: "events_us.csv (fechas de 2026 por verificar)"
-    fail_safe: true
+  - {event: FOMC, scope: full_day, fail_safe: true}
   - event: CPI
     scope: full_day
-    source: "events_us.csv (fechas de 2026 por verificar)"
     fail_safe: true
-  - event: EXCHANGE_INCIDENT
-    scope: full_day
-    source: "Anuncios de mantenimiento de Binance y estado de la API"
-    fail_safe: true
+    comment: "Más estricto que F5 (no operar la apertura). Con un solo setup al día es lo mismo; es lo que se midió."
+  - {event: EXCHANGE_INCIDENT, scope: full_day, fail_safe: true}
 
 max_trades_per_day: 1
 
+execution_condition:
+  fill_rate_wilson_low_min: 0.90
+  min_sessions: 60
+  latency_p99_max_ms: 5000
+  stop_confirmed_within_s: 5
+  fallback_id: binance_futures_eth_m1_catstop
+
 costs:
   decision_scenario: mixed_with_fill_model
-  round_trip_bp: 9
-  slippage_bp_per_side: 0
-  breakeven_round_trip_bp: null
-  condition: >-
-    9 pb = entrada maker (0.02 %) + salida taker (0.05 %) + 2 pb de slippage en la salida. Sin F1: con coste mixto, la
-    puerta coste/R <= 0.10 solo deja las sesiones de stop ancho, que no tienen edge.
+  entry: {commission_bp: 2.0, spread_bp: 0, slippage_bp: 0}
+  exit: {commission_bp: 5.0, spread_bp: 0, slippage_bp: 2.0}
+  round_trip_bp: 9.0
+  funding: per_settlement_crossed
+  breakeven_round_trip_bp: 16.2
+  breakeven_ci95_bp: [6.4, 25.9]
+  measured_condition: null
   robustness: [costs_x2, taker_entry, delay_1_bar, stop_worst_price, funding_x2, drop_top_1pct]
 
+retirement:
+  block_trades: 50
+  block_floor_r: -0.653
+  floor_method: normal_approx_p05
+  max_drawdown_capital_pct: 5.0
+  execution_triggers: [incident_grave, fill_rate_below_floor, latency_above_limit]
+
 preregistration:
-  trials_before: 78
-  counts_as_trials: 1
-  primary_metric: "Neto mixto medio por sesión, en R, con el modelo de llenado."
+  trials_log: data/trials/daytrade
+  trials_n: 242
+  counts_as_trials: 0
+  primary_metric: {name: net_mean_per_session, unit: R, cost_scenario: mixed_with_fill_model}
+  gate: docs/daytrade/catalogo/GATE_INTRADIA.md
+  data: "Perpetuo ETHUSDT de 15 min y funding de data.binance.vision, contrastados con su .CHECKSUM, posteriores al commit de preregistro."
+  out_of_sample:
+    forward_source: binance_futures_15m
+    starts: after_preregistration_commit
+    intact_confirmation: [spot_15m_2017_2020]
   decision_rule: >-
-    Pasa a la siguiente fase si el IC95 bootstrap del neto mixto por sesión excluye el 0 con t >= 2 en el tramo fuera
-    de muestra y el signo se mantiene en cada mitad. Después, el gate de la constitución.
-  data: "Perpetuo ETHUSDT 15m y funding desde data.binance.vision (contrastados con su checksum), de 2020-09 en adelante."
-  out_of_sample: "Solo datos posteriores a 2026-09-09, descargados desde la máquina del usuario."
+    La del gate intradía (GATE_INTRADIA.md), con el coste mixto x1 y x2, el modelo de llenado y el n mínimo que fija el
+    gate para esta combinación.
 
 notes: >-
-  Alternativa a C13 (mismo fenómeno): se preregistra una sola. 0.10 % de riesgo queda por debajo del techo de Kelly
-  de ETH DIR con coste mixto (0.14 %). El tope de 1.5x recorta los días de rango estrecho: es un coste aceptado.
+  Alternativa a C13 (mismo fenómeno): se preregistra una sola. C13 es la versión por defecto; C4b solo la sustituye si
+  C13 no cumple su condición de ejecución en la demo y C4b sí (DE_LA_MESA_AL_MOTOR.md §8). 0.10 % de riesgo queda por
+  debajo del techo P4 con el edge medio (0.164 %); en el límite inferior del IC95 el techo es negativo. El tope de 1.5x
+  recorta los días de rango estrecho: es un coste aceptado. counts_as_trials es 0: la configuración ya está en el log
+  (ORB_NY_EJEC-02).
