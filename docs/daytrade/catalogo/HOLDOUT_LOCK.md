@@ -17,7 +17,9 @@ ajuste posterior estaría hecho "viendo el examen".
 > abrirla. La muestra se abre **una sola vez** y la apertura queda registrada (quién, cuándo, para qué, commit).
 
 - Ningún script del repo lee `/home/user/harness/data/holdout/`. Esto incluye los verificadores, los notebooks y los
-  agentes. La única excepción es el control de integridad (`sha256sum -c`), que no lee el contenido.
+  agentes. Hay dos excepciones: el control de integridad (`sha256sum -c`), que no interpreta el contenido, y el propio
+  comando de bloqueo (`contrast_official_binance.py holdout`), que lee los zips una sola vez para el control estructural
+  y se niega a volver a correr si ya existe `MANIFEST.json`.
 - Lo que se hizo al descargar es **solo control estructural**: filas, duplicados, alineación con la rejilla de 15 min,
   coherencia de OHLC (cuántas velas la incumplen), velas sin operaciones y huecos. **No** se calcularon precios medios,
   rentabilidades, rangos, volatilidades ni nada de una estrategia. No es un ensayo.
