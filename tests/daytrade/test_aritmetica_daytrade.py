@@ -165,3 +165,10 @@ def test_template_retirement_floors_match_the_arithmetic(out):
     for stem, key in (("mt5_us100_orb15_brk_gap", "C11"), ("binance_futures_eth_m1_catstop", "C13R")):
         doc = yaml.safe_load((CATALOGO / "ejemplos" / f"{stem}.yaml").read_text(encoding="utf-8"))
         assert doc["retirement"]["block_floor_r"] == pytest.approx(out["retirement"][key]["floor"], abs=0.001)
+
+
+def test_first_looks_with_two_combinations_are_quoted(out):
+    years = out["obf_k"][2]["years_look1"]
+    for key in ("C11", "C13"):
+        text = f"≈{years[key]:.1f}"
+        assert text in GATE and text in MESA, (key, text)

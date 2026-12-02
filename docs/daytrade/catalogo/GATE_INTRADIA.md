@@ -26,8 +26,9 @@ y `tests/daytrade/test_aritmetica_daytrade.py` comprueba que coinciden con lo qu
    umbrales de O'Brien-Fleming: z ≥ 2.797 y z ≥ 1.977, con un error total del 2.5 % en una cola (equivale al 5 % en
    dos colas) [CÁLCULO]. Si hay K combinaciones a la vez en prueba, cada una usa 2.5 %/K (§6.3).
 4. **Tiempos, si el edge real es el histórico** [CÁLCULO, §7]: C11 llega a su primera mirada tras ≈542 operaciones
-   (≈4.3 años) y a la final tras ≈1 084 (≈8.6 años); C13, tras ≈923 y ≈1 846 sesiones (≈4.0 y ≈8.1 años). C2, C12 y
-   C4b necesitan de 17 a 45 años. **Con dinero real basado en el edge, no antes de ~2031**, y más tarde si el edge real
+   (≈4.3 años) y a la final tras ≈1 084 (≈8.6 años); C13, tras ≈923 y ≈1 846 sesiones (≈4.0 y ≈8.1 años). Si las dos
+   se prueban a la vez (K = 2), las primeras miradas llegan a los ≈5.2 y ≈4.9 años. C2, C12 y C4b necesitan de 17 a
+   45 años. **Con dinero real basado en el edge, no antes de ~2031**, y más tarde si el edge real
    es menor que el histórico (lo normal: sesgo del ganador).
 5. **El DSR con el N del log deja el nivel A fuera de alcance.** Con N = 259 ensayos, el Sharpe mínimo que exige el
    DSR es 0.24 por operación o sesión (0.16 con la varianza nula). C11 tiene 0.085 y C13, 0.065: no llegan a
@@ -295,7 +296,7 @@ en la unidad de la métrica principal]:
 | C4b | R por sesión | 0.0454 | 1 918 | 8.4 | 3 837 | 16.7 |
 
 - Con K = 2 (C11 y C13 a la vez), los n finales suben a 1 308 operaciones de C11 (≈10.4 años) y 2 227 sesiones de C13
-  (≈9.7 años) [CÁLCULO].
+  (≈9.7 años), y las primeras miradas, a los ≈5.2 y ≈4.9 años [CÁLCULO].
 - Ritmos: C11, ≈125.5 operaciones al año; C13 y C4b, ≈229 sesiones operables al año [CÁLCULO, fichas del catálogo y
   `11_cripto_pendientes`].
 - Estos n suponen que el edge real es el histórico. Es optimista: el edge que se elige entre muchos suele ser menor

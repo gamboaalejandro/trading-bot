@@ -7,8 +7,8 @@ de los huecos **H02, H04, H17, H18, H21, H22, H24, H26, H33 y H34** de `docs/day
 > (`combination.schema.json` v2) que un validador comprueba contra los niveles y los límites; **no existe ningún
 > motor que la ejecute**. Para llegar a operar faltan el conector de órdenes de MT5, el motor de sesión con su
 > laboratorio, el servicio de calendarios y el log y gate intradía, y después una demo con criterios cerrados.
-> Aun con todo construido, el gate intradía no puede dar un veredicto sobre el edge antes de ~2031 (`GATE_INTRADIA.md`
-> §7): la demo valida la ejecución, no el edge.
+> Aun con todo construido, el gate intradía no puede dar un veredicto sobre el edge antes de ~2031-2032
+> (`GATE_INTRADIA.md` §7): la demo valida la ejecución, no el edge.
 
 **Etiquetas.** [EVIDENCIA]: dato con fuente. [CÁLCULO]: sale de un script del repo (las cifras de este documento,
 de `python3 tests/daytrade/aritmetica_daytrade.py`, comprobadas por `tests/daytrade/test_aritmetica_daytrade.py`).
@@ -127,7 +127,7 @@ Quedan dos textos por alinear con esa decisión (no son de este agente):
 | 5 | Demo: 1 semana en sombra y al menos 4 semanas con órdenes sin incidencias graves (§5) | El paso 6 | ~5 semanas tras el paso 3 |
 | 6 | Opcional: 100 USD reales en Binance para validar la ejecución (constitución I, excepción) | Nada: nunca es evidencia | Tras el paso 5 |
 | 7 | Mediciones de la demo con su n (coste, llenado, latencia) | La elección de versión (§8) y el coste ×1 del gate | C13: ≈69 sesiones (≈16 semanas); C11: 20 fills de stop (≈8 semanas) [CÁLCULO] |
-| 8 | Primera mirada del gate intradía | El dinero real por el edge | C11 ≈4.3 años y C13 ≈4.0 años después del paso 2 [CÁLCULO]: ~2031 |
+| 8 | Primera mirada del gate intradía | El dinero real por el edge | Probando C11 y C13 a la vez (K = 2): ≈5.2 y ≈4.9 años después del paso 2 (≈4.3 y ≈4.0 si se prueba una sola) [CÁLCULO]: ~2031-2032 |
 | 9 | Nivel B → demo prolongada ≥ 3 meses → dinero real escalado | — | Solo si el gate da B y el usuario lo decide (`GATE_INTRADIA.md` §3.2) |
 
 Recomendación [OPINIÓN]: no esperar al motor ni a la demo para preregistrar las versiones por defecto. El coste ×1 del

@@ -200,8 +200,10 @@ def compute() -> dict:
     out["obf_k"] = {}
     for k in (2, 3):
         b1, b2 = obrien_fleming_two_looks(ALPHA_ONE_SIDED / k)
-        out["obf_k"][k] = {"c1": b1, "c2": b2,
-                           "n_max": {c.key: gs_n_max(c.sharpe, b1, b2) for c in CANDIDATES if c.key in ("C11", "C13")}}
+        n_max = {c.key: gs_n_max(c.sharpe, b1, b2) for c in CANDIDATES if c.key in ("C11", "C13")}
+        out["obf_k"][k] = {"c1": b1, "c2": b2, "n_max": n_max,
+                           "years_look1": {key: n / 2 / next(c.per_year for c in CANDIDATES if c.key == key)
+                                           for key, n in n_max.items()}}
     z_fixed = N01.inv_cdf(1 - ALPHA_ONE_SIDED) + N01.inv_cdf(POWER)
     log = trial_sharpes()
     zmax = expected_max_z(log["n_log"])
@@ -274,8 +276,9 @@ def main() -> int:
     for k, b in out["obf_k"].items():
         ns = ", ".join(f"{key} n final {_fmt(v, 0)} ({v / next(c.per_year for c in CANDIDATES if c.key == key):.1f} años)"
                        for key, v in b["n_max"].items())
+        looks = ", ".join(f"{key} {y:.1f}" for key, y in b["years_look1"].items())
         print(f"  con K = {k} combinaciones a la vez (alfa {ALPHA_ONE_SIDED / k:.4f}): z1 = {b['c1']:.3f}, "
-              f"z2 = {b['c2']:.3f}; {ns}")
+              f"z2 = {b['c2']:.3f}; {ns}; primera mirada en años: {looks}")
     print(f"Log: N = {log['n_log']} ({', '.join(log['files'])}); Sharpe por operación/sesión de {log['n_sharpes']} "
           f"ensayos ({log['other_units']} en otras unidades fuera)")
     print(f"E[max z] = {log['z_max']:.3f}; SR0 con V nula = {log['sr0_null']:.4f}; con V empírica = {log['sr0_emp']:.4f}")
