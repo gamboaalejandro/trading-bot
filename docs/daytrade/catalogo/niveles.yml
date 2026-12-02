@@ -1,0 +1,687 @@
+# Niveles de evidencia de cada pieza del catálogo, por plataforma.
+#
+# FUENTE ÚNICA para el código (constitución, principio V). validar_combinaciones.py lee este archivo; no
+# guarda ninguna copia de la tabla. Cierra la parte técnica de H20 (docs/daytrade/catalogo/CRITICA_v02.md).
+#
+# Origen de cada nivel: docs/daytrade/CATALOGO_ESTRATEGIAS.md, versión 0.2 (2026-11-30):
+#   - §5.2 "Pieza × plataforma" (claves mt5, binance_futures y binance_spot de las piezas con
+#     tabla_plataformas: true);
+#   - las tablas por familia: §2.3 (U), §2.4 (B), §4.3 (F), §4.4 (S), §4.5 (P) y §4.6 (N), columna "Nivel";
+#   - las cabeceras de las fichas de §4.1 (D) y §4.2 (E).
+#   La clave "ficha" guarda los niveles, en orden, que aparecen en la tabla de la familia o en la cabecera
+#   de la ficha.
+#
+# SINCRONÍA. tests/daytrade/test_validar_combinaciones.py lee esas tablas del markdown y las compara con
+# este archivo, nivel a nivel y en el mismo orden. Quien cambie un nivel en el catálogo cambia este archivo
+# en el mismo commit; si no, el test falla y dice qué pieza y qué tabla no coinciden.
+#
+# Única corrección frente al validador anterior (que copiaba la tabla a mano): D7 en MT5 es candidato,
+# como dice §5.2. El validador anterior lo rechazaba con "no aplica" (divergencia D7 de H20).
+#
+# Valores de nivel:
+#   candidato ✅ · debil ⚠️ · basura 🗑️ · no_comprobable 🔒 · no_aplica · (punto medio) · no_probado
+# Si una pieza no tiene clave para una plataforma, no aplica en ella.
+#
+# Una plataforma puede tener un nivel o una lista de entradas. Cada entrada:
+#   nivel           obligatorio.
+#   texto           el matiz que da el catálogo ("BTC/ETH", "con stop"...). Solo informa.
+#   instrumentos    la entrada vale si TODOS los instrumentos de la combinación están en la lista.
+#   variantes       la entrada vale si la variante del setup está en la lista.
+#   accion          (tipos de día) la entrada vale si la regla tiene una de estas acciones.
+#   solo_evidencia  true: vale para citarla como evidencia, nunca como pieza operable.
+#   operativo       false: describe una situación que hoy no se da (por ejemplo, "con el funding
+#                   verificado"); el validador la salta.
+# Para usar una pieza, el validador toma la primera entrada operable cuyos filtros se cumplen. Para
+# comprobar el nivel que una plantilla declara como evidencia, toma el mejor nivel entre las entradas
+# que se cumplen, incluidas las de solo_evidencia.
+#
+# Otras claves:
+#   detectores  (tipos de día) detectores de combination.schema.json que puede usar la pieza.
+#   eventos     (tipos de día de calendario) eventos de config/calendars/us_events.csv que cubre.
+#   variantes_setup  (setups) variantes catalogadas y su definición con tipo. Cada clave de "definicion" es
+#               la ruta de un campo de la plantilla; el validador exige que coincida.
+#   probado     parámetros con los que se midió la pieza. Otro valor es una variante nueva: cuenta como
+#               ensayo en el log de day trading.
+
+version: 1
+catalogo: "docs/daytrade/CATALOGO_ESTRATEGIAS.md v0.2 (2026-11-30)"
+actualizado: "2026-12-02"
+
+leyenda:
+  candidato: "✅"
+  debil: "⚠️"
+  basura: "🗑️"
+  no_comprobable: "🔒"
+  no_aplica: "·"
+  no_probado: "no probado"
+
+plataformas: [mt5, binance_futures, binance_spot]
+
+piezas:
+
+  # ---------------------------------------------------------------- tipos de día de US100 (§2.3)
+  U1:
+    nombre: "Con gap / sin gap"
+    ficha: [candidato]
+    detectores: [gap_atr]
+    probado:
+      when.gap_atr.threshold_atr: 0.25
+      when.gap_atr.atr: atr14_rth_wilder
+    mt5: candidato
+  U2:
+    nombre: "Inside day"
+    ficha: [debil, basura]
+    detectores: [inside_day]
+    mt5:
+      - {nivel: debil, texto: "con gap"}
+      - {nivel: basura, texto: "sin gap", operativo: false}
+  U3:
+    nombre: "Open drive"
+    ficha: [debil]
+    detectores: [open_drive]
+    mt5: debil
+  U4:
+    nombre: "Día de FOMC"
+    ficha: [candidato]
+    detectores: [event_day]
+    eventos: [FOMC]
+    mt5: candidato
+  U5:
+    nombre: "Día de IPC o empleo"
+    ficha: [debil]
+    detectores: [event_day]
+    eventos: [CPI, NFP]
+    mt5: debil
+  U6:
+    nombre: "Datos de las 10:00 o discurso de la Fed"
+    ficha: [no_comprobable]
+    detectores: [event_day]
+    eventos: [US_10AM_DATA, FED_SPEECH]
+    mt5: no_comprobable
+  U7:
+    nombre: "Tercil de volatilidad"
+    ficha: [debil]
+    detectores: [vol_tercile]
+    mt5: debil
+  U8:
+    nombre: "Tendencia diaria"
+    ficha: [debil]
+    detectores: [trend_sma]
+    mt5: debil
+  U9:
+    nombre: "Media jornada"
+    ficha: [candidato]
+    detectores: [xnys_early_close]
+    mt5: candidato
+  U10:
+    nombre: "Festivo o cierre extraordinario"
+    ficha: [candidato]
+    detectores: [xnys_closed]
+    mt5: candidato
+
+  # ---------------------------------------------------------------- tipos de día de Binance (§2.4)
+  B1:
+    nombre: "Día hábil de NYSE frente a fin de semana o festivo"
+    ficha: [candidato]
+    detectores: [xnys_session, xnys_closed]
+    binance_futures: candidato
+  B2:
+    nombre: "FOMC"
+    ficha: [candidato]
+    detectores: [event_day]
+    eventos: [FOMC]
+    binance_futures: candidato
+  B3:
+    nombre: "IPC"
+    ficha: [candidato]
+    detectores: [event_day]
+    eventos: [CPI]
+    binance_futures: candidato
+  B4:
+    nombre: "Tercil de volatilidad"
+    ficha: [debil]
+    detectores: [vol_tercile]
+    binance_futures: debil
+  B5:
+    nombre: "Tendencia diaria"
+    ficha: [debil]
+    detectores: [trend_sma]
+    binance_futures: debil
+  B6:
+    nombre: "Inside day"
+    ficha: [debil]
+    detectores: [inside_day]
+    binance_futures: debil
+  B7:
+    nombre: "Gap de NY"
+    ficha: [basura, debil]
+    detectores: [gap_atr]
+    binance_futures:
+      - {nivel: basura, texto: "como filtro positivo", accion: [trade, half_risk]}
+      - {nivel: debil, texto: "post hoc, la versión inversa", accion: [skip]}
+  B8:
+    nombre: "Fin de semana"
+    ficha: [candidato]
+    detectores: [weekend_utc]
+    binance_futures: candidato
+  B9:
+    nombre: "Funding extremo"
+    ficha: [debil, no_comprobable]
+    detectores: [funding_extreme]
+    binance_futures:
+      - {nivel: debil, texto: "con el funding verificado", operativo: false}
+      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
+  B10:
+    nombre: "Tras un shock ≥ 4σ"
+    ficha: [debil]
+    detectores: [shock_sigma]
+    binance_futures: debil
+  B11:
+    nombre: "Ventana de liquidación de funding"
+    ficha: [basura]
+    detectores: [funding_window]
+    binance_futures: basura
+
+  # ---------------------------------------------------------------- tipos de día del motor diario (§2.5)
+  R0:
+    nombre: "Todos los días a las 00:05 UTC con la vela diaria cerrada"
+    detectores: [daily_bar_close]
+    binance_futures: candidato
+    binance_spot: candidato
+  R1:
+    nombre: "BTC por debajo de su SMA200 (REGIME)"
+    detectores: [btc_below_sma]
+    binance_futures: debil
+    binance_spot: debil
+
+  # ---------------------------------------------------------------- detectores (§4.1)
+  D1:
+    nombre: "Calendario de sesión y de eventos con fallo seguro"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  D2:
+    nombre: "Gap de apertura medido en ATR"
+    ficha: [candidato, basura]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: basura
+    binance_spot: no_aplica
+  D3:
+    nombre: "Inside day"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5:
+      - {nivel: debil, texto: "con gap"}
+      - {nivel: basura, texto: "sin gap", operativo: false}
+    binance_futures: debil
+    binance_spot: no_aplica
+  D4:
+    nombre: "Open drive"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: debil
+    binance_futures: no_probado
+    binance_spot: no_aplica
+  D5:
+    nombre: "Tercil de volatilidad"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: debil
+    binance_futures: debil
+    binance_spot: debil
+  D6:
+    nombre: "Tendencia diaria (SMA, Donchian, TSMOM)"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: debil
+    binance_futures: debil
+    binance_spot: debil
+  D7:
+    nombre: "Apertura de NY frente a 00:00 UTC"
+    ficha: [candidato, basura]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures:
+      - {nivel: candidato, texto: "BTC/ETH", instrumentos: [BTCUSDT, ETHUSDT]}
+      - {nivel: basura, texto: "SOL", instrumentos: [SOLUSDT]}
+      - {nivel: no_comprobable, texto: "otras"}
+    binance_spot: no_aplica
+  D8:
+    nombre: "Funding y crowding"
+    ficha: [debil, no_comprobable]
+    tabla_plataformas: true
+    mt5: no_aplica
+    binance_futures:
+      - {nivel: debil, texto: "con el funding verificado", operativo: false}
+      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
+    binance_spot: debil
+  D9:
+    nombre: "Shock de 15 minutos ≥ 4σ"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: no_probado
+    binance_futures: debil
+    binance_spot: debil
+  D10:
+    nombre: "Selectores de régimen (HMM, Hurst, ADX con umbral fijo)"
+    ficha: [basura]
+    mt5: basura
+    binance_futures: basura
+    binance_spot: basura
+
+  # ---------------------------------------------------------------- setups de entrada (§4.2)
+  E1:
+    nombre: "ORB de US100 solo en días con gap"
+    ficha: [candidato]
+    tabla_plataformas: true
+    variantes_setup:
+      E1-15R:
+        texto: "Ruptura del rango de 15 minutos (C11)"
+        definicion:
+          setup.timeframe: M1
+          setup.signal.range_breakout.range_minutes: 15
+          setup.entry.order: stop_at_level
+          setup.entry.price: range_extreme
+      E1-5R:
+        texto: "Ruptura del rango de 5 minutos (C2)"
+        definicion:
+          setup.timeframe: M1
+          setup.signal.range_breakout.range_minutes: 5
+          setup.entry.order: stop_at_level
+          setup.entry.price: range_extreme
+      E1-5D:
+        texto: "Dirección de la primera vela de 5 minutos (C12)"
+        definicion:
+          setup.timeframe: M1
+          setup.signal.range_candle_color.range_minutes: 5
+          setup.entry.order: market_next_bar_open
+          setup.entry.price: next_bar_open
+    mt5: candidato
+    binance_futures: no_aplica
+    binance_spot: no_aplica
+  E2:
+    nombre: "Open drive a las 10:00"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: debil
+    binance_futures: no_aplica
+    binance_spot: no_aplica
+  E3:
+    nombre: "ORB de la apertura de NY en BTC y ETH (velas de 15 min)"
+    ficha: [debil, candidato, basura]
+    tabla_plataformas: true
+    variantes_setup:
+      E3-DIR-LIMIT-CLOSE:
+        texto: "Dirección de la vela del rango, límite post-only al cierre del rango (C4b)"
+        definicion:
+          setup.timeframe: M15
+          setup.signal.range_candle_color.range_minutes: 15
+          setup.entry.order: limit_post_only
+          setup.entry.price: signal_bar_close
+          setup.entry.valid.bars: 1
+      E3-BRK-LIMIT-LEVEL:
+        texto: "Ruptura con límite maker en el nivel roto (C4 original)"
+        definicion:
+          setup.timeframe: M15
+          setup.signal.range_breakout.range_minutes: 15
+          setup.entry.order: limit_post_only
+          setup.entry.price: range_extreme
+    mt5: no_aplica
+    binance_futures:
+      - {nivel: debil, texto: "solo dirección con límite al cierre del rango", variantes: [E3-DIR-LIMIT-CLOSE]}
+      - {nivel: basura, texto: "ruptura con maker", variantes: [E3-BRK-LIMIT-LEVEL]}
+    binance_spot: basura
+  E4:
+    nombre: "M1: momentum de la primera hora de EE. UU."
+    ficha: [candidato, debil, debil]
+    tabla_plataformas: true
+    variantes_setup:
+      E4-M1-CATSTOP:
+        texto: "M1 con límite post-only a las 10:30 y stop de catástrofe a 1 ATR (C13)"
+        definicion:
+          setup.timeframe: M15
+          setup.signal.window_return_sign.from: "09:30"
+          setup.signal.window_return_sign.to: "10:30"
+          setup.entry.order: limit_post_only
+          setup.entry.price: signal_bar_close
+          setup.entry.valid.bars: 1
+          exits.stop.kind.atr_multiple.multiple: 1.0
+          exits.stop.kind.atr_multiple.atr: atr14_utc_daily_wilder
+    mt5: no_probado
+    binance_futures:
+      - {nivel: candidato, texto: "bruto en ETH", instrumentos: [ETHUSDT], solo_evidencia: true}
+      - {nivel: debil, texto: "con stop", instrumentos: [ETHUSDT], variantes: [E4-M1-CATSTOP]}
+      - {nivel: debil, texto: "BTC", instrumentos: [BTCUSDT]}
+    binance_spot: basura
+  E5:
+    nombre: "Tendencia diaria T3 (Donchian + TSMOM con volatilidad objetivo)"
+    ficha: [debil]
+    tabla_plataformas: true
+    variantes_setup:
+      E5-T3:
+        texto: "Motor T3 ya programado (apps/live/portfolio_executor.py --engine T3)"
+        definicion:
+          setup.timeframe: D1
+          setup.signal.trend_ensemble_t3.engine: portfolio_executor_t3
+    mt5: no_aplica
+    binance_futures: debil
+    binance_spot: debil
+  E6:
+    nombre: "Ruptura de 4 horas con régimen diario (BRK4H)"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: no_aplica
+    binance_futures: debil
+    binance_spot: debil
+  E7:
+    nombre: "Carry delta-neutral condicional"
+    ficha: [no_comprobable]
+    tabla_plataformas: true
+    mt5: no_aplica
+    binance_futures: no_comprobable
+    binance_spot: no_comprobable
+  E8:
+    nombre: "Rebote tras un shock bajista"
+    ficha: [debil]
+    binance_futures:
+      - {nivel: debil, texto: "hipótesis aparte para SOL", instrumentos: [SOLUSDT]}
+  E9:
+    nombre: "Pullback de 1 hora a favor de la tendencia diaria"
+    ficha: [debil]
+    binance_futures: debil
+    binance_spot: debil
+  E10:
+    nombre: "ORB-5 en CFD de acciones megacap"
+    ficha: [basura]
+    tabla_plataformas: true
+    mt5: basura
+    binance_futures: no_aplica
+    binance_spot: no_aplica
+
+  # ---------------------------------------------------------------- filtros de no entrar (§4.3)
+  F1:
+    nombre: "Coste estimado / R > 0.10"
+    ficha: [candidato, debil]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: debil
+    binance_spot: basura
+  F2:
+    nombre: "Spread > 2 × la mediana de ese minuto, o ida y vuelta de US100 > 1.5 pb"
+    ficha: [candidato]
+    mt5: candidato
+  F3:
+    nombre: "Calendario caducado"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  F4:
+    nombre: "Día de FOMC: no se abre el setup de apertura en todo el día"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  F5:
+    nombre: "IPC: no operar la apertura (cripto)"
+    ficha: [candidato]
+    binance_futures: candidato
+    binance_spot: candidato
+  F6:
+    nombre: "Ventana del dato de las 10:00 o de un discurso de la Fed"
+    ficha: [no_comprobable]
+    mt5: no_comprobable
+  F7:
+    nombre: "Día de resultados de la acción"
+    ficha: [no_comprobable]
+    mt5: no_comprobable
+  F8:
+    nombre: "Volatilidad no programada, halt, incidencia del exchange o spread anómalo"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  F9:
+    nombre: "Tercil alto de volatilidad (cripto): mitad de riesgo o no operar"
+    ficha: [debil]
+    binance_futures: debil
+    binance_spot: debil
+  F10:
+    nombre: "US100 sin gap: no hay ORB"
+    ficha: [candidato]
+    mt5: candidato
+  F11:
+    nombre: "Fin de semana o festivo de NYSE (cripto)"
+    ficha: [candidato]
+    binance_futures: candidato
+    binance_spot: candidato
+  F12:
+    nombre: "Funding extremo en contra justo antes de una liquidación"
+    ficha: [debil]
+    binance_futures: debil
+  F13:
+    nombre: "En contra de la continuación tras un shock ≥ 4σ"
+    ficha: [debil]
+    binance_futures: debil
+    binance_spot: debil
+  F14:
+    nombre: "Datos incompletos o viejos"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  F15:
+    nombre: "Tamaño por debajo del mínimo"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  F16:
+    nombre: "Kill-switch activo"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+
+  # ---------------------------------------------------------------- salidas (§4.4)
+  S1:
+    nombre: "Stop en el servidor o exchange desde la entrada"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  S2:
+    nombre: "Stop en el extremo opuesto del rango"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+  S3:
+    nombre: "Sin objetivo + salida por tiempo"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: no_aplica
+  S4:
+    nombre: "Trailing"
+    ficha: [candidato, debil]
+    tabla_plataformas: true
+    mt5: debil
+    binance_futures: debil
+    binance_spot: candidato
+  S5:
+    nombre: "Breakeven"
+    ficha: [debil]
+    tabla_plataformas: true
+    mt5: debil
+    binance_futures: debil
+    binance_spot: no_aplica
+  S6:
+    nombre: "Objetivo fijo"
+    ficha: [basura]
+    tabla_plataformas: true
+    mt5: basura
+    binance_futures: basura
+    binance_spot: no_aplica
+  S7:
+    nombre: "Kill-switch diario"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  S8:
+    nombre: "Kill-switch por drawdown"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  S9:
+    nombre: "Stop de catástrofe diario"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  S10:
+    nombre: "Cierre forzado"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  S11:
+    nombre: "Nunca promediar a la baja ni piramidar"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+
+  # ---------------------------------------------------------------- tamaño (§4.5)
+  P1:
+    nombre: "Riesgo fijo por operación"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  P2:
+    nombre: "Volatilidad objetivo"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: no_aplica
+    binance_futures: candidato
+    binance_spot: candidato
+  P3:
+    nombre: "Techos de apalancamiento y exposición"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  P4:
+    nombre: "Kelly solo como techo"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  P5:
+    nombre: "Mínimos del exchange o broker"
+    ficha: [candidato]
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  P6:
+    nombre: "Reducción por drawdown o régimen"
+    ficha: [candidato, debil]
+    mt5:
+      - {nivel: candidato, texto: "por drawdown (S8)"}
+      - {nivel: debil, texto: "por régimen (D5)"}
+    binance_futures:
+      - {nivel: candidato, texto: "por drawdown (S8)"}
+      - {nivel: debil, texto: "por régimen (D5)"}
+    binance_spot:
+      - {nivel: candidato, texto: "por drawdown (S8)"}
+      - {nivel: debil, texto: "por régimen (D5)"}
+  P7:
+    nombre: "Presupuesto de riesgo conjunto en la apertura"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: no_aplica
+
+  # ---------------------------------------------------------------- noticias y sentimiento (§4.6)
+  N1:
+    nombre: "Calendario macro (FOMC, IPC)"
+    ficha: [candidato]
+    tabla_plataformas: true
+    mt5: candidato
+    binance_futures: candidato
+    binance_spot: candidato
+  N2:
+    nombre: "Discursos de la Fed y datos de las 10:00"
+    ficha: [no_comprobable]
+    tabla_plataformas: true
+    mt5: no_comprobable
+    binance_futures: no_aplica
+    binance_spot: no_aplica
+  N3:
+    nombre: "Resultados empresariales"
+    ficha: [no_comprobable]
+    tabla_plataformas: true
+    mt5: no_comprobable
+    binance_futures: no_aplica
+    binance_spot: no_aplica
+  N4:
+    nombre: "Dirección de la sorpresa macro"
+    ficha: [basura]
+    mt5: basura
+    binance_futures: basura
+    binance_spot: basura
+  N5:
+    nombre: "Funding o basis extremo"
+    ficha: [debil, no_comprobable]
+    binance_futures:
+      - {nivel: debil, texto: "con el funding verificado", operativo: false}
+      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
+    binance_spot:
+      - {nivel: debil, texto: "con el funding verificado", operativo: false}
+      - {nivel: no_comprobable, texto: "hoy: funding sin verificar"}
+  N6:
+    nombre: "Fear & Greed > 80"
+    ficha: [debil]
+    binance_futures: debil
+    binance_spot: debil
+  N7:
+    nombre: "Fear & Greed < 20 como compra"
+    ficha: [basura]
+    mt5: basura
+    binance_futures: basura
+    binance_spot: basura
+  N8:
+    nombre: "Noticia de evento (hack, delisting, regulador)"
+    ficha: [debil, no_comprobable]
+    binance_futures:
+      - {nivel: debil, texto: "con una fuente automatizable y auditada", operativo: false}
+      - {nivel: no_comprobable, texto: "hoy: sin backtest ni fuente"}
+    binance_spot:
+      - {nivel: debil, texto: "con una fuente automatizable y auditada", operativo: false}
+      - {nivel: no_comprobable, texto: "hoy: sin backtest ni fuente"}
+  N9:
+    nombre: "Sentimiento social como señal"
+    ficha: [basura]
+    mt5: basura
+    binance_futures: basura
+    binance_spot: basura
+  N10:
+    nombre: "Long/short ratio"
+    ficha: [no_comprobable]
+    binance_futures: no_comprobable
+    binance_spot: no_comprobable
+  N11:
+    nombre: "Open interest"
+    ficha: [no_comprobable]
+    binance_futures: no_comprobable
+    binance_spot: no_comprobable

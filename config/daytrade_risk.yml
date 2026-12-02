@@ -1,0 +1,166 @@
+# Límites de riesgo del day trading: el "equivalente de day trading" de config/risk_limits.yml que exige la
+# constitución (principio III). Cierra H08 de docs/daytrade/catalogo/CRITICA_v02.md.
+#
+# Lo leen:
+#   - docs/daytrade/catalogo/validar_combinaciones.py (hoy), que valida las plantillas de combinación;
+#   - el motor de sesión de la spec 006, cuando exista. HOY NINGÚN CÓDIGO OPERA CON ESTE ARCHIVO.
+#
+# Valores tomados del catálogo v0.2 (§4.3, §4.5, §6, §7.6) y de docs/daytrade/DECISIONES_USUARIO.md (rama
+# develop). El usuario NO los ha confirmado: user_confirmed: false. Con false, el motor de sesión no debe
+# arrancar en modo real (misma regla que apps/live/kill_switch.py aplica a risk_limits.yml).
+#
+# Unidades: el sufijo de cada clave dice la unidad.
+#   _pct = porcentaje (0.20 = 0.20 % del capital) · _bp = puntos básicos (1.5 = 0.015 %) · _s = segundos.
+#
+# Relación con config/risk_limits.yml (una configuración por dominio, sin valores duplicados):
+#   - el kill-switch (-2 % / -5 % diario, 10 % / 20 % de drawdown), el margen aislado, el techo de la cuenta
+#     (3x) y los techos de BTC/ETH (1.5x) y altcoins (1x) viven allí y aquí NO se repiten;
+#   - aquí solo hay valores propios del day trading. Cada techo de este archivo debe ser igual o más estricto
+#     que el de risk_limits.yml; validar_combinaciones.py lo comprueba al arrancar.
+
+version: 1
+user_confirmed: false
+confirmed_on: null
+source_catalog: "docs/daytrade/CATALOGO_ESTRATEGIAS.md v0.2 (2026-11-30)"
+account_limits: config/risk_limits.yml
+
+# ---------------------------------------------------------------------------------------------- kill-switch
+kill_switch:
+  thresholds_from: config/risk_limits.yml   # los umbrales no se copian aquí
+  daily_reference_utc: "00:00"              # el día de cada plataforma empieza a las 00:00 UTC
+  scope: per_platform_and_mode              # un kill-switch por plataforma y modo (H22)
+  # Decisión del usuario del 2026-12-02 (DECISIONES_USUARIO.md, rama develop): con -5 % diario, FLATTEN
+  # cierra lo apalancado (L > 1), los cortos y TODAS las posiciones intradía; los largos de spot 1x del
+  # motor diario siguen abiertos con su stop en el exchange. El cierre de lo intradía es requisito de la
+  # spec 006; apps/live/kill_switch.py no cambia.
+  flatten_closes_all_intraday: true
+  flatten_keeps_daily_spot_longs: true
+
+# ---------------------------------------------------------------------------------------------- capital
+capital:
+  # H22. Demo y real nunca se suman. El P&L de una cuenta demo no mueve el kill-switch de una real.
+  never_sum_demo_and_real: true
+  # Capital con el que se dimensiona cada plataforma y modo. Lo fija el usuario. Sin él, el motor no
+  # calcula tamaños. En demo evita dimensionar sobre un saldo virtual arbitrario (p. ej., 100 000 USD).
+  reference_capital_usd:
+    demo: {mt5: null, binance_futures: null, binance_spot: null}
+    real: {binance_futures: null, binance_spot: null}   # MT5 real: no hay (decisión 2026-11-13)
+  sizing_equity: min_account_equity_and_reference
+
+# ---------------------------------------------------------------------------------------------- riesgo
+risk_per_trade_pct:
+  mt5:
+    default: 0.20          # P1 en US100
+    max: 0.25              # tope del catálogo para US100
+  binance_futures:
+    intraday_max: 0.10     # P1 en cripto intradía, por el techo de Kelly (P4)
+  binance_spot:
+    intraday_allowed: false   # el day trading en spot es basura (§4.7)
+
+# P4: Kelly solo como techo. Techo de riesgo = kelly_fraction × edge_haircut × edge / desviación², con el
+# edge y la desviación en R por operación (o en Sharpe, para los motores de volatilidad objetivo).
+kelly_p4:
+  kelly_fraction: 0.25
+  edge_haircut: 0.5
+  apply_at: mean           # error si el riesgo declarado supera el techo con el edge medio
+  warn_at: ci95_low        # aviso si lo supera en el límite inferior del IC95 del edge
+  tolerance_pct: 0.01      # tolerancia al comparar el techo declarado con el recalculado
+
+# P7: presupuesto de riesgo conjunto. H33: reserva por prioridad ex ante al empezar la sesión.
+joint_budget:
+  ny_open:
+    max_total_risk_pct: 0.5
+    capital_basis: consolidated_same_mode   # suma del capital de referencia de las plataformas del mismo modo
+    allocation: priority_reservation
+    reserve_at_et: "09:30"
+    pending_stop_orders_count: true         # una orden stop pendiente de entrada ya es riesgo comprometido
+    # Orden de prioridad (el primero reserva primero). Solo cuentan las combinaciones preregistradas;
+    # de cada grupo de alternativas (C11/C2/C12 y C13/C4b) se preregistra una.
+    priority:
+      - mt5_us100_orb15_brk_gap
+      - mt5_us100_orb5_brk_gap
+      - mt5_us100_orb5_dir_gap
+      - binance_futures_eth_m1_catstop
+      - binance_futures_eth_orbdir_maker
+
+# P3: techos de apalancamiento efectivo (nocional / capital). Iguales o más estrictos que risk_limits.yml.
+leverage:
+  mt5:
+    max_effective: 3.0
+  binance_futures:
+    max_effective_majors: 1.5
+    max_effective_alts: 1.0
+  binance_spot:
+    max_effective: 1.0
+
+max_trades_per_day:
+  intraday: 1      # una posición por combinación y día (S11, F16)
+
+# ---------------------------------------------------------------------------------------------- horario
+session_et:
+  tz: America/New_York
+  mt5:
+    no_entries_before: "09:31"    # sin entradas en el primer minuto (16:30-16:31 de servidor)
+    last_entry: "15:30"
+    time_exit_latest: "15:55"
+  binance_futures:
+    time_exit_latest: "15:45"     # una vela de 15 min antes del cierre de NYSE
+  early_close: skip_opening_setup # U9: en media jornada no se abre el setup de apertura
+
+# ---------------------------------------------------------------------------------------------- vetos
+calendars:
+  sessions: config/calendars/xnys_sessions.csv
+  events: config/calendars/us_events.csv
+  check_command: "python3 -I scripts/build_calendars.py check"   # código 1 = no se opera (D1, F3)
+  events_available: [FOMC, FOMC_ESTRATEGIA, CPI, NFP]
+
+vetoes:
+  FOMC:
+    piece: F4
+    required_scope: full_day
+    platforms: [mt5, binance_futures]
+  CPI:
+    piece: F5
+    required_scope: opening_setup   # texto de F5: "IPC: no operar la apertura (cripto)"
+    platforms: [binance_futures]
+  # Divergencia señalada (H20): las plantillas de C13 y C4b vetan el IPC el día completo, que es más
+  # estricto que F5. Con un solo setup de apertura al día las dos reglas dan lo mismo; el editor del
+  # catálogo debe unificar el texto de F5.
+
+# ---------------------------------------------------------------------------------------------- filtros
+filters:
+  F1:
+    max_cost_to_r: 0.10
+  F2:
+    max_spread_multiple_of_minute_median: 2.0
+    max_round_trip_bp_us100: 1.5
+  F8:
+    max_spread_multiple_of_median: 5.0   # [OPINIÓN] valor de las plantillas v0.2 (bookTicker en cripto)
+  F14:
+    max_tick_age_s: 5
+
+# ---------------------------------------------------------------------------------------------- costes
+# Pisos de coste por plataforma (H25). Una plantilla no puede declarar menos. Comisiones de nivel VIP0, a
+# verificar con /fapi/v1/commissionRate (futuros) y la cuenta del usuario.
+costs:
+  binance_futures:
+    maker_fee_bp: 2.0
+    taker_fee_bp: 5.0
+    taker_slippage_bp_min: 2.0     # por lado taker; incluye medio spread (PLAN §5.4, liquidez A)
+  binance_spot:
+    taker_fee_bp: 10.0
+    taker_fee_bnb_bp: 7.5
+    taker_slippage_bp_min: 2.0
+  mt5_us100:
+    round_trip_bp_optimistic: 0.64 # cota optimista del catálogo; sin slippage
+    max_round_trip_bp: 1.5         # F2
+    measured_statistic: mean_upper_ci95   # H24: estadístico del coste medido en la demo
+    measured_min_sessions: 20             # H24: sesiones mínimas de medida
+
+# ---------------------------------------------------------------------------------------------- retirada
+# H21. Regla de retirada objetiva por combinación. La plantilla trae el suelo calculado con su edge y su
+# desviación (bloque sizing.kelly_p4).
+retirement:
+  block_trades: 50                 # bloques consecutivos sin solapar
+  block_floor_quantile: 0.05       # suelo = percentil 5 de la media de un bloque, aproximación normal
+  max_drawdown_capital_pct: 5.0    # [OPINIÓN] pérdida de la combinación desde su máximo, en % del capital
