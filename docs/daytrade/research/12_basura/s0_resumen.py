@@ -74,23 +74,30 @@ def main() -> None:
         subs = [v.get("mean") for v in (r["subs"] or {}).values() if v and v.get("mean") is not None]
         same_sign = all(x > 0 for x in subs) or all(x < 0 for x in subs) if subs else None
         net_lo, net_hi = r["net_ci"] if r["net_ci"] else (None, None)
-        if r["p"] is None or r["p"] >= 0.05:
-            lvl = "🗑️ basura medida: no se distingue del placebo o del benchmark"
-        elif net_hi is not None and net_hi < 0:
-            lvl = "🗑️ basura medida: pierde neto"
+        two_sided = r["prueba"] in ("GRID-SPOT", "DCA-MARTINGALA")   # preregistered two-sided p (bot vs benchmark)
+        beats = r["p"] is not None and r["p"] < 0.05 and (not two_sided or r["value"] > 0)
+        loses = net_hi is not None and net_hi < 0
+        if not beats:
+            lvl = ("🗑️ basura medida: pierde (IC95 neto entero bajo 0)" if loses
+                   else "🗑️ basura medida: no se distingue del placebo o del benchmark")
+        elif loses:
+            lvl = "🗑️ basura medida: supera al placebo en bruto pero pierde neto"
         elif (r["holm"] or 1) >= 0.05 or (net_lo is not None and net_lo <= 0) or same_sign is False:
             lvl = "⚠️ débil"
         else:
             lvl = "⚠️ pendiente de réplica independiente (no puede ser ✅ sin ella)"
-        if r["p"] is not None and r["p"] < 0.05 and net_hi is not None and net_hi < 0:
-            lvl = "🗑️ basura medida: supera al placebo en bruto pero pierde neto"
         r["level_by_prereg_rule"] = lvl
         r["subperiods_same_sign"] = same_sign
     log = pr.open_log()
     log.verify()
     for r in rows:
-        pr.record_once(r["id"], cm.clean({"holm_area_ta_minorista": r["holm"], "p_primario": r["p"], "n_ensayos_familia_holm": len(rows),
-                                          "nivel_segun_regla_preregistrada": r["level_by_prereg_rule"]}))
+        prev = [m for m in log.metrics_records(r["id"]) if "nivel_segun_regla_preregistrada" in m]
+        payload = {"holm_area_ta_minorista": r["holm"], "p_primario": r["p"], "n_ensayos_familia_holm": len(rows),
+                   "nivel_segun_regla_preregistrada": r["level_by_prereg_rule"]}
+        if prev and prev[-1]["nivel_segun_regla_preregistrada"] != r["level_by_prereg_rule"]:
+            payload["nota"] = ("sustituye la etiqueta del registro anterior: ahora distingue 'pierde' de 'no se distingue' "
+                               "y no trata como mejora un efecto negativo con p bilateral; p, Holm y criterio sin cambios")
+        pr.record_once(r["id"], cm.clean(payload))
     n_log = sum(1 for x in log.records() if x["kind"] == "trial")
     out = {"rows": rows, "trials_in_log": n_log}
     cm.save_json(out, "s0_resumen.json")

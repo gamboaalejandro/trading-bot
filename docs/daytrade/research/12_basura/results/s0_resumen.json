@@ -1,0 +1,701 @@
+{
+ "rows": [
+  {
+   "ci": [
+    -0.05144,
+    0.324824
+   ],
+   "holm": 1.0,
+   "id": "FIB-01",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "R6 (ATR)",
+   "net_ci": null,
+   "p": 0.651163,
+   "prueba": "FIB-RET",
+   "subperiods_same_sign": false,
+   "subs": {
+    "2020-21": {
+     "hi": 0.779078,
+     "lo": -0.098976,
+     "mean": 0.332394,
+     "n": 155,
+     "n_clusters": 76,
+     "p": 0.145837,
+     "sd": 2.021114,
+     "t_cluster": 1.454393
+    },
+    "2022-23": {
+     "hi": 0.255224,
+     "lo": -0.424623,
+     "mean": -0.087,
+     "n": 239,
+     "n_clusters": 115,
+     "p": 0.623797,
+     "sd": 2.176982,
+     "t_cluster": -0.490476
+    },
+    "2024-26": {
+     "hi": 0.463057,
+     "lo": -0.093688,
+     "mean": 0.189389,
+     "n": 404,
+     "n_clusters": 179,
+     "p": 0.187479,
+     "sd": 2.016605,
+     "t_cluster": 1.318075
+    }
+   },
+   "value": 0.134387
+  },
+  {
+   "ci": [
+    -0.444941,
+    0.281696
+   ],
+   "holm": 1.0,
+   "id": "FIB-02",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "R6 (ATR)",
+   "net_ci": null,
+   "p": 0.82392,
+   "prueba": "FIB-EXT",
+   "subperiods_same_sign": false,
+   "subs": {
+    "2020-21": {
+     "hi": 0.709315,
+     "lo": -0.704383,
+     "mean": 0.047739,
+     "n": 57,
+     "n_clusters": 32,
+     "p": 0.892189,
+     "sd": 2.207106,
+     "t_cluster": 0.135535
+    },
+    "2022-23": {
+     "hi": 0.208991,
+     "lo": -1.483527,
+     "mean": -0.619799,
+     "n": 66,
+     "n_clusters": 37,
+     "p": 0.148087,
+     "sd": 2.913987,
+     "t_cluster": -1.446323
+    },
+    "2024-26": {
+     "hi": 0.547516,
+     "lo": -0.188255,
+     "mean": 0.175752,
+     "n": 115,
+     "n_clusters": 70,
+     "p": 0.356728,
+     "sd": 1.92016,
+     "t_cluster": 0.921617
+    }
+   },
+   "value": -0.075521
+  },
+  {
+   "ci": [
+    -76.485053,
+    31.734306
+   ],
+   "holm": 1.0,
+   "id": "FIGURAS-01",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "bruto 24 velas (pb)",
+   "net_ci": [
+    -91.028162,
+    16.76725
+   ],
+   "p": 0.754153,
+   "prueba": "HCH",
+   "subperiods_same_sign": false,
+   "subs": {
+    "2020-21": {
+     "hi": 77.207728,
+     "lo": -133.80298,
+     "mean": -32.393044,
+     "n": 18,
+     "p": 0.56737,
+     "sd": 240.295545,
+     "sharpe_obs": -0.134805,
+     "t": -0.571929
+    },
+    "2022-23": {
+     "hi": 30.096927,
+     "lo": -119.39751,
+     "mean": -43.532293,
+     "n": 34,
+     "p": 0.258023,
+     "sd": 224.418773,
+     "sharpe_obs": -0.193978,
+     "t": -1.131076
+    },
+    "2024-26": {
+     "hi": 115.017913,
+     "lo": -98.184281,
+     "mean": 9.899776,
+     "n": 26,
+     "p": 0.855905,
+     "sd": 277.986087,
+     "sharpe_obs": 0.035612,
+     "t": 0.181589
+    }
+   },
+   "value": -23.151007
+  },
+  {
+   "ci": [
+    -40.501844,
+    54.21429
+   ],
+   "holm": 1.0,
+   "id": "FIGURAS-02",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "bruto 24 velas (pb)",
+   "net_ci": [
+    -55.257003,
+    39.761662
+   ],
+   "p": 0.395349,
+   "prueba": "DOBLE",
+   "subperiods_same_sign": false,
+   "subs": {
+    "2020-21": {
+     "hi": 177.344007,
+     "lo": -61.141176,
+     "mean": 54.369624,
+     "n": 51,
+     "p": 0.378942,
+     "sd": 441.299797,
+     "sharpe_obs": 0.123203,
+     "t": 0.879848
+    },
+    "2022-23": {
+     "hi": 69.861549,
+     "lo": -110.662486,
+     "mean": -20.087069,
+     "n": 69,
+     "p": 0.678718,
+     "sd": 402.826083,
+     "sharpe_obs": -0.049865,
+     "t": -0.414213
+    },
+    "2024-26": {
+     "hi": 59.052463,
+     "lo": -59.452864,
+     "mean": -2.492982,
+     "n": 96,
+     "p": 0.934336,
+     "sd": 296.46474,
+     "sharpe_obs": -0.008409,
+     "t": -0.082391
+    }
+   },
+   "value": 5.312578
+  },
+  {
+   "ci": [
+    -0.287583,
+    1.276938
+   ],
+   "holm": 1.0,
+   "id": "VELAS-01",
+   "level_by_prereg_rule": "🗑️ basura medida: pierde (IC95 neto entero bajo 0)",
+   "metric": "Sharpe bruto",
+   "net_ci": [
+    -1.626324,
+    -0.063206
+   ],
+   "p": 0.126246,
+   "prueba": "HEIKIN-ASHI",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2020-21": {
+     "mean": 0.477971
+    },
+    "2022-23": {
+     "mean": 0.551185
+    },
+    "2024-26": {
+     "mean": 0.539989
+    }
+   },
+   "value": 0.513993
+  },
+  {
+   "ci": [
+    -1.815468,
+    -0.178024
+   ],
+   "holm": 1.0,
+   "id": "VELAS-02",
+   "level_by_prereg_rule": "🗑️ basura medida: pierde (IC95 neto entero bajo 0)",
+   "metric": "Sharpe bruto",
+   "net_ci": [
+    -4.572009,
+    -2.950948
+   ],
+   "p": 0.990033,
+   "prueba": "VELAS-NORMALES",
+   "subperiods_same_sign": false,
+   "subs": {
+    "2020-21": {
+     "mean": -2.366645
+    },
+    "2022-23": {
+     "mean": 0.057078
+    },
+    "2024-26": {
+     "mean": -0.770775
+    }
+   },
+   "value": -0.986004
+  },
+  {
+   "ci": [
+    0.086454,
+    1.61781
+   ],
+   "holm": 0.518271,
+   "id": "CANALES-01",
+   "level_by_prereg_rule": "⚠️ débil",
+   "metric": "Sharpe bruto",
+   "net_ci": [
+    -0.107987,
+    1.432846
+   ],
+   "p": 0.039867,
+   "prueba": "ICHIMOKU",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2020-21": {
+     "mean": 1.761255
+    },
+    "2022-23": {
+     "mean": 0.551914
+    },
+    "2024-26": {
+     "mean": 0.398636
+    }
+   },
+   "value": 0.834925
+  },
+  {
+   "ci": [
+    -0.349747,
+    1.232894
+   ],
+   "holm": 1.0,
+   "id": "CANALES-02",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "Sharpe bruto",
+   "net_ci": [
+    -1.027097,
+    0.606906
+   ],
+   "p": 0.202658,
+   "prueba": "KELTNER",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2020-21": {
+     "mean": 0.617614
+    },
+    "2022-23": {
+     "mean": 0.743085
+    },
+    "2024-26": {
+     "mean": 0.072409
+    }
+   },
+   "value": 0.45037
+  },
+  {
+   "ci": [
+    -15.901388,
+    4.035658
+   ],
+   "holm": 1.0,
+   "id": "BB_1H-01",
+   "level_by_prereg_rule": "🗑️ basura medida: pierde (IC95 neto entero bajo 0)",
+   "metric": "bruto por operación (pb)",
+   "net_ci": [
+    -29.540851,
+    -9.635348
+   ],
+   "p": 0.850498,
+   "prueba": "BB-SIMPLE-1H",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2020-21": {
+     "hi": 20.719145,
+     "lo": -37.43997,
+     "mean": -8.574456,
+     "n": 476,
+     "p": 0.557996,
+     "sd": 319.334143,
+     "sharpe_obs": -0.026851,
+     "t": -0.585821
+    },
+    "2022-23": {
+     "hi": 10.520333,
+     "lo": -23.83272,
+     "mean": -6.814611,
+     "n": 711,
+     "p": 0.439753,
+     "sd": 235.188342,
+     "sharpe_obs": -0.028975,
+     "t": -0.77261
+    },
+    "2024-26": {
+     "hi": 7.144435,
+     "lo": -15.439564,
+     "mean": -3.886308,
+     "n": 931,
+     "p": 0.507902,
+     "sd": 179.09503,
+     "sharpe_obs": -0.0217,
+     "t": -0.662107
+    }
+   },
+   "value": -5.922938
+  },
+  {
+   "ci": [
+    -62.250104,
+    36.681912
+   ],
+   "holm": 1.0,
+   "id": "BB_1H-02",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "bruto por operación (pb)",
+   "net_ci": [
+    -75.396466,
+    24.245428
+   ],
+   "p": 0.69103,
+   "prueba": "MR-RANGE-1H",
+   "subperiods_same_sign": false,
+   "subs": {
+    "2020-21": {
+     "mean": 58.658027,
+     "n": 4
+    },
+    "2022-23": {
+     "mean": -86.081549,
+     "n": 2
+    },
+    "2024-26": {
+     "hi": 40.19571,
+     "lo": -75.589502,
+     "mean": -21.302467,
+     "n": 13,
+     "p": 0.500962,
+     "sd": 114.130486,
+     "sharpe_obs": -0.18665,
+     "t": -0.672977
+    }
+   },
+   "value": -11.28753
+  },
+  {
+   "ci": [
+    0.384273,
+    0.781516
+   ],
+   "holm": 0.053152,
+   "id": "UN_MINUTO-01",
+   "level_by_prereg_rule": "🗑️ basura medida: supera al placebo en bruto pero pierde neto",
+   "metric": "bruto por operación (pb)",
+   "net_ci": [
+    -1.615727,
+    -1.218484
+   ],
+   "p": 0.003322,
+   "prueba": "BBRSI-1M-SPY",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2001-09": {
+     "hi": 1.224858,
+     "lo": 0.412442,
+     "mean": 0.814534,
+     "n": 10452,
+     "n_clusters": 2239,
+     "p": 8.9e-05,
+     "sd": 20.883143,
+     "t_cluster": 3.919199
+    },
+    "2010-19": {
+     "hi": 0.946773,
+     "lo": 0.488006,
+     "mean": 0.71948,
+     "n": 11468,
+     "n_clusters": 2485,
+     "p": 0.0,
+     "sd": 13.169978,
+     "t_cluster": 6.032884
+    },
+    "2020-26": {
+     "hi": 0.449234,
+     "lo": -0.407286,
+     "mean": 0.023391,
+     "n": 7000,
+     "n_clusters": 1567,
+     "p": 0.915449,
+     "sd": 18.365135,
+     "t_cluster": 0.106168
+    }
+   },
+   "value": 0.585347
+  },
+  {
+   "ci": [
+    0.548424,
+    1.378471
+   ],
+   "holm": 0.053152,
+   "id": "UN_MINUTO-02",
+   "level_by_prereg_rule": "🗑️ basura medida: supera al placebo en bruto pero pierde neto",
+   "metric": "bruto por operación (pb)",
+   "net_ci": [
+    -13.450068,
+    -12.621528
+   ],
+   "p": 0.003322,
+   "prueba": "BBRSI-1M-BTC",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2023": {
+     "hi": 1.716611,
+     "lo": -0.121961,
+     "mean": 0.794639,
+     "n": 2334,
+     "n_clusters": 122,
+     "p": 0.089036,
+     "sd": 26.256435,
+     "t_cluster": 1.700506
+    },
+    "2024": {
+     "hi": 1.848105,
+     "lo": 0.143987,
+     "mean": 1.005375,
+     "n": 6690,
+     "n_clusters": 366,
+     "p": 0.021994,
+     "sd": 37.33017,
+     "t_cluster": 2.290469
+    },
+    "2025": {
+     "hi": 1.77821,
+     "lo": 0.476481,
+     "mean": 1.136168,
+     "n": 7180,
+     "n_clusters": 365,
+     "p": 0.000712,
+     "sd": 30.932763,
+     "t_cluster": 3.385073
+    },
+    "2026": {
+     "hi": 1.527888,
+     "lo": 0.014369,
+     "mean": 0.770073,
+     "n": 4869,
+     "n_clusters": 243,
+     "p": 0.04894,
+     "sd": 28.478854,
+     "t_cluster": 1.969114
+    }
+   },
+   "value": 0.97223
+  },
+  {
+   "ci": [
+    51.312474,
+    314.390336
+   ],
+   "holm": 0.886224,
+   "id": "TRANSVERSAL-01",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "bruto pb/semana",
+   "net_ci": [
+    30.659199,
+    292.501774
+   ],
+   "p": 0.073852,
+   "prueba": "XS-TOPK",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2020-21": {
+     "hi": 789.816129,
+     "lo": 191.490663,
+     "mean": 495.146318,
+     "n": 98,
+     "p": 0.001581,
+     "sd": 1551.489886,
+     "sharpe_obs": 0.319142,
+     "t": 3.159349
+    },
+    "2022-23": {
+     "hi": 347.028736,
+     "lo": -92.094977,
+     "mean": 134.149192,
+     "n": 104,
+     "p": 0.231623,
+     "sd": 1143.680369,
+     "sharpe_obs": 0.117296,
+     "t": 1.19619
+    },
+    "2024-26": {
+     "hi": 187.039141,
+     "lo": -162.042874,
+     "mean": 7.811897,
+     "n": 139,
+     "p": 0.931944,
+     "sd": 1078.482348,
+     "sharpe_obs": 0.007243,
+     "t": 0.085399
+    }
+   },
+   "value": 186.397973
+  },
+  {
+   "ci": [
+    25.091301,
+    226.18098
+   ],
+   "holm": 0.167664,
+   "id": "TRANSVERSAL-02",
+   "level_by_prereg_rule": "⚠️ débil",
+   "metric": "bruto pb/semana",
+   "net_ci": [
+    16.362231,
+    217.851218
+   ],
+   "p": 0.011976,
+   "prueba": "XS-LS",
+   "subperiods_same_sign": true,
+   "subs": {
+    "2020-21": {
+     "hi": 468.603182,
+     "lo": -26.323717,
+     "mean": 225.675051,
+     "n": 98,
+     "p": 0.082896,
+     "sd": 1288.298394,
+     "sharpe_obs": 0.175173,
+     "t": 1.734124
+    },
+    "2022-23": {
+     "hi": 351.504113,
+     "lo": 19.984478,
+     "mean": 180.143264,
+     "n": 104,
+     "p": 0.038271,
+     "sd": 886.660111,
+     "sharpe_obs": 0.203171,
+     "t": 2.071942
+    },
+    "2024-26": {
+     "hi": 139.794323,
+     "lo": -103.737181,
+     "mean": 17.315162,
+     "n": 139,
+     "p": 0.780381,
+     "sd": 732.158939,
+     "sharpe_obs": 0.023649,
+     "t": 0.278823
+    }
+   },
+   "value": 126.8559
+  },
+  {
+   "ci": [
+    -236.642808,
+    -4.512057
+   ],
+   "holm": 1.0,
+   "id": "TRANSVERSAL-03",
+   "level_by_prereg_rule": "🗑️ basura medida: pierde (IC95 neto entero bajo 0)",
+   "metric": "bruto pb/semana",
+   "net_ci": [
+    -256.790973,
+    -26.67528
+   ],
+   "p": 0.992016,
+   "prueba": "XS-REV",
+   "subperiods_same_sign": false,
+   "subs": {
+    "2020-21": {
+     "hi": 66.924598,
+     "lo": -504.00214,
+     "mean": -196.206304,
+     "n": 101,
+     "p": 0.193936,
+     "sd": 1517.947473,
+     "sharpe_obs": -0.129258,
+     "t": -1.299023
+    },
+    "2022-23": {
+     "hi": -53.062779,
+     "lo": -371.06859,
+     "mean": -208.36746,
+     "n": 104,
+     "p": 0.012286,
+     "sd": 848.680903,
+     "sharpe_obs": -0.245519,
+     "t": -2.503814
+    },
+    "2024-26": {
+     "hi": 149.181158,
+     "lo": -135.190921,
+     "mean": 6.516527,
+     "n": 139,
+     "p": 0.927894,
+     "sd": 848.985451,
+     "sharpe_obs": 0.007676,
+     "t": 0.090495
+    }
+   },
+   "value": -117.968766
+  },
+  {
+   "ci": [
+    -345.448077,
+    -90.256001
+   ],
+   "holm": 0.022491,
+   "id": "BOTS-01",
+   "level_by_prereg_rule": "🗑️ basura medida: pierde (IC95 neto entero bajo 0)",
+   "metric": "valor añadido pb/ventana",
+   "net_ci": [
+    -345.448077,
+    -90.256001
+   ],
+   "p": 0.001323,
+   "prueba": "GRID-SPOT",
+   "subperiods_same_sign": null,
+   "subs": null,
+   "value": -210.390495
+  },
+  {
+   "ci": [
+    -0.622947,
+    0.346494
+   ],
+   "holm": 1.0,
+   "id": "BOTS-02",
+   "level_by_prereg_rule": "🗑️ basura medida: no se distingue del placebo o del benchmark",
+   "metric": "Sharpe bot - pasivo",
+   "net_ci": [
+    -0.622947,
+    0.346494
+   ],
+   "p": 0.57,
+   "prueba": "DCA-MARTINGALA",
+   "subperiods_same_sign": null,
+   "subs": null,
+   "value": -0.15255
+  }
+ ],
+ "trials_in_log": 17
+}
