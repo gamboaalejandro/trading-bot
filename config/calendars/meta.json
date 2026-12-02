@@ -1,12 +1,40 @@
 {
   "generator": "scripts/build_calendars.py",
   "generator_version": "1.0.0",
-  "generator_sha256": "2a1c573595b09e8312b82943537a4967fd3a2258a7694964b491b86733812a60",
+  "generator_sha256": "74f7b9b3a1dbcda81cada868dd49af961d4ff41b47e8255e8669c0032696608b",
   "exchange_calendars": "4.11.1",
   "as_of": "2026-12-02",
   "valid_until": "2027-12-31",
   "review_by": "2027-01-02",
   "fail_safe_rule": "si hoy > valid_until, o si un sha256 no coincide, no se opera",
+  "sources": {
+    "xnys_sessions": [
+      "https://pypi.org/project/exchange-calendars/4.11.1/",
+      "https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx"
+    ],
+    "fomc": [
+      "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm",
+      "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250905a.htm"
+    ],
+    "cpi": [
+      "https://www.bls.gov/bls/news-release/cpi.htm",
+      "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "https://www.bls.gov/schedule/2027/home.htm"
+    ],
+    "nfp": [
+      "https://www.bls.gov/bls/news-release/empsit.htm",
+      "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "https://www.bls.gov/schedule/2027/home.htm"
+    ],
+    "expiries": [
+      "https://res-certification.cboe.com/resources/regulation/circulars/regulatory/RG00-039.pdf",
+      "https://www.sec.gov/rules-regulations/self-regulatory-organization-rulemaking/sr-occ-2013-802",
+      "https://www.cmegroup.com/rulebook/CME/IV/350/350.pdf",
+      "https://support.deribit.com/hc/en-us/articles/25944688876957-Contract-Introduction-Policy"
+    ]
+  },
   "coverage": {
     "xnys_sessions": [
       "2020-01-02",

@@ -487,6 +487,13 @@ def build_meta(sessions: pd.DataFrame, events: pd.DataFrame, expiries: pd.DataFr
         "valid_until": valid_until,
         "review_by": (AS_OF + dt.timedelta(days=REVIEW_DAYS)).isoformat(),
         "fail_safe_rule": "si hoy > valid_until, o si un sha256 no coincide, no se opera",
+        "sources": {
+            "xnys_sessions": [XC_URL, NYSE_HOL],
+            "fomc": [FED_CAL, FED_2020, FED_2027, FED_2PM],
+            "cpi": [BLS_CPI_ARCHIVE, BLS_CPI_SCHED, BLS_2027],
+            "nfp": [BLS_EMP_ARCHIVE, BLS_EMP_SCHED, BLS_2027],
+            "expiries": [OPEX_URL, OPEX_RULE_URL, CME_URL, DERIBIT_URL],
+        },
         "coverage": cover,
         "last_verified_event": last_verified,
         "status_counts": {k: {s: int(n) for s, n in g.status.value_counts().items()}
