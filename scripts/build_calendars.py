@@ -89,9 +89,114 @@ FOMC = {  # date: SEP (True/False/None = not announced yet)
 FOMC_STRATEGY = ["2027-10-27"]
 
 # ------------------------------------------------------------------------------------------ CPI and NFP
-# Filled in after the data check and the web search (see EVENT_SOURCES below and the README).
-CPI: dict[str, dict] = {}
-NFP: dict[str, dict] = {}
+# Release day of the CPI news release and of The Employment Situation (NFP), both at 08:30 ET.
+# bls.gov answers 403 to this container (also with a headless browser, one attempt on 2026-12-02), so:
+#   * past dates (<= 2026-08-21, the end of the local intraday data) are checked against SPY/QQQ 1-minute bars
+#     (``verify-0830``; result in evidence_0830.csv). Status 'verificado' only when the data show the 08:30 spike;
+#   * later dates come from web-search snippets of the BLS schedule pages or from same-day news: 'verificar'.
+# Value: (reference period, note). Candidate dates up to 2026-08 come from the previous research calendar
+# (09_cripto/build_calendars.py, CPI) and from the regular BLS pattern (NFP); every one is checked with data.
+CPI: dict[str, tuple[str, str]] = {
+    "2020-09-11": ("2020-08", ""), "2020-10-13": ("2020-09", ""), "2020-11-12": ("2020-10", ""),
+    "2020-12-10": ("2020-11", ""),
+    "2021-01-13": ("2020-12", ""), "2021-02-10": ("2021-01", ""), "2021-03-10": ("2021-02", ""),
+    "2021-04-13": ("2021-03", ""), "2021-05-12": ("2021-04", ""), "2021-06-10": ("2021-05", ""),
+    "2021-07-13": ("2021-06", ""), "2021-08-11": ("2021-07", ""), "2021-09-14": ("2021-08", ""),
+    "2021-10-13": ("2021-09", ""), "2021-11-10": ("2021-10", ""), "2021-12-10": ("2021-11", ""),
+    "2022-01-12": ("2021-12", ""), "2022-02-10": ("2022-01", ""), "2022-03-10": ("2022-02", ""),
+    "2022-04-12": ("2022-03", ""), "2022-05-11": ("2022-04", ""), "2022-06-10": ("2022-05", ""),
+    "2022-07-13": ("2022-06", ""), "2022-08-10": ("2022-07", ""), "2022-09-13": ("2022-08", ""),
+    "2022-10-13": ("2022-09", ""), "2022-11-10": ("2022-10", ""), "2022-12-13": ("2022-11", ""),
+    "2023-01-12": ("2022-12", ""), "2023-02-14": ("2023-01", ""), "2023-03-14": ("2023-02", ""),
+    "2023-04-12": ("2023-03", ""), "2023-05-10": ("2023-04", ""), "2023-06-13": ("2023-05", ""),
+    "2023-07-12": ("2023-06", ""), "2023-08-10": ("2023-07", ""), "2023-09-13": ("2023-08", ""),
+    "2023-10-12": ("2023-09", ""), "2023-11-14": ("2023-10", ""), "2023-12-12": ("2023-11", ""),
+    "2024-01-11": ("2023-12", ""), "2024-02-13": ("2024-01", ""), "2024-03-12": ("2024-02", ""),
+    "2024-04-10": ("2024-03", ""), "2024-05-15": ("2024-04", ""), "2024-06-12": ("2024-05", ""),
+    "2024-07-11": ("2024-06", ""), "2024-08-14": ("2024-07", ""), "2024-09-11": ("2024-08", ""),
+    "2024-10-10": ("2024-09", ""), "2024-11-13": ("2024-10", ""), "2024-12-11": ("2024-11", ""),
+    "2025-01-15": ("2024-12", ""), "2025-02-12": ("2025-01", ""), "2025-03-12": ("2025-02", ""),
+    "2025-04-10": ("2025-03", ""), "2025-05-13": ("2025-04", ""), "2025-06-11": ("2025-05", ""),
+    "2025-07-15": ("2025-06", ""), "2025-08-12": ("2025-07", ""), "2025-09-11": ("2025-08", ""),
+    "2025-10-24": ("2025-09", "retrasado por el cierre del Gobierno (1-oct a 12-nov-2025)"),
+    "2025-12-18": ("2025-11", "el IPC de octubre de 2025 no se publicó (cierre del Gobierno)"),
+    "2026-01-13": ("2025-12", ""),
+    "2026-02-13": ("2026-01", "movido del 11-feb por el cierre parcial del Gobierno de feb-2026"),
+    "2026-03-11": ("2026-02", ""), "2026-04-10": ("2026-03", ""), "2026-05-12": ("2026-04", ""),
+    "2026-06-10": ("2026-05", ""), "2026-07-14": ("2026-06", ""), "2026-08-12": ("2026-07", ""),
+    "2026-09-11": ("2026-08", "archivo BLS cpi_09112026"),
+    "2026-10-14": ("2026-09", "noticias del mismo día (3.7 % interanual)"),
+    "2026-11-10": ("2026-10", "noticias del mismo día (+0.4 % mensual; sin tasa interanual)"),
+    "2026-12-10": ("2026-11", "programado"),
+    "2027-01-13": ("2026-12", "programado"), "2027-02-11": ("2027-01", "programado"),
+    "2027-03-10": ("2027-02", "programado"), "2027-04-13": ("2027-03", "programado"),
+    "2027-05-12": ("2027-04", "programado"), "2027-06-10": ("2027-05", "programado"),
+    "2027-07-14": ("2027-06", "programado"), "2027-08-11": ("2027-07", "programado"),
+    "2027-09-14": ("2027-08", "programado"),
+    "2027-10-14": ("2027-09", "programado; un resumen del buscador decía 19-oct: comprobar"),
+    "2027-11-10": ("2027-10", "programado"), "2027-12-10": ("2027-11", "programado"),
+}
+NFP: dict[str, tuple[str, str]] = {
+    "2020-09-04": ("2020-08", ""), "2020-10-02": ("2020-09", ""), "2020-11-06": ("2020-10", ""),
+    "2020-12-04": ("2020-11", ""),
+    "2021-01-08": ("2020-12", ""), "2021-02-05": ("2021-01", ""), "2021-03-05": ("2021-02", ""),
+    "2021-04-02": ("2021-03", "Viernes Santo: NYSE cerrada, sin datos de SPY"),
+    "2021-05-07": ("2021-04", ""), "2021-06-04": ("2021-05", ""), "2021-07-02": ("2021-06", ""),
+    "2021-08-06": ("2021-07", ""), "2021-09-03": ("2021-08", ""), "2021-10-08": ("2021-09", ""),
+    "2021-11-05": ("2021-10", ""), "2021-12-03": ("2021-11", ""),
+    "2022-01-07": ("2021-12", ""), "2022-02-04": ("2022-01", ""), "2022-03-04": ("2022-02", ""),
+    "2022-04-01": ("2022-03", ""), "2022-05-06": ("2022-04", ""), "2022-06-03": ("2022-05", ""),
+    "2022-07-08": ("2022-06", ""), "2022-08-05": ("2022-07", ""), "2022-09-02": ("2022-08", ""),
+    "2022-10-07": ("2022-09", ""), "2022-11-04": ("2022-10", ""), "2022-12-02": ("2022-11", ""),
+    "2023-01-06": ("2022-12", ""), "2023-02-03": ("2023-01", ""), "2023-03-10": ("2023-02", ""),
+    "2023-04-07": ("2023-03", "Viernes Santo: NYSE cerrada, sin datos de SPY"),
+    "2023-05-05": ("2023-04", ""), "2023-06-02": ("2023-05", ""), "2023-07-07": ("2023-06", ""),
+    "2023-08-04": ("2023-07", ""), "2023-09-01": ("2023-08", ""), "2023-10-06": ("2023-09", ""),
+    "2023-11-03": ("2023-10", ""), "2023-12-08": ("2023-11", ""),
+    "2024-01-05": ("2023-12", ""), "2024-02-02": ("2024-01", ""), "2024-03-08": ("2024-02", ""),
+    "2024-04-05": ("2024-03", ""), "2024-05-03": ("2024-04", ""), "2024-06-07": ("2024-05", ""),
+    "2024-07-05": ("2024-06", ""), "2024-08-02": ("2024-07", ""), "2024-09-06": ("2024-08", ""),
+    "2024-10-04": ("2024-09", ""), "2024-11-01": ("2024-10", ""), "2024-12-06": ("2024-11", ""),
+    "2025-01-10": ("2024-12", ""), "2025-02-07": ("2025-01", ""), "2025-03-07": ("2025-02", ""),
+    "2025-04-04": ("2025-03", ""), "2025-05-02": ("2025-04", ""), "2025-06-06": ("2025-05", ""),
+    "2025-07-03": ("2025-06", "jueves: el 4 de julio caía en viernes"),
+    "2025-08-01": ("2025-07", ""), "2025-09-05": ("2025-08", ""),
+    "2025-11-20": ("2025-09", "retrasado por el cierre del Gobierno (1-oct a 12-nov-2025)"),
+    "2025-12-16": ("2025-10/2025-11", "octubre (solo encuesta de empresas) y noviembre juntos, tras el cierre"),
+    "2026-01-09": ("2025-12", ""),
+    "2026-02-11": ("2026-01", "movido del 6-feb por el cierre parcial del Gobierno de feb-2026"),
+    "2026-03-06": ("2026-02", ""),
+    "2026-04-03": ("2026-03", "Viernes Santo: NYSE cerrada, sin datos de SPY"),
+    "2026-05-08": ("2026-04", ""), "2026-06-05": ("2026-05", ""),
+    "2026-07-02": ("2026-06", "jueves: el 3 de julio es festivo observado"),
+    "2026-08-07": ("2026-07", ""),
+    "2026-09-04": ("2026-08", "noticias del mismo día (+162 000)"),
+    "2026-10-02": ("2026-09", "noticias del mismo día (+29 000)"),
+    "2026-11-06": ("2026-10", "noticias del mismo día (+165 000)"),
+    "2026-12-04": ("2026-11", "programado"),
+    "2027-01-08": ("2026-12", "programado"), "2027-02-05": ("2027-01", "programado"),
+    "2027-03-05": ("2027-02", "programado"), "2027-04-02": ("2027-03", "programado"),
+    "2027-05-07": ("2027-04", "programado"), "2027-06-04": ("2027-05", "programado"),
+    "2027-07-02": ("2027-06", "programado"), "2027-08-06": ("2027-07", "programado"),
+    "2027-09-03": ("2027-08", "programado"), "2027-10-08": ("2027-09", "programado"),
+    "2027-11-05": ("2027-10", "programado"), "2027-12-03": ("2027-11", "programado"),
+}
+# Source URL of the rows not checked with data (search snippets of these pages or same-day news).
+CPI_URL = {"2026-09-11": "https://www.bls.gov/news.release/archives/cpi_09112026.htm",
+           "2026-10-14": "https://www.dol.gov/newsroom/economicdata/cpi_10142026.pdf"}
+DATA_END = dt.date(2026, 8, 21)   # last day with local 1-minute equity data (QQQ); SPY ends 2026-04-09
+
+# ------------------------------------------------------------------------------------------ 08:30 data check
+# Fixed BEFORE looking at the results (2026-12-02). For each weekday with pre-market bars:
+#   event   = bars 08:30-08:34 ET; base = the 18 five-minute blocks 07:00-08:29 ET of the same day;
+#   ratio_range = (max high - min low of the event) / median block range; ratio_vol = volumes alike;
+#   pct60 = percentile of ratio_range among the 60 previous days with data.
+# Verdict: 'pico' if ratio_range >= 3 AND ratio_vol >= 3 AND pct60 >= 80; 'debil' if ratio_range >= 2 OR
+# ratio_vol >= 2; 'sin_pico' otherwise; 'sin_datos' with < 3 event bars or < 6 base blocks.
+# It confirms that a large release hit the tape at 08:30 that day; it cannot tell CPI from another 08:30 release.
+SPY_RAW = Path("/home/user/harness/data/raw/spy/data/candles_1m.csv.gz")
+QQQ_1M = Path("/home/user/harness/data/intraday/QQQ_1m.csv")
+EVIDENCE = OUT / "evidence_0830.csv"
 
 
 # ------------------------------------------------------------------------------------------ helpers
@@ -218,19 +323,225 @@ def build_expiries(sessions: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-# ------------------------------------------------------------------------------------------ main
+# ------------------------------------------------------------------------------------------ 08:30 data check
+def load_premarket(source: str) -> pd.DataFrame:
+    """Bars 07:00-08:34 ET of every day: columns day, m (minute of day ET), high, low, close, volume."""
+    if source == "SPY":
+        df = pd.read_csv(SPY_RAW, compression="gzip")
+        df = df[df.timestamp >= str(EVENTS_START - dt.timedelta(days=120))].drop_duplicates()
+        ts = pd.to_datetime(df.timestamp, format="%Y-%m-%d %H:%M:%S")          # America/New_York, naive
+    else:
+        df = pd.read_csv(QQQ_1M)
+        ts = pd.to_datetime(df.timestamp, unit="ms", utc=True).dt.tz_convert(NY).dt.tz_localize(None)
+    df = df.assign(ts=ts).sort_values("ts").drop_duplicates("ts", keep="last")
+    df["m"] = df.ts.dt.hour * 60 + df.ts.dt.minute
+    df["day"] = df.ts.dt.date
+    return df[(df.m >= 420) & (df.m <= 514)][["day", "m", "high", "low", "close", "volume"]]
+
+
+def spike_table(bars: pd.DataFrame) -> pd.DataFrame:
+    ev = bars[bars.m >= 510]
+    base = bars[bars.m < 510].assign(block=lambda d: (d.m - 420) // 5)
+    ref = base.sort_values("m").groupby("day").close.last()
+    e = ev.groupby("day").agg(n_event=("m", "size"), hi=("high", "max"), lo=("low", "min"), vol=("volume", "sum"))
+    b = base.groupby(["day", "block"]).agg(hi=("high", "max"), lo=("low", "min"), vol=("volume", "sum"))
+    b["rng"] = b.hi - b.lo
+    bb = b.groupby("day").agg(n_blocks=("rng", "size"), rng=("rng", "median"), vol=("vol", "median"))
+    t = e.join(bb, how="inner", rsuffix="_b").join(ref.rename("ref"), how="inner")
+    t["event_range_bp"] = (t.hi - t.lo) / t.ref * 1e4
+    t["base_range_bp"] = t.rng / t.ref * 1e4
+    t["ratio_range"] = (t.hi - t.lo) / t.rng.where(t.rng > 0)
+    t["ratio_vol"] = t.vol / t.vol_b.where(t.vol_b > 0)
+    t = t.sort_index()
+    r = t.ratio_range.to_numpy()
+    pct = [float("nan")] * len(t)
+    for i in range(len(t)):
+        past = r[max(0, i - 60):i]
+        past = past[pd.notna(past)]
+        if len(past) >= 20 and pd.notna(r[i]):
+            pct[i] = 100.0 * float((past < r[i]).mean())
+    t["pct60"] = pct
+    return t
+
+
+def verdict(row) -> str:
+    if row is None or row.n_event < 3 or row.n_blocks < 6 or pd.isna(row.ratio_range):
+        return "sin_datos"
+    if row.ratio_range >= 3 and row.ratio_vol >= 3 and row.pct60 >= 80:
+        return "pico"
+    if row.ratio_range >= 2 or row.ratio_vol >= 2:
+        return "debil"
+    return "sin_pico"
+
+
+def cmd_verify(_: argparse.Namespace) -> None:
+    rows = []
+    for source in ("SPY", "QQQ"):
+        t = spike_table(load_premarket(source))
+        days = list(t.index)
+        pos = {d: i for i, d in enumerate(days)}
+        first, last = days[0], days[-1]
+        for kind, table in (("CPI", CPI), ("NFP", NFP)):
+            for ds in table:
+                d = dt.date.fromisoformat(ds)
+                if not first <= d <= last:
+                    continue
+                row = t.loc[d] if d in pos else None
+                nb = [t.ratio_range.iloc[j] for j in (pos.get(d, -9) - 1, pos.get(d, -9) + 1) if 0 <= j < len(t)]
+                rows.append({
+                    "date": ds, "event": kind, "source": source,
+                    "n_event_bars": int(row.n_event) if row is not None else 0,
+                    "n_base_blocks": int(row.n_blocks) if row is not None else 0,
+                    "event_range_bp": round(float(row.event_range_bp), 2) if row is not None else None,
+                    "base_range_bp": round(float(row.base_range_bp), 2) if row is not None else None,
+                    "ratio_range": round(float(row.ratio_range), 2) if row is not None else None,
+                    "ratio_vol": round(float(row.ratio_vol), 2) if row is not None else None,
+                    "pct60": round(float(row.pct60), 1) if row is not None and pd.notna(row.pct60) else None,
+                    "neighbors_max_ratio": round(float(max(nb)), 2) if nb and row is not None else None,
+                    "verdict": verdict(row),
+                })
+    ev = pd.DataFrame(rows).sort_values(["date", "event", "source"])
+    ev.to_csv(EVIDENCE, index=False)
+    print(ev.groupby(["event", "source"]).verdict.value_counts().unstack(fill_value=0))
+
+
+# ------------------------------------------------------------------------------------------ events
+def build_events(sessions: pd.DataFrame) -> pd.DataFrame:
+    nyse = set(sessions.date)
+    evidence = pd.read_csv(EVIDENCE) if EVIDENCE.exists() else pd.DataFrame(columns=["date", "event", "verdict"])
+    best = {}
+    for r in evidence.itertuples():
+        txt = f"{r.source} 08:30: rango x{r.ratio_range}, volumen x{r.ratio_vol}, p{r.pct60} ({r.verdict})"
+        if r.verdict == "pico" or (r.date, r.event) not in best:
+            best[(r.date, r.event)] = (r.verdict, txt)
+    rows = []
+    for ds, sep in FOMC.items():
+        future = ds > "2026-12-02"
+        src = FED_2027 if ds.startswith("2027") else FED_2020 if ds.startswith("2020") else FED_CAL
+        rows.append({"date": ds, "event": "FOMC", "time_et": "14:00", "time_utc": et_to_utc(ds, "14:00")[11:16],
+                     "ref_period": "", "sep": {True: "si", False: "no", None: "desconocido"}[sep],
+                     "source_url": src, "status": "verificado", "method": "federalreserve.gov (lectura directa)",
+                     "note": "fecha tentativa hasta la reunión anterior (Fed)" if future else ""})
+    for ds in FOMC_STRATEGY:
+        rows.append({"date": ds, "event": "FOMC_ESTRATEGIA", "time_et": "", "time_utc": "", "ref_period": "",
+                     "sep": "desconocido", "source_url": FED_2027, "status": "verificado",
+                     "method": "federalreserve.gov (lectura directa)",
+                     "note": "reunión solo de estrategia: sin decisión de política (anuncio del 2026-11-12)"})
+    for kind, table in (("CPI", CPI), ("NFP", NFP)):
+        for ds, (ref, note) in table.items():
+            d = dt.date.fromisoformat(ds)
+            v, txt = best.get((ds, kind), (None, ""))
+            if d <= DATA_END:
+                status = "verificado" if v == "pico" else "verificar"
+                method = txt or "sin datos intradía ese día"
+                url = BLS_CPI_ARCHIVE if kind == "CPI" else BLS_EMP_ARCHIVE
+            else:
+                status, method = "verificar", "buscador (bls.gov bloqueado desde el contenedor)"
+                url = CPI_URL.get(ds) or ((BLS_2027 if ds.startswith("2027") else BLS_CPI_SCHED) if kind == "CPI"
+                                         else (BLS_2027 if ds.startswith("2027") else BLS_EMP_SCHED))
+            rows.append({"date": ds, "event": kind, "time_et": "08:30", "time_utc": et_to_utc(ds, "08:30")[11:16],
+                         "ref_period": ref, "sep": "", "source_url": url, "status": status, "method": method,
+                         "note": note})
+    ev = pd.DataFrame(rows).sort_values(["date", "event"]).reset_index(drop=True)
+    # self-checks
+    assert not ev.duplicated(["date", "event"]).any()
+    days = pd.to_datetime(ev.date)
+    assert (days.dt.weekday < 5).all(), "an event on a weekend"
+    assert ((ev.date >= EVENTS_START.isoformat()) & (ev.date <= END.isoformat())).all()
+    fomc = ev[ev.event == "FOMC"]
+    assert fomc.date.isin(nyse).all(), "a FOMC decision day that is not a NYSE session"
+    return ev
+
+
+# ------------------------------------------------------------------------------------------ meta and check
+AS_OF = dt.date(2026, 12, 2)          # day the sources were read; fixed so that a rebuild is byte-identical
+REVIEW_DAYS = 31                      # soft review: re-check reschedules (shutdowns) at least monthly
+FILES = ["xnys_sessions.csv", "us_events.csv", "expiries.csv", "evidence_0830.csv"]
+
+
+def build_meta(sessions: pd.DataFrame, events: pd.DataFrame, expiries: pd.DataFrame) -> dict:
+    cover = {
+        "xnys_sessions": [sessions.date.min(), sessions.date.max()],
+        "fomc": [EVENTS_START.isoformat(), END.isoformat()],          # 2027 schedule complete (next: 2028-01-26)
+        "cpi": [EVENTS_START.isoformat(), END.isoformat()],           # 12 releases of 2027 listed
+        "nfp": [EVENTS_START.isoformat(), END.isoformat()],           # 12 releases of 2027 listed
+        "expiries": [expiries.date.min(), expiries.date.max()],
+    }
+    valid_until = min(c[1] for c in cover.values())
+    last_verified = {k: events[(events.event == k) & (events.status == "verificado")].date.max()
+                     for k in ("FOMC", "CPI", "NFP")}
+    files = {}
+    for f in FILES:
+        p = OUT / f
+        files[f] = {"sha256": sha256_file(p), "rows": int(sum(1 for _ in open(p, encoding="utf-8")) - 1)}
+    return {
+        "generator": "scripts/build_calendars.py",
+        "generator_version": GENERATOR_VERSION,
+        "exchange_calendars": XC_VERSION,
+        "as_of": AS_OF.isoformat(),
+        "valid_until": valid_until,
+        "review_by": (AS_OF + dt.timedelta(days=REVIEW_DAYS)).isoformat(),
+        "fail_safe_rule": "si hoy > valid_until, o si un sha256 no coincide, no se opera",
+        "coverage": cover,
+        "last_verified_event": last_verified,
+        "status_counts": {k: {s: int(n) for s, n in g.status.value_counts().items()}
+                          for k, g in events.groupby("event")},
+        "files": files,
+    }
+
+
 def cmd_build(_: argparse.Namespace) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     sessions = build_sessions()
     sessions.to_csv(OUT / "xnys_sessions.csv", index=False)
-    build_expiries(sessions).to_csv(OUT / "expiries.csv", index=False)
-    print("ok")
+    expiries = build_expiries(sessions)
+    expiries.to_csv(OUT / "expiries.csv", index=False)
+    if not EVIDENCE.exists():
+        sys.exit("evidence_0830.csv is missing: run `verify-0830` first (needs the local SPY/QQQ files)")
+    events = build_events(sessions)
+    events.to_csv(OUT / "us_events.csv", index=False)
+    meta = build_meta(sessions, events, expiries)
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({k: meta[k] for k in ("valid_until", "review_by", "status_counts")}, ensure_ascii=False))
+
+
+def check(today: dt.date, out: Path = OUT) -> tuple[bool, list[str]]:
+    """Fail-safe gate for the engine: (ok, messages). ok is False if a file changed or today > valid_until."""
+    msgs, ok = [], True
+    try:
+        meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return False, [f"BLOQUEO: meta.json ilegible ({exc})"]
+    for f, info in meta.get("files", {}).items():
+        p = out / f
+        if not p.exists() or sha256_file(p) != info.get("sha256"):
+            ok = False
+            msgs.append(f"BLOQUEO: {f} no coincide con meta.json (editado a mano o incompleto)")
+    if today.isoformat() > meta.get("valid_until", "0000-00-00"):
+        ok = False
+        msgs.append(f"BLOQUEO: hoy {today} > valid_until {meta.get('valid_until')}: regenerar los calendarios")
+    if ok and today.isoformat() > meta.get("review_by", "9999-12-31"):
+        msgs.append(f"AVISO: revisión vencida ({meta.get('review_by')}): comprobar cambios de fecha en BLS y la Fed")
+    if ok:
+        msgs.append(f"OK: calendarios válidos hasta {meta['valid_until']}")
+    return ok, msgs
+
+
+def cmd_check(args: argparse.Namespace) -> None:
+    today = dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(dt.timezone.utc).date()
+    ok, msgs = check(today)
+    print("\n".join(msgs))
+    sys.exit(0 if ok else 1)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("verify-0830").set_defaults(fn=cmd_verify)
     sub.add_parser("build").set_defaults(fn=cmd_build)
+    c = sub.add_parser("check")
+    c.add_argument("--today", help="YYYY-MM-DD (default: today in UTC)")
+    c.set_defaults(fn=cmd_check)
     args = ap.parse_args()
     args.fn(args)
 

@@ -1,0 +1,70 @@
+{
+  "generator": "scripts/build_calendars.py",
+  "generator_version": "1.0.0",
+  "exchange_calendars": "4.11.1",
+  "as_of": "2026-12-02",
+  "valid_until": "2027-12-31",
+  "review_by": "2027-01-02",
+  "fail_safe_rule": "si hoy > valid_until, o si un sha256 no coincide, no se opera",
+  "coverage": {
+    "xnys_sessions": [
+      "2020-01-02",
+      "2027-12-31"
+    ],
+    "fomc": [
+      "2020-09-01",
+      "2027-12-31"
+    ],
+    "cpi": [
+      "2020-09-01",
+      "2027-12-31"
+    ],
+    "nfp": [
+      "2020-09-01",
+      "2027-12-31"
+    ],
+    "expiries": [
+      "2020-01-03",
+      "2027-12-31"
+    ]
+  },
+  "last_verified_event": {
+    "FOMC": "2027-11-17",
+    "CPI": "2026-08-12",
+    "NFP": "2026-08-07"
+  },
+  "status_counts": {
+    "CPI": {
+      "verificado": 66,
+      "verificar": 21
+    },
+    "FOMC": {
+      "verificado": 58
+    },
+    "FOMC_ESTRATEGIA": {
+      "verificado": 1
+    },
+    "NFP": {
+      "verificado": 66,
+      "verificar": 21
+    }
+  },
+  "files": {
+    "xnys_sessions.csv": {
+      "sha256": "f35ba882445e76c139667cfd6b9e921437e26d87523832f7a5c141ec26381638",
+      "rows": 2010
+    },
+    "us_events.csv": {
+      "sha256": "0345ecdac29bc54fc9c9fd1d40433f63d9b0d9e251188c9f8c2659d953ca65b8",
+      "rows": 233
+    },
+    "expiries.csv": {
+      "sha256": "a9caceaa76aa0b8db6ee59502d67818aba743a84f1bc9d12027b593622e1a3ce",
+      "rows": 706
+    },
+    "evidence_0830.csv": {
+      "sha256": "3c81fa2259ac34ba1207ed4faad344ac695ef3db2b8d9b8175f50f28a1388d14",
+      "rows": 179
+    }
+  }
+}
