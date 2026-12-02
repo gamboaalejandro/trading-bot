@@ -1,0 +1,270 @@
+{
+ "coverage": {
+  "ADAUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "ADAUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "APTUSDT|1d": {
+   "first": "2022-10",
+   "last": "2026-08",
+   "n_404": 33,
+   "n_ok": 47
+  },
+  "APTUSDT|fundingRate": {
+   "first": "2022-10",
+   "last": "2026-08",
+   "n_404": 33,
+   "n_ok": 47
+  },
+  "ARBUSDT|1d": {
+   "first": "2023-03",
+   "last": "2026-08",
+   "n_404": 38,
+   "n_ok": 42
+  },
+  "ARBUSDT|fundingRate": {
+   "first": "2023-03",
+   "last": "2026-08",
+   "n_404": 38,
+   "n_ok": 42
+  },
+  "AVAXUSDT|1d": {
+   "first": "2020-09",
+   "last": "2026-08",
+   "n_404": 8,
+   "n_ok": 72
+  },
+  "AVAXUSDT|fundingRate": {
+   "first": "2020-09",
+   "last": "2026-08",
+   "n_404": 8,
+   "n_ok": 72
+  },
+  "BCHUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "BCHUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "BNBUSDT|1d": {
+   "first": "2020-02",
+   "last": "2026-08",
+   "n_404": 1,
+   "n_ok": 79
+  },
+  "BNBUSDT|fundingRate": {
+   "first": "2020-02",
+   "last": "2026-08",
+   "n_404": 1,
+   "n_ok": 79
+  },
+  "BTCUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "BTCUSDT|1m": {
+   "first": "2023-09",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 36
+  },
+  "BTCUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "DOGEUSDT|1d": {
+   "first": "2020-07",
+   "last": "2026-08",
+   "n_404": 6,
+   "n_ok": 74
+  },
+  "DOGEUSDT|fundingRate": {
+   "first": "2020-07",
+   "last": "2026-08",
+   "n_404": 6,
+   "n_ok": 74
+  },
+  "DOTUSDT|1d": {
+   "first": "2020-08",
+   "last": "2026-08",
+   "n_404": 7,
+   "n_ok": 73
+  },
+  "DOTUSDT|fundingRate": {
+   "first": "2020-08",
+   "last": "2026-08",
+   "n_404": 7,
+   "n_ok": 73
+  },
+  "ETHUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "ETHUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "FTTUSDT|1d": {
+   "first": "2022-04",
+   "last": "2026-08",
+   "n_404": 27,
+   "n_ok": 53
+  },
+  "FTTUSDT|fundingRate": {
+   "first": "2022-04",
+   "last": "2025-06",
+   "n_404": 41,
+   "n_ok": 39
+  },
+  "LINKUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "LINKUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "LTCUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "LTCUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "LUNAUSDT|1d": {
+   "first": "2021-01",
+   "last": "2022-05",
+   "n_404": 63,
+   "n_ok": 17
+  },
+  "LUNAUSDT|fundingRate": {
+   "first": "2021-01",
+   "last": "2022-05",
+   "n_404": 63,
+   "n_ok": 17
+  },
+  "NEARUSDT|1d": {
+   "first": "2020-10",
+   "last": "2026-08",
+   "n_404": 9,
+   "n_ok": 71
+  },
+  "NEARUSDT|fundingRate": {
+   "first": "2020-10",
+   "last": "2026-08",
+   "n_404": 9,
+   "n_ok": 71
+  },
+  "OPUSDT|1d": {
+   "first": "2022-06",
+   "last": "2026-08",
+   "n_404": 29,
+   "n_ok": 51
+  },
+  "OPUSDT|fundingRate": {
+   "first": "2022-06",
+   "last": "2026-08",
+   "n_404": 29,
+   "n_ok": 51
+  },
+  "SOLUSDT|1d": {
+   "first": "2020-09",
+   "last": "2026-08",
+   "n_404": 8,
+   "n_ok": 72
+  },
+  "SOLUSDT|fundingRate": {
+   "first": "2020-09",
+   "last": "2026-08",
+   "n_404": 8,
+   "n_ok": 72
+  },
+  "SRMUSDT|1d": {
+   "first": "2020-09",
+   "last": "2024-05",
+   "n_404": 35,
+   "n_ok": 45
+  },
+  "SRMUSDT|fundingRate": {
+   "first": "2020-09",
+   "last": "2024-07",
+   "n_404": 33,
+   "n_ok": 47
+  },
+  "SUIUSDT|1d": {
+   "first": "2023-05",
+   "last": "2026-08",
+   "n_404": 40,
+   "n_ok": 40
+  },
+  "SUIUSDT|fundingRate": {
+   "first": "2023-05",
+   "last": "2026-08",
+   "n_404": 40,
+   "n_ok": 40
+  },
+  "TRXUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "TRXUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "XRPUSDT|1d": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  },
+  "XRPUSDT|fundingRate": {
+   "first": "2020-01",
+   "last": "2026-08",
+   "n_404": 0,
+   "n_ok": 80
+  }
+ },
+ "local_dir": "/home/user/harness/data/ta_minorista",
+ "rule": "zip kept only if its sha256 equals the .CHECKSUM published next to it",
+ "sha256_list": "results/fetch_sha256.txt",
+ "source": "https://data.binance.vision (official Binance public data archive)",
+ "summary": {
+  "404": 620,
+  "ok": 2776
+ }
+}
