@@ -170,7 +170,7 @@
   },
   {
    "cifra_catalogo": "M1 BTC neto mixto: +3.0 pb (t 0.63)",
-   "fuente": "09/results/e_summary.json",
+   "fuente": "09/results/e_summary.json (sin funding por el error R09; la fila recalculada está más abajo)",
    "hi": 12.42158,
    "lo": -5.964955,
    "media": 2.953797,
@@ -1429,6 +1429,18 @@
    "unidad": "pb"
   },
   {
+   "cifra_catalogo": "M1 BTCUSDT: neto mixto con el funding de cada liquidación (corrección R09)",
+   "fuente": "recálculo con c_momentum.py y common11.funding_between",
+   "hi": 12.5339,
+   "lo": -5.79141,
+   "media": 3.091752,
+   "n": 1497,
+   "seccion": "E4",
+   "t": 0.657139,
+   "tipo": "recálculo",
+   "unidad": "pb"
+  },
+  {
    "cifra_catalogo": "ORB-DIR ETHUSDT: sin el 1 % mejor de las operaciones",
    "fuente": "recálculo con b_orb.py",
    "hi": 0.266649,
@@ -1557,6 +1569,18 @@
    "n": 1498,
    "seccion": "E4",
    "t": null,
+   "tipo": "recálculo",
+   "unidad": "pb"
+  },
+  {
+   "cifra_catalogo": "M1 ETHUSDT: neto mixto con el funding de cada liquidación (corrección R09)",
+   "fuente": "recálculo con c_momentum.py y common11.funding_between",
+   "hi": 24.200855,
+   "lo": 1.766006,
+   "media": 12.878673,
+   "n": 1498,
+   "seccion": "E4",
+   "t": 2.225241,
    "tipo": "recálculo",
    "unidad": "pb"
   }

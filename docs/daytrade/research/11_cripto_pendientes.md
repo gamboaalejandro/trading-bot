@@ -8,6 +8,11 @@ de H32. **Scripts y resultados:** `docs/daytrade/research/11_cripto_pendientes/`
 > (2020-09 a 2026-09): los mismos datos en los que se descubrió M1. El gate de la constitución (principio I) exige
 > además un tramo fuera de muestra, costes ×2, DSR con el N del log, PBO y demo.
 
+> **Revisión v0.3 (2026-12-03).** Este informe incluye las correcciones de la revisión v0.3 que le afectan. R09: el
+> neto de M1 y M5 ahora paga o cobra el funding de cada liquidación (antes, 0 por un error de unidades de tiempo; §4,
+> §5 y `results/p10_correccion_funding.md`). R40: p del placebo de dirección con +1 y Holm separado por signo (§4).
+> Ningún veredicto cambia.
+
 ---
 
 ## 0. Resumen: veredicto por pieza
@@ -23,7 +28,7 @@ Niveles del catálogo (§1.3): ✅ candidato, ⚠️ débil o sin evidencia prop
 | H12 | C4b en las mismas condiciones | +0.157 R por sesión [−0.017; +0.341] (t 1.68); con 1 vela de retraso, −0.035 R | Sigue débil | ⚠️ |
 | H12 | C13 frente a C4b | Sharpe por sesión 0.76 frente a 0.70: diferencia +0.06 [−0.76; +0.94]. Ninguna domina. Al tamaño prescrito, C13 rinde **0.40 % del capital al año [−0.04; +0.87]** y C4b 3.27 % [−0.42; +7.17] | Ninguna domina | — |
 | H13 | ORB-DIR y ORB-BRK de NY en BNB y XRP | Bruto de +0.08 a +0.12 R con IC95 que incluye el 0 en los cuatro; neto taker negativo con IC95 que excluye el 0 | No se distingue del azar | 🗑️ |
-| H13 | M1 en BNB | +13.8 pb [+4.4; +23.8] (p 0.004, placebo de hora en el percentil 100), pero **Holm 0.40**; neto mixto +4.8 [−4.6; +14.8] | Débil | ⚠️ |
+| H13 | M1 en BNB | +13.8 pb [+4.4; +23.8] (p 0.004, placebo de hora en el percentil 100), pero **Holm 0.40**; neto mixto +4.9 [−4.3; +14.8] (con funding, R09) | Débil | ⚠️ |
 | H13 | M1 en XRP | −2.9 pb [−18.5; +11.9] | Sin efecto | 🗑️ |
 | H35 | Mantener las ganadoras de M1 (ETH y BTC) con chandelier de 3 ATR de 1 h | Diferencia frente a cerrar al cierre de NY: **+5.7 pb por sesión [−10.7; +22.4]** (n 1 498); sin el 1 % mejor, −12.5 [−25.4; +1.0] | Sin evidencia | ⚠️ (S3 sigue siendo la regla) |
 | H27 | Días de vencimiento de CME y Deribit (cripto) | ORB y M1 no cambian (todas las diferencias incluyen el 0). La ventana de liquidación de Deribit (07:30-08:00 UTC) es más volátil en los trimestrales (×2.0 [1.1; 3.3] en BTC), fuera de la sesión de NY | Descriptivo | No se propone como tipo de día |
@@ -48,7 +53,8 @@ Niveles del catálogo (§1.3): ✅ candidato, ⚠️ débil o sin evidencia prop
 - **ATR14**: rango verdadero medio de 14 periodos (Wilder). **Chandelier**: stop que persigue al precio a k ATR del
   extremo alcanzado y solo se mueve a favor.
 - **Maker / taker / mixto**: coste de ida y vuelta de 4, 14 y 9 pb en futuros USDT-M (el mixto es entrada maker y
-  salida taker, el escenario realista). Los netos incluyen el **funding** de cada liquidación cruzada.
+  salida taker, el escenario realista). Los netos incluyen el **funding** de cada liquidación cruzada (en M1 y M5
+  de 09, solo desde la revisión v0.3: antes el código de 09 lo dejaba en 0; ver §4).
 - **Modelo de llenado**: regla del backtest que decide si una orden límite se habría ejecutado. Aquí, solo si la vela
   siguiente **atraviesa** el precio (las mismas reglas que el verificador B usó para C4b).
 
@@ -219,12 +225,27 @@ Correlación entre las dos por sesión: 0.44.
 
 | Prueba | Símbolo | Bruto [IC95] (n) | Neto mixto | Neto taker | Placebo de hora | Placebo de dirección o permutación | Holm ampliada |
 |---|---|---|---|---|---|---|---|
-| ORB-DIR | BNB | +0.105 R [−0.044; +0.267] (1 504) | −0.176 R | −0.333 R [−0.483; −0.175] | percentil 64 | p 0.351 | 1.000 |
+| ORB-DIR | BNB | +0.105 R [−0.044; +0.267] (1 504) | −0.176 R | −0.333 R [−0.483; −0.175] | percentil 64 | p 0.352 | 1.000 |
 | ORB-BRK | BNB | +0.087 R [−0.018; +0.195] (1 510) | −0.082 R | −0.177 R [−0.281; −0.067] | 57 | — | 1.000 |
-| M1 | BNB | **+13.8 pb [+4.4; +23.8]** (1 498) | +4.8 pb [−4.6; +14.8] | −0.2 pb | 100 | p 0.003 | **0.404** |
+| M1 | BNB | **+13.8 pb [+4.4; +23.8]** (1 498) | +4.9 pb [−4.3; +14.8] | −0.1 pb | 100 | p 0.003 | **0.404** |
 | ORB-DIR | XRP | +0.118 R [−0.021; +0.261] (1 486) | −0.097 R | −0.218 R [−0.360; −0.075] | 94 | p 0.167 | 1.000 |
 | ORB-BRK | XRP | +0.082 R [−0.022; +0.189] (1 509) | −0.048 R | −0.122 R [−0.227; −0.015] | 86 | — | 1.000 |
-| M1 | XRP | −2.9 pb [−18.5; +11.9] (1 498) | −11.9 pb | −16.9 pb [−32.5; −2.1] | 52 | p 0.575 | 1.000 |
+| M1 | XRP | −2.9 pb [−18.5; +11.9] (1 498) | −11.5 pb | −16.5 pb [−32.0; −1.7] | 52 | p 0.575 | 1.000 |
+
+**Correcciones de la revisión v0.3** [CÁLCULO, mismos ensayos, N igual; registros de métricas añadidos al final del
+log con una "nota", sin editar ninguna línea]:
+- **R09, funding de M1.** El neto se publicó con funding 0: con pandas 3, `09_cripto/c_momentum.funding_between`
+  compara enteros de un índice en milisegundos con un calendario en microsegundos y nunca encuentra una liquidación.
+  Con el funding de cada liquidación cruzada (`common11.funding_between`), M1 cobra de media 0.11 pb por operación en
+  BNB [−0.31; +0.09] y 0.39 pb en XRP [−0.59; −0.20]. El neto mixto pasa de +4.8 a **+4.9 pb [−4.3; +14.8]** en BNB
+  y de −11.9 a **−11.5 pb [−27.0; +3.3]** en XRP; el taker, de −0.2 a −0.1 y de −16.9 a −16.5. El bruto, sus p, los
+  placebos y Holm no cambian. Lo mismo en BTC, ETH y SOL (ensayos de 09): `results/p10_correccion_funding.md`.
+- **R40, placebos.** El p del placebo de dirección pasa a (1 + sorteos ≥ observado) / (1 + sorteos): 0.351 → 0.352
+  en BNB; 0.167 en XRP. El de hora compara con los 96 inicios del día, incluidos los reales y sus vecinos, como en 09;
+  sin ellos (90 inicios, `GATE_INTRADIA.md` §6.6), los percentiles son 62, 57 y 100 en BNB (ORB-DIR, ORB-BRK, M1) y
+  94, 88 y 52 en XRP.
+- **R40, Holm.** El p es bilateral: un ensayo puede sobrevivir porque pierde. En la familia de 09 más los nuevos,
+  SHOCK-12 y CME-01 sobreviven con efecto **negativo**; `results/p9_holm_familia.md` ya los separa.
 
 **Veredicto:**
 - **ORB de NY en BNB y XRP: 🗑️.** El bruto no se distingue del azar y el neto taker pierde con IC95 que excluye el 0.
@@ -279,14 +300,18 @@ n = 1 498 sesiones]
 |---|---|
 | Diferencia bruta por sesión | +4.2 [−12.2; +20.6] |
 | **Diferencia neta mixta por sesión (primaria)** | **+5.7 [−10.7; +22.4]** |
-| Neta taker | +7.0 [−9.5; +23.8] |
+| Neta taker | +6.9 [−9.5; +23.7] |
 | Sin el 1 % mejor de las sesiones | −12.5 [−25.4; +1.0] |
-| Subperiodos (mixta) | 2020-21 +13.1; 2022-23 −5.0; 2024-26 +10.0 (todos con IC que incluye el 0) |
+| Subperiodos (mixta) | 2020-21 +12.9; 2022-23 −4.9; 2024-26 +10.0 (todos con IC que incluye el 0) |
 | Holm de la diferencia bruta (familia ampliada) | 1.000 |
 
 - Ganadoras al cierre: 676 en ETH y 675 en BTC; casi todas se extienden. La extensión dura 16 h de mediana (p90: 36-38
   h) y siempre termina por el trailing, nunca por el límite de 120 h.
-- Bloquea 199 M1 de ETH y 178 de BTC. Por ganadora, ETH +11.3 pb [−12.6; +35.1] y BTC +1.4 [−17.0; +20.0].
+- Bloquea 199 M1 de ETH y 178 de BTC. Por ganadora, ETH +11.2 pb [−12.6; +35.0] y BTC +1.4 [−17.1; +20.0].
+- **Corrección R09 (revisión v0.3)** [CÁLCULO, mismo ensayo, N igual]: B0, el M1 de 09, no pagaba funding por el
+  error de unidades de §4; la extensión sí. El sesgo era de 0.035 pb por sesión a favor de H1: la diferencia neta
+  mixta pasa de +5.72 a +5.69 pb [−10.65; +22.35]. B0 pasa de +15.7 a +16.0 pb por sesión [−2.1; +33.9]. La diferencia
+  bruta (+4.2, p 0.62) y el criterio no cambian.
 
 **Veredicto:** sin evidencia (criterio preregistrado "débil"). La pequeña media positiva depende de unas pocas
 sesiones: sin el 1 % mejor, es negativa. **S3 (salida por tiempo al cierre) sigue siendo la regla**; la ficha S12 queda
@@ -464,6 +489,8 @@ python3 -I docs/daytrade/research/11_cripto_pendientes/p5_h27_vencimientos.py   
 python3 -I docs/daytrade/research/11_cripto_pendientes/s1_series_09.py           # series de 09
 python3 -I docs/daytrade/research/11_cripto_pendientes/p8_dsr_ilustrativo.py     # DSR ilustrativo
 python3 -I docs/daytrade/research/11_cripto_pendientes/p9_holm_familia.py        # Holm de la familia ampliada
+python3 -I docs/daytrade/research/11_cripto_pendientes/p10_correccion_funding.py # R09: M1-M5 de 09 con funding (solo, en su propio proceso)
+python3 -m pytest -q docs/daytrade/research/11_cripto_pendientes/test_funding11.py  # unidades de tiempo del funding
 python3 -I docs/daytrade/research/11_cripto_pendientes/trials_daytrade.py        # verifica los logs e imprime N
 ```
 

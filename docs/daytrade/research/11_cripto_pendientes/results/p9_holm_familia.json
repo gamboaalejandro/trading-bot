@@ -8,6 +8,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.004565,
    "prueba": "ORB-BRK NY con objetivo fijo de 10R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -19,6 +20,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.005056,
    "prueba": "ORB-DIR NY con stop a la entrada (breakeven) al tocar +1R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -30,6 +32,7 @@
    "p_holm_09_mas_nuevos": 0.004264,
    "p_holm_ampliada": 0.006149,
    "prueba": "ORB-BRK NY",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -41,6 +44,7 @@
    "p_holm_09_mas_nuevos": 0.006715,
    "p_holm_ampliada": 0.009717,
    "prueba": "C13-historico-H12",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "preregistrado"
   },
@@ -52,6 +56,7 @@
    "p_holm_09_mas_nuevos": 0.007063,
    "p_holm_ampliada": 0.010258,
    "prueba": "ORB-DIR NY",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -63,6 +68,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.010446,
    "prueba": "ORB-BRK NY con stop a la entrada (breakeven) al tocar +1R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -74,6 +80,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.010831,
    "prueba": "ORB-DIR NY con objetivo fijo de 10R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -85,6 +92,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.012288,
    "prueba": "ORB-BRK NY con objetivo fijo de 5R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -96,6 +104,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.016518,
    "prueba": "ORB-BRK NY con objetivo fijo de 10R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -107,6 +116,7 @@
    "p_holm_09_mas_nuevos": 0.012065,
    "p_holm_ampliada": 0.017007,
    "prueba": "ORB-BRK NY",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -118,6 +128,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.01721,
    "prueba": "ORB-BRK NY con stop a la entrada (breakeven) al tocar +1R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -129,6 +140,7 @@
    "p_holm_09_mas_nuevos": 0.013755,
    "p_holm_ampliada": 0.01929,
    "prueba": "MOM M1",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -140,6 +152,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.026226,
    "prueba": "C4b: ORB-DIR NY con límite post-only al cierre del rango",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -151,6 +164,7 @@
    "p_holm_09_mas_nuevos": 0.019525,
    "p_holm_ampliada": 0.027238,
    "prueba": "ORB-DIR NY",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -162,6 +176,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.029132,
    "prueba": "ORB-DIR NY con objetivo fijo de 5R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -173,6 +188,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.02968,
    "prueba": "ORB-BRK NY con salida por tiempo 4 h tras la entrada",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -184,6 +200,7 @@
    "p_holm_09_mas_nuevos": 0.024924,
    "p_holm_ampliada": 0.034271,
    "prueba": "SHOCK rebote 4h tras down",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -195,6 +212,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.03906,
    "prueba": "ORB-DIR NY con objetivo fijo de 10R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -206,6 +224,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.044694,
    "prueba": "ORB-BRK NY con objetivo fijo de 5R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -217,6 +236,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.050763,
    "prueba": "ORB-DIR NY con stop a la entrada (breakeven) al tocar +1R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -228,6 +248,7 @@
    "p_holm_09_mas_nuevos": 0.042265,
    "p_holm_ampliada": 0.05671,
    "prueba": "SHOCK rebote 24h tras up",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -239,6 +260,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.058384,
    "prueba": "ORB-DIR NY con salida por tiempo 4 h tras la entrada",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -250,6 +272,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.060231,
    "prueba": "ORB-BRK NY con salida por tiempo 2 h tras la entrada",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -261,6 +284,7 @@
    "p_holm_09_mas_nuevos": 0.047593,
    "p_holm_ampliada": 0.062847,
    "prueba": "CME FADE",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -272,6 +296,7 @@
    "p_holm_09_mas_nuevos": 0.061703,
    "p_holm_ampliada": 0.081736,
    "prueba": "SHOCK rebote 1h tras down",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -283,6 +308,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.092792,
    "prueba": "ORB-DIR NY con objetivo fijo de 3R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -294,6 +320,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.092792,
    "prueba": "ORB-DIR NY con salida por tiempo 4 h tras la entrada",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -305,6 +332,7 @@
    "p_holm_09_mas_nuevos": 0.074938,
    "p_holm_ampliada": 0.097617,
    "prueba": "SHOCK rebote 24h tras up",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -316,6 +344,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.112502,
    "prueba": "ORB-BRK NY con salida por tiempo 4 h tras la entrada",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -327,6 +356,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.132429,
    "prueba": "C4b: ORB-DIR NY con límite post-only al cierre del rango",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -338,6 +368,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.137055,
    "prueba": "ORB-DIR NY con objetivo fijo de 2R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -349,6 +380,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.193895,
    "prueba": "ORB-BRK NY con objetivo fijo de 3R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -360,6 +392,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.282035,
    "prueba": "ORB-DIR NY con objetivo fijo de 5R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -371,6 +404,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.372545,
    "prueba": "ORB-DIR NY con salida por tiempo 2 h tras la entrada",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -382,6 +416,7 @@
    "p_holm_09_mas_nuevos": 0.329703,
    "p_holm_ampliada": 0.404435,
    "prueba": "MOM M1",
+   "signo": 1,
    "simbolo": "BNBUSDT",
    "tag": "preregistrado"
   },
@@ -393,6 +428,7 @@
    "p_holm_09_mas_nuevos": 0.502083,
    "p_holm_ampliada": 0.617427,
    "prueba": "SHOCK rebote 1h tras up",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -404,6 +440,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.698271,
    "prueba": "ORB-BRK NY con objetivo fijo de 2R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -415,6 +452,7 @@
    "p_holm_09_mas_nuevos": 0.616849,
    "p_holm_ampliada": 0.752049,
    "prueba": "ORB-DIR NY | inside",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -426,6 +464,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.797937,
    "prueba": "ORB-BRK NY con salida por tiempo 2 h tras la entrada",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -437,6 +476,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 0.912484,
    "prueba": "ORB-BRK NY con salida por tiempo 1 h tras la entrada",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -448,6 +488,7 @@
    "p_holm_09_mas_nuevos": 0.79158,
    "p_holm_ampliada": 0.945499,
    "prueba": "MOM M1",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -459,6 +500,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY con objetivo fijo de 3R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -470,6 +512,7 @@
    "p_holm_09_mas_nuevos": 0.846797,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY | gap",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -481,6 +524,7 @@
    "p_holm_09_mas_nuevos": 0.846797,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY | inside",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -492,6 +536,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY con salida por tiempo 2 h tras la entrada",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -503,6 +548,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY con salida por tiempo 1 h tras la entrada",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -514,6 +560,7 @@
    "p_holm_09_mas_nuevos": 0.881145,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M5",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -525,6 +572,7 @@
    "p_holm_09_mas_nuevos": 0.955213,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY | inside",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -536,6 +584,7 @@
    "p_holm_09_mas_nuevos": 0.955213,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 4h tras down",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -547,6 +596,7 @@
    "p_holm_09_mas_nuevos": 0.955213,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -558,6 +608,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY | gap",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -569,6 +620,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "FUND POST",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -580,6 +632,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 24h tras down",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -591,6 +644,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 24h tras down",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -602,6 +656,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M5",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -613,6 +668,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 1h tras up",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -624,6 +680,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY | inside",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -635,6 +692,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 4h tras up",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -646,6 +704,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY con objetivo fijo de 3R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -657,6 +716,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY | gap",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -668,6 +728,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 4h tras up",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -679,6 +740,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY con objetivo fijo de 1R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -690,6 +752,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC | gap",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -701,6 +764,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY | gap",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -712,6 +776,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY con salida por tiempo 1 h tras la entrada",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -723,6 +788,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 24h tras up",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -734,6 +800,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M2",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -745,6 +812,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "FUND PRE",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -756,6 +824,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "FUND POST",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -767,6 +836,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY",
+   "signo": 1,
    "simbolo": "XRPUSDT",
    "tag": "preregistrado"
   },
@@ -778,6 +848,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY con objetivo fijo de 2R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -789,6 +860,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY",
+   "signo": 1,
    "simbolo": "BNBUSDT",
    "tag": "preregistrado"
   },
@@ -800,6 +872,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 24h tras down",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -811,6 +884,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "C4: ORB-BRK NY con límite post-only en el nivel roto",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -822,6 +896,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "CME FADE",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -833,6 +908,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY con objetivo fijo de 2R",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -844,6 +920,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY",
+   "signo": 1,
    "simbolo": "XRPUSDT",
    "tag": "preregistrado"
   },
@@ -855,6 +932,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC | inside",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -866,6 +944,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY con salida por tiempo 1 h tras la entrada",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -877,6 +956,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M4",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -888,6 +968,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 1h tras down",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -899,6 +980,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY",
+   "signo": 1,
    "simbolo": "BNBUSDT",
    "tag": "preregistrado"
   },
@@ -910,6 +992,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC | inside",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -921,6 +1004,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -932,6 +1016,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M2",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -943,6 +1028,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC | gap",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -954,6 +1040,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY con objetivo fijo de 1R",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -965,6 +1052,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC | inside",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -976,6 +1064,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC | gap",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -987,6 +1076,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 1h tras down",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -998,6 +1088,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY | inside",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1009,6 +1100,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1020,6 +1112,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -1031,6 +1124,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1042,6 +1136,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 4h tras up",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1053,6 +1148,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M5",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1064,6 +1160,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 1h tras up",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1075,6 +1172,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1086,6 +1184,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC | gap",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -1097,6 +1196,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC | inside",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1108,6 +1208,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY | gap",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1119,6 +1220,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "FUND PRE",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1130,6 +1232,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC | inside",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1141,6 +1244,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1152,6 +1256,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC | inside",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -1163,6 +1268,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M3",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1174,6 +1280,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M3",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1185,6 +1292,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "CME FADE",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1196,6 +1304,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1207,6 +1316,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M3",
+   "signo": 1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -1218,6 +1328,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY con objetivo fijo de 1R",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -1229,6 +1340,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR UTC | gap",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1240,6 +1352,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M2",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1251,6 +1364,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M4",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1262,6 +1376,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "H35-mantener-ganadoras-M1",
+   "signo": 1,
    "simbolo": "ETHUSDT+BTCUSDT",
    "tag": "preregistrado"
   },
@@ -1273,6 +1388,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY | inside",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1284,6 +1400,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M1",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1295,6 +1412,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY | gap",
+   "signo": 1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   },
@@ -1306,6 +1424,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "SHOCK rebote 4h tras down",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1317,6 +1436,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M4",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1328,6 +1448,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M1",
+   "signo": -1,
    "simbolo": "XRPUSDT",
    "tag": "preregistrado"
   },
@@ -1339,6 +1460,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "C4: ORB-BRK NY con límite post-only en el nivel roto",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1350,6 +1472,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "FUND POST",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -1361,6 +1484,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK UTC | gap",
+   "signo": -1,
    "simbolo": "ETHUSDT",
    "tag": "retroactivo"
   },
@@ -1372,6 +1496,7 @@
    "p_holm_09_mas_nuevos": null,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY con objetivo fijo de 1R",
+   "signo": -1,
    "simbolo": "BTCUSDT",
    "tag": "retroactivo"
   },
@@ -1383,6 +1508,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "FUND PRE",
+   "signo": -1,
    "simbolo": "SOLUSDT",
    "tag": "retroactivo"
   }
@@ -1398,6 +1524,7 @@
    "p_holm_09_mas_nuevos": 0.006715,
    "p_holm_ampliada": 0.009717,
    "prueba": "C13-historico-H12",
+   "signo": 1,
    "simbolo": "ETHUSDT",
    "tag": "preregistrado"
   },
@@ -1409,6 +1536,7 @@
    "p_holm_09_mas_nuevos": 0.329703,
    "p_holm_ampliada": 0.404435,
    "prueba": "MOM M1",
+   "signo": 1,
    "simbolo": "BNBUSDT",
    "tag": "preregistrado"
   },
@@ -1420,6 +1548,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY",
+   "signo": 1,
    "simbolo": "XRPUSDT",
    "tag": "preregistrado"
   },
@@ -1431,6 +1560,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY",
+   "signo": 1,
    "simbolo": "BNBUSDT",
    "tag": "preregistrado"
   },
@@ -1442,6 +1572,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-BRK NY",
+   "signo": 1,
    "simbolo": "XRPUSDT",
    "tag": "preregistrado"
   },
@@ -1453,6 +1584,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "ORB-DIR NY",
+   "signo": 1,
    "simbolo": "BNBUSDT",
    "tag": "preregistrado"
   },
@@ -1464,6 +1596,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "H35-mantener-ganadoras-M1",
+   "signo": 1,
    "simbolo": "ETHUSDT+BTCUSDT",
    "tag": "preregistrado"
   },
@@ -1475,6 +1608,7 @@
    "p_holm_09_mas_nuevos": 1.0,
    "p_holm_ampliada": 1.0,
    "prueba": "MOM M1",
+   "signo": -1,
    "simbolo": "XRPUSDT",
    "tag": "preregistrado"
   }
@@ -1487,6 +1621,10 @@
   "MOM-06",
   "ORB_NY-04",
   "SHOCK-15",
+  "SHOCK-12",
+  "CME-01"
+ ],
+ "sobreviven_09_mas_nuevos_efecto_negativo": [
   "SHOCK-12",
   "CME-01"
  ],
@@ -1510,5 +1648,6 @@
   "SHOCK-15",
   "ORB_NY_SALIDAS-05",
   "ORB_NY_SALIDAS-31"
- ]
+ ],
+ "sobreviven_ampliada_efecto_negativo": []
 }

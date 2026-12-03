@@ -197,3 +197,23 @@ log.verify()
 ```
 
 Volver a registrar exactamente la misma `(familia, params)` devuelve el mismo `id` y no gasta cuota.
+
+## 9. Correcciones de registros ya escritos
+
+Un registro con un error **no se edita ni se borra**: la cadena de hash lo impide y el log es append-only.
+[OPINIÓN, la regla] Si el error es de código y la configuración es la misma:
+- se corrige el script, se vuelve a ejecutar el **mismo** ensayo y se añade al final un registro `metrics` del mismo
+  `trial_id`, con las cifras corregidas y un campo `nota` que dice qué sustituye y por qué;
+- **no es un ensayo nuevo**: no hay registro `trial` y N no cambia;
+- `TrialsLog.trials()` y el DSR leen el **último** registro de métricas de cada ensayo; el Holm de
+  `p9_holm_familia.py` usa el **primero** con `p` (el p primario, que en estas correcciones no cambia);
+- el informe del área deja el antes y el después.
+
+| Fecha | Archivo | Ensayos | Error | Qué cambia | Script |
+|---|---|---|---|---|---|
+| 2026-12-03 | `cripto_intradia.jsonl` | `MOM-01`, `MOM-05`, `MOM-06`, `MOM-10`, `MOM-11`, `MOM-15` (M1 y M5 de 09 en BTC, ETH y SOL), `MOM-16`, `MOM-17` (M1 en BNB y XRP) | R09 de la revisión v0.3: con pandas 3, `09_cripto/c_momentum.funding_between` compara enteros de un índice en ms con un calendario en us y el funding salía 0 | Solo los netos (maker, mixto y taker) y el nuevo campo `funding_pb_por_operacion`. Ej.: M1 BNB mixto +4.79 → +4.90 pb; XRP −11.92 → −11.54; ETH +12.78 → +12.88. El bruto, su `p` y el `sharpe` no cambian | `p10_correccion_funding.py`, `p2_bnb_xrp.py` |
+| 2026-12-03 | `cripto_intradia.jsonl` | `M1_OPER-02` (H35) | R09: la base B0 (M1 de 09) no pagaba funding y la extensión sí | Diferencia neta mixta +5.72 → +5.69 pb por sesión; B0 +15.73 → +15.97. La diferencia bruta y su `p` no cambian | `p3_h35_hold_winners.py` |
+| 2026-12-03 | `cripto_intradia.jsonl` | `ORB_NY-19`, `ORB_NY-21` (ORB-DIR en BNB y XRP) | R40: el p del placebo de dirección no llevaba el +1 | `placebo_direccion_p` 0.3515 → 0.3518 y 0.1665 → 0.1669 | `p2_bnb_xrp.py` |
+
+Detalle, antes y después: `docs/daytrade/research/11_cripto_pendientes.md` (§4 y §5) y
+`docs/daytrade/research/11_cripto_pendientes/results/p10_correccion_funding.md`.

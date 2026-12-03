@@ -133,8 +133,10 @@ def write_md(res: dict) -> None:
          "| Prueba | Id | Operaciones con funding (antes → después) | Funding por operación | Neto mixto antes | Neto mixto después | Neto taker después |",
          "|---|---|---|---|---|---|---|"]
     for k, v in res["pruebas"].items():
+        fund = (f(v['funding_pb_por_operacion_corregido']) if v['operaciones_con_funding_corregido']
+                else "0 (no cruza ninguna liquidación)")
         L.append(f"| {k.replace('|', ' ')} | {v['id']} | {v['operaciones_con_funding_codigo_09']} → "
-                 f"{v['operaciones_con_funding_corregido']} | {f(v['funding_pb_por_operacion_corregido'])} | "
+                 f"{v['operaciones_con_funding_corregido']} | {fund} | "
                  f"{f(v['antes']['mixed'])} | {f(v['despues']['mixed'])} | {f(v['despues']['taker'])} |")
     ok = all(v["antes_reproduce_e_summary"] for v in res["pruebas"].values())
     L += ["", f"- El neto \"antes\" reproduce `09/results/e_summary.json` en las {len(res['pruebas'])} pruebas: "

@@ -29,7 +29,7 @@ Ventana 2022-01-01 a 2026-03-09 (1525 días). Bootstrap iid por día y por bloqu
 | E4 | M1 ETH con 1 vela de retraso: +20.2 pb (t 3.59) | pb | +20.2 | [+9.5; +31.1] | 1498 | 3.59 | consulta | verif. B |
 | E4 | M1 ETH saliendo 1 vela antes: +20.5 pb | pb | +20.5 | [+9.4; +31.8] | 1498 | 3.62 | consulta | verif. B |
 | E4 | M1 BTC en 2025: 0.0 pb | pb | +0.0 | [-19.5; +19.7] | 247 | 0.00 | consulta | verif. B |
-| E4 | M1 BTC neto mixto: +3.0 pb (t 0.63) | pb | +3.0 | [-6.0; +12.4] | 1497 | 0.63 | consulta | 09/results/e_summary.json |
+| E4 | M1 BTC neto mixto: +3.0 pb (t 0.63) | pb | +3.0 | [-6.0; +12.4] | 1497 | 0.63 | consulta | 09/results/e_summary.json (sin funding por el error R09; la fila recalculada está más abajo) |
 | E4 | M1 ETH 'positivo todos los años': 2020 | pb | +1.8 | [-32.3; +36.3] | 81 | 0.10 | consulta | verif. B |
 | E4 | M1 ETH 'positivo todos los años': 2021 | pb | +26.3 | [-5.7; +60.7] | 251 | 1.55 | consulta | verif. B |
 | E4 | M1 ETH 'positivo todos los años': 2022 | pb | +46.1 | [+14.0; +78.3] | 250 | 2.79 | consulta | verif. B |
@@ -134,6 +134,7 @@ Ventana 2022-01-01 a 2026-03-09 (1525 días). Bootstrap iid por día y por bloqu
 | E4 | M1 BTCUSDT: sin el 1 % mejor de las sesiones | pb | +4.8 | [-3.8; +13.5] | 1482 | 1.11 | recálculo | recálculo con c_momentum.py |
 | E4 | M1 BTCUSDT: media winsorizada 1-99 | pb | +11.7 | [+3.4; +20.7] | 1497 | 2.64 | recálculo | recálculo con c_momentum.py |
 | E4 | M1 BTCUSDT: mediana | pb | +0.9 | [-6.8; +8.2] | 1497 | — | recálculo | recálculo con c_momentum.py (bootstrap de la mediana) |
+| E4 | M1 BTCUSDT: neto mixto con el funding de cada liquidación (corrección R09) | pb | +3.1 | [-5.8; +12.5] | 1497 | 0.66 | recálculo | recálculo con c_momentum.py y common11.funding_between |
 | E3 | ORB-DIR ETHUSDT: sin el 1 % mejor de las operaciones | R | +0.133 | [+0.016; +0.267] | 1494 | 2.05 | recálculo | recálculo con b_orb.py |
 | E3 | ORB-DIR ETHUSDT: media winsorizada 1-99 | R | +0.273 | [+0.144; +0.430] | 1509 | 3.72 | recálculo | recálculo con b_orb.py |
 | C26 | ORB-DIR ETHUSDT: sin el 5 % mejor de las operaciones | R | -0.260 | [-0.336; -0.179] | 1434 | -6.35 | recálculo | recálculo con b_orb.py |
@@ -145,3 +146,4 @@ Ventana 2022-01-01 a 2026-03-09 (1525 días). Bootstrap iid por día y por bloqu
 | E4 | M1 ETHUSDT: sin el 1 % mejor de las sesiones | pb | +13.3 | [+3.0; +24.3] | 1483 | 2.46 | recálculo | recálculo con c_momentum.py |
 | E4 | M1 ETHUSDT: media winsorizada 1-99 | pb | +22.3 | [+12.0; +33.2] | 1498 | 4.06 | recálculo | recálculo con c_momentum.py |
 | E4 | M1 ETHUSDT: mediana | pb | +6.2 | [-3.0; +14.7] | 1498 | — | recálculo | recálculo con c_momentum.py (bootstrap de la mediana) |
+| E4 | M1 ETHUSDT: neto mixto con el funding de cada liquidación (corrección R09) | pb | +12.9 | [+1.8; +24.2] | 1498 | 2.23 | recálculo | recálculo con c_momentum.py y common11.funding_between |

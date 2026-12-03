@@ -1,0 +1,1199 @@
+{
+ "e_summary": "docs/daytrade/research/09_cripto/results/e_summary.json",
+ "ensayos_con_registro_corregido": [
+  "MOM-01",
+  "MOM-05",
+  "MOM-06",
+  "MOM-10",
+  "MOM-11",
+  "MOM-15"
+ ],
+ "nota": "corrección R09 (revisión v0.3): sustituye al registro de métricas anterior, cuyo neto tenía funding 0 por un error de unidades de tiempo (ms frente a us) en 09_cripto/c_momentum.funding_between; mismo ensayo, N igual; recalculado con docs/daytrade/research/11_cripto_pendientes/p10_correccion_funding.py; el bruto, su p, los placebos y Holm no cambian",
+ "provenance": {
+  "data_root": "/home/user/harness/data",
+  "files": {
+   "funding/BTCUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "bed68ff8e480c6dc987dff31080cff2c612fa292bb33faa27db15b8146fd8b4a"
+   },
+   "funding/ETHUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "16542a31bca233c366d64dd054b5c9fe313362943db77d230aeacb4e0d2138fd"
+   },
+   "funding/SOLUSDT.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "bbc5852b0f57c0804ee51d1508f22f0fcd49356a77bc27ffddd858596ec7d830"
+   },
+   "futures/BTCUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "578793aeaffd8b0bac9623339a527b763a8ea5fa7be030dffeca95b656eed968"
+   },
+   "futures/ETHUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "bf94f1ac1ac4a2826037d647581ae09e4ee0c335968fa189ef4dfaa203dbea70"
+   },
+   "futures/SOLUSDT_15m.csv": {
+    "matches_DATOS_REGENERADOS": true,
+    "sha256": "6d8cc208cb36a5c437a85373cb0fb886f64e0f4243ac2d368c3a5e1253012812"
+   }
+  },
+  "source": "github.com/kbsingh1399/Backtesting_Data@735eb87ffafb5c431162d7fec0d9bb3bf88d6d47"
+ },
+ "pruebas": {
+  "MOM M1|BTCUSDT": {
+   "antes": {
+    "maker": {
+     "hi": 17.42158,
+     "lo": -0.964955,
+     "mean": 7.953797,
+     "n": 1497,
+     "p": 0.09065,
+     "t": 1.69198
+    },
+    "mixed": {
+     "hi": 12.42158,
+     "lo": -5.964955,
+     "mean": 2.953797,
+     "n": 1497,
+     "p": 0.529775,
+     "t": 0.62835
+    },
+    "taker": {
+     "hi": 7.42158,
+     "lo": -10.964955,
+     "mean": -2.046203,
+     "n": 1497,
+     "p": 0.663359,
+     "t": -0.435281
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 21.42158,
+    "lo": 3.035045,
+    "mean": 11.953797,
+    "n": 1497,
+    "p": 0.010994,
+    "t": 2.542884
+   },
+   "despues": {
+    "maker": {
+     "hi": 17.5339,
+     "lo": -0.79141,
+     "mean": 8.091752,
+     "n": 1497,
+     "p": 0.085456,
+     "t": 1.719869
+    },
+    "mixed": {
+     "hi": 12.5339,
+     "lo": -5.79141,
+     "mean": 3.091752,
+     "n": 1497,
+     "p": 0.511091,
+     "t": 0.657139
+    },
+    "taker": {
+     "hi": 7.5339,
+     "lo": -10.79141,
+     "mean": -1.908248,
+     "n": 1497,
+     "p": 0.685043,
+     "t": -0.405591
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": -0.019522,
+    "lo": -0.257025,
+    "mean": -0.137954,
+    "n": 1497,
+    "p": 0.022201,
+    "t": -2.286916
+   },
+   "id": "MOM-01",
+   "n": 1497,
+   "neto_cambia": true,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 1497
+  },
+  "MOM M1|ETHUSDT": {
+   "antes": {
+    "maker": {
+     "hi": 29.048852,
+     "lo": 6.621284,
+     "mean": 17.779466,
+     "n": 1498,
+     "p": 0.002126,
+     "t": 3.072071
+    },
+    "mixed": {
+     "hi": 24.048852,
+     "lo": 1.621284,
+     "mean": 12.779466,
+     "n": 1498,
+     "p": 0.027235,
+     "t": 2.208133
+    },
+    "taker": {
+     "hi": 19.048852,
+     "lo": -3.378716,
+     "mean": 7.779466,
+     "n": 1498,
+     "p": 0.178885,
+     "t": 1.344195
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 33.048852,
+    "lo": 10.621284,
+    "mean": 21.779466,
+    "n": 1498,
+    "p": 0.000168,
+    "t": 3.763221
+   },
+   "despues": {
+    "maker": {
+     "hi": 29.200855,
+     "lo": 6.766006,
+     "mean": 17.878673,
+     "n": 1498,
+     "p": 0.002007,
+     "t": 3.089166
+    },
+    "mixed": {
+     "hi": 24.200855,
+     "lo": 1.766006,
+     "mean": 12.878673,
+     "n": 1498,
+     "p": 0.026065,
+     "t": 2.225241
+    },
+    "taker": {
+     "hi": 19.200855,
+     "lo": -3.233994,
+     "mean": 7.878673,
+     "n": 1498,
+     "p": 0.173414,
+     "t": 1.361316
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.051655,
+    "lo": -0.253994,
+    "mean": -0.099207,
+    "n": 1498,
+    "p": 0.201328,
+    "t": -1.277778
+   },
+   "id": "MOM-06",
+   "n": 1498,
+   "neto_cambia": true,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 1498
+  },
+  "MOM M1|SOLUSDT": {
+   "antes": {
+    "maker": {
+     "hi": 17.718934,
+     "lo": -18.056649,
+     "mean": 0.294155,
+     "n": 1490,
+     "p": 0.973985,
+     "t": 0.03261
+    },
+    "mixed": {
+     "hi": 12.718934,
+     "lo": -23.056649,
+     "mean": -4.705845,
+     "n": 1490,
+     "p": 0.601885,
+     "t": -0.521692
+    },
+    "taker": {
+     "hi": 7.718934,
+     "lo": -28.056649,
+     "mean": -9.705845,
+     "n": 1490,
+     "p": 0.28193,
+     "t": -1.075994
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 21.718934,
+    "lo": -14.056649,
+    "mean": 4.294155,
+    "n": 1490,
+    "p": 0.634037,
+    "t": 0.476052
+   },
+   "despues": {
+    "maker": {
+     "hi": 18.052479,
+     "lo": -17.76433,
+     "mean": 0.574498,
+     "n": 1490,
+     "p": 0.948988,
+     "t": 0.063978
+    },
+    "mixed": {
+     "hi": 13.052479,
+     "lo": -22.76433,
+     "mean": -4.425502,
+     "n": 1490,
+     "p": 0.622129,
+     "t": -0.492836
+    },
+    "taker": {
+     "hi": 8.052479,
+     "lo": -27.76433,
+     "mean": -9.425502,
+     "n": 1490,
+     "p": 0.293879,
+     "t": -1.049649
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.045778,
+    "lo": -0.684193,
+    "mean": -0.280342,
+    "n": 1490,
+    "p": 0.125082,
+    "t": -1.533789
+   },
+   "id": "MOM-11",
+   "n": 1490,
+   "neto_cambia": true,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 1489
+  },
+  "MOM M2|BTCUSDT": {
+   "antes": {
+    "maker": {
+     "hi": 2.026143,
+     "lo": -5.436211,
+     "mean": -1.601528,
+     "n": 1497,
+     "p": 0.39598,
+     "t": -0.848823
+    },
+    "mixed": {
+     "hi": -2.973857,
+     "lo": -10.436211,
+     "mean": -6.601528,
+     "n": 1497,
+     "p": 0.000467,
+     "t": -3.498863
+    },
+    "taker": {
+     "hi": -7.973857,
+     "lo": -15.436211,
+     "mean": -11.601528,
+     "n": 1497,
+     "p": 0.0,
+     "t": -6.148903
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 6.026143,
+    "lo": -1.436211,
+    "mean": 2.398472,
+    "n": 1497,
+    "p": 0.203654,
+    "t": 1.27121
+   },
+   "despues": {
+    "maker": {
+     "hi": 2.026143,
+     "lo": -5.436211,
+     "mean": -1.601528,
+     "n": 1497,
+     "p": 0.39598,
+     "t": -0.848823
+    },
+    "mixed": {
+     "hi": -2.973857,
+     "lo": -10.436211,
+     "mean": -6.601528,
+     "n": 1497,
+     "p": 0.000467,
+     "t": -3.498863
+    },
+    "taker": {
+     "hi": -7.973857,
+     "lo": -15.436211,
+     "mean": -11.601528,
+     "n": 1497,
+     "p": 0.0,
+     "t": -6.148903
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 1497,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-02",
+   "n": 1497,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M2|ETHUSDT": {
+   "antes": {
+    "maker": {
+     "hi": 4.433837,
+     "lo": -4.413971,
+     "mean": -0.091023,
+     "n": 1498,
+     "p": 0.96802,
+     "t": -0.040092
+    },
+    "mixed": {
+     "hi": -0.566163,
+     "lo": -9.413971,
+     "mean": -5.091023,
+     "n": 1498,
+     "p": 0.024935,
+     "t": -2.242414
+    },
+    "taker": {
+     "hi": -5.566163,
+     "lo": -14.413971,
+     "mean": -10.091023,
+     "n": 1498,
+     "p": 9e-06,
+     "t": -4.444735
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 8.433837,
+    "lo": -0.413971,
+    "mean": 3.908977,
+    "n": 1498,
+    "p": 0.085112,
+    "t": 1.721765
+   },
+   "despues": {
+    "maker": {
+     "hi": 4.433837,
+     "lo": -4.413971,
+     "mean": -0.091023,
+     "n": 1498,
+     "p": 0.96802,
+     "t": -0.040092
+    },
+    "mixed": {
+     "hi": -0.566163,
+     "lo": -9.413971,
+     "mean": -5.091023,
+     "n": 1498,
+     "p": 0.024935,
+     "t": -2.242414
+    },
+    "taker": {
+     "hi": -5.566163,
+     "lo": -14.413971,
+     "mean": -10.091023,
+     "n": 1498,
+     "p": 9e-06,
+     "t": -4.444735
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 1498,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-07",
+   "n": 1498,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M2|SOLUSDT": {
+   "antes": {
+    "maker": {
+     "hi": 0.67,
+     "lo": -12.255488,
+     "mean": -5.705235,
+     "n": 1490,
+     "p": 0.084782,
+     "t": -1.72359
+    },
+    "mixed": {
+     "hi": -4.33,
+     "lo": -17.255488,
+     "mean": -10.705235,
+     "n": 1490,
+     "p": 0.00122,
+     "t": -3.234123
+    },
+    "taker": {
+     "hi": -9.33,
+     "lo": -22.255488,
+     "mean": -15.705235,
+     "n": 1490,
+     "p": 2e-06,
+     "t": -4.744657
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 4.67,
+    "lo": -8.255488,
+    "mean": -1.705235,
+    "n": 1490,
+    "p": 0.606439,
+    "t": -0.515163
+   },
+   "despues": {
+    "maker": {
+     "hi": 0.67,
+     "lo": -12.255488,
+     "mean": -5.705235,
+     "n": 1490,
+     "p": 0.084782,
+     "t": -1.72359
+    },
+    "mixed": {
+     "hi": -4.33,
+     "lo": -17.255488,
+     "mean": -10.705235,
+     "n": 1490,
+     "p": 0.00122,
+     "t": -3.234123
+    },
+    "taker": {
+     "hi": -9.33,
+     "lo": -22.255488,
+     "mean": -15.705235,
+     "n": 1490,
+     "p": 2e-06,
+     "t": -4.744657
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 1490,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-12",
+   "n": 1490,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M3|BTCUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -0.474828,
+     "lo": -5.838453,
+     "mean": -3.194088,
+     "n": 1498,
+     "p": 0.02122,
+     "t": -2.304044
+    },
+    "mixed": {
+     "hi": -5.474828,
+     "lo": -10.838453,
+     "mean": -8.194088,
+     "n": 1498,
+     "p": 0.0,
+     "t": -5.910777
+    },
+    "taker": {
+     "hi": -10.474828,
+     "lo": -15.838453,
+     "mean": -13.194088,
+     "n": 1498,
+     "p": 0.0,
+     "t": -9.51751
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 3.525172,
+    "lo": -1.838453,
+    "mean": 0.805912,
+    "n": 1498,
+    "p": 0.56101,
+    "t": 0.581342
+   },
+   "despues": {
+    "maker": {
+     "hi": -0.474828,
+     "lo": -5.838453,
+     "mean": -3.194088,
+     "n": 1498,
+     "p": 0.02122,
+     "t": -2.304044
+    },
+    "mixed": {
+     "hi": -5.474828,
+     "lo": -10.838453,
+     "mean": -8.194088,
+     "n": 1498,
+     "p": 0.0,
+     "t": -5.910777
+    },
+    "taker": {
+     "hi": -10.474828,
+     "lo": -15.838453,
+     "mean": -13.194088,
+     "n": 1498,
+     "p": 0.0,
+     "t": -9.51751
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 1498,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-03",
+   "n": 1498,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M3|ETHUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -1.863029,
+     "lo": -8.057577,
+     "mean": -5.044384,
+     "n": 1498,
+     "p": 0.001279,
+     "t": -3.220655
+    },
+    "mixed": {
+     "hi": -6.863029,
+     "lo": -13.057577,
+     "mean": -10.044384,
+     "n": 1498,
+     "p": 0.0,
+     "t": -6.412972
+    },
+    "taker": {
+     "hi": -11.863029,
+     "lo": -18.057577,
+     "mean": -15.044384,
+     "n": 1498,
+     "p": 0.0,
+     "t": -9.605289
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 2.136971,
+    "lo": -4.057577,
+    "mean": -1.044384,
+    "n": 1498,
+    "p": 0.504899,
+    "t": -0.666801
+   },
+   "despues": {
+    "maker": {
+     "hi": -1.863029,
+     "lo": -8.057577,
+     "mean": -5.044384,
+     "n": 1498,
+     "p": 0.001279,
+     "t": -3.220655
+    },
+    "mixed": {
+     "hi": -6.863029,
+     "lo": -13.057577,
+     "mean": -10.044384,
+     "n": 1498,
+     "p": 0.0,
+     "t": -6.412972
+    },
+    "taker": {
+     "hi": -11.863029,
+     "lo": -18.057577,
+     "mean": -15.044384,
+     "n": 1498,
+     "p": 0.0,
+     "t": -9.605289
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 1498,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-08",
+   "n": 1498,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M3|SOLUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -0.778799,
+     "lo": -10.238572,
+     "mean": -5.538234,
+     "n": 1490,
+     "p": 0.019612,
+     "t": -2.333694
+    },
+    "mixed": {
+     "hi": -5.778799,
+     "lo": -15.238572,
+     "mean": -10.538234,
+     "n": 1490,
+     "p": 9e-06,
+     "t": -4.440588
+    },
+    "taker": {
+     "hi": -10.778799,
+     "lo": -20.238572,
+     "mean": -15.538234,
+     "n": 1490,
+     "p": 0.0,
+     "t": -6.547481
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 3.221201,
+    "lo": -6.238572,
+    "mean": -1.538234,
+    "n": 1490,
+    "p": 0.516869,
+    "t": -0.648179
+   },
+   "despues": {
+    "maker": {
+     "hi": -0.778799,
+     "lo": -10.238572,
+     "mean": -5.538234,
+     "n": 1490,
+     "p": 0.019612,
+     "t": -2.333694
+    },
+    "mixed": {
+     "hi": -5.778799,
+     "lo": -15.238572,
+     "mean": -10.538234,
+     "n": 1490,
+     "p": 9e-06,
+     "t": -4.440588
+    },
+    "taker": {
+     "hi": -10.778799,
+     "lo": -20.238572,
+     "mean": -15.538234,
+     "n": 1490,
+     "p": 0.0,
+     "t": -6.547481
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 1490,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-13",
+   "n": 1490,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M4|BTCUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -3.491524,
+     "lo": -6.771094,
+     "mean": -5.158586,
+     "n": 2197,
+     "p": 0.0,
+     "t": -6.183869
+    },
+    "mixed": {
+     "hi": -8.491524,
+     "lo": -11.771094,
+     "mean": -10.158586,
+     "n": 2197,
+     "p": 0.0,
+     "t": -12.177632
+    },
+    "taker": {
+     "hi": -13.491524,
+     "lo": -16.771094,
+     "mean": -15.158586,
+     "n": 2197,
+     "p": 0.0,
+     "t": -18.171396
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 0.508476,
+    "lo": -2.771094,
+    "mean": -1.158586,
+    "n": 2197,
+    "p": 0.164876,
+    "t": -1.388858
+   },
+   "despues": {
+    "maker": {
+     "hi": -3.491524,
+     "lo": -6.771094,
+     "mean": -5.158586,
+     "n": 2197,
+     "p": 0.0,
+     "t": -6.183869
+    },
+    "mixed": {
+     "hi": -8.491524,
+     "lo": -11.771094,
+     "mean": -10.158586,
+     "n": 2197,
+     "p": 0.0,
+     "t": -12.177632
+    },
+    "taker": {
+     "hi": -13.491524,
+     "lo": -16.771094,
+     "mean": -15.158586,
+     "n": 2197,
+     "p": 0.0,
+     "t": -18.171396
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 2197,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-04",
+   "n": 2197,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M4|ETHUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -1.534536,
+     "lo": -5.795227,
+     "mean": -3.585308,
+     "n": 2197,
+     "p": 0.001008,
+     "t": -3.288179
+    },
+    "mixed": {
+     "hi": -6.534536,
+     "lo": -10.795227,
+     "mean": -8.585308,
+     "n": 2197,
+     "p": 0.0,
+     "t": -7.873808
+    },
+    "taker": {
+     "hi": -11.534536,
+     "lo": -15.795227,
+     "mean": -13.585308,
+     "n": 2197,
+     "p": 0.0,
+     "t": -12.459438
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 2.465464,
+    "lo": -1.795227,
+    "mean": 0.414692,
+    "n": 2197,
+    "p": 0.703704,
+    "t": 0.380325
+   },
+   "despues": {
+    "maker": {
+     "hi": -1.534536,
+     "lo": -5.795227,
+     "mean": -3.585308,
+     "n": 2197,
+     "p": 0.001008,
+     "t": -3.288179
+    },
+    "mixed": {
+     "hi": -6.534536,
+     "lo": -10.795227,
+     "mean": -8.585308,
+     "n": 2197,
+     "p": 0.0,
+     "t": -7.873808
+    },
+    "taker": {
+     "hi": -11.534536,
+     "lo": -15.795227,
+     "mean": -13.585308,
+     "n": 2197,
+     "p": 0.0,
+     "t": -12.459438
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 2197,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-09",
+   "n": 2197,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M4|SOLUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -0.136285,
+     "lo": -6.253797,
+     "mean": -3.177068,
+     "n": 2185,
+     "p": 0.051773,
+     "t": -1.945017
+    },
+    "mixed": {
+     "hi": -5.136285,
+     "lo": -11.253797,
+     "mean": -8.177068,
+     "n": 2185,
+     "p": 1e-06,
+     "t": -5.006043
+    },
+    "taker": {
+     "hi": -10.136285,
+     "lo": -16.253797,
+     "mean": -13.177068,
+     "n": 2185,
+     "p": 0.0,
+     "t": -8.067069
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 3.863715,
+    "lo": -2.253797,
+    "mean": 0.822932,
+    "n": 2185,
+    "p": 0.614399,
+    "t": 0.503804
+   },
+   "despues": {
+    "maker": {
+     "hi": -0.136285,
+     "lo": -6.253797,
+     "mean": -3.177068,
+     "n": 2185,
+     "p": 0.051773,
+     "t": -1.945017
+    },
+    "mixed": {
+     "hi": -5.136285,
+     "lo": -11.253797,
+     "mean": -8.177068,
+     "n": 2185,
+     "p": 1e-06,
+     "t": -5.006043
+    },
+    "taker": {
+     "hi": -10.136285,
+     "lo": -16.253797,
+     "mean": -13.177068,
+     "n": 2185,
+     "p": 0.0,
+     "t": -8.067069
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "mean": 0.0,
+    "n": 2185,
+    "p": null,
+    "t": null
+   },
+   "id": "MOM-14",
+   "n": 2185,
+   "neto_cambia": false,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 0
+  },
+  "MOM M5|BTCUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -7.396686,
+     "lo": -31.968931,
+     "mean": -19.76841,
+     "n": 2197,
+     "p": 0.001798,
+     "t": -3.121785
+    },
+    "mixed": {
+     "hi": -12.396686,
+     "lo": -36.968931,
+     "mean": -24.76841,
+     "n": 2197,
+     "p": 9.2e-05,
+     "t": -3.911375
+    },
+    "taker": {
+     "hi": -17.396686,
+     "lo": -41.968931,
+     "mean": -29.76841,
+     "n": 2197,
+     "p": 3e-06,
+     "t": -4.700964
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": -3.396686,
+    "lo": -27.968931,
+    "mean": -15.76841,
+    "n": 2197,
+    "p": 0.01277,
+    "t": -2.490114
+   },
+   "despues": {
+    "maker": {
+     "hi": -7.522262,
+     "lo": -32.0424,
+     "mean": -19.82302,
+     "n": 2197,
+     "p": 0.001736,
+     "t": -3.13199
+    },
+    "mixed": {
+     "hi": -12.522262,
+     "lo": -37.0424,
+     "mean": -24.82302,
+     "n": 2197,
+     "p": 8.8e-05,
+     "t": -3.921978
+    },
+    "taker": {
+     "hi": -17.522262,
+     "lo": -42.0424,
+     "mean": -29.82302,
+     "n": 2197,
+     "p": 2e-06,
+     "t": -4.711967
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.231806,
+    "lo": -0.126945,
+    "mean": 0.05461,
+    "n": 2197,
+    "p": 0.554158,
+    "t": 0.59154
+   },
+   "id": "MOM-05",
+   "n": 2197,
+   "neto_cambia": true,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 2197
+  },
+  "MOM M5|ETHUSDT": {
+   "antes": {
+    "maker": {
+     "hi": -6.241154,
+     "lo": -38.963064,
+     "mean": -22.332934,
+     "n": 2197,
+     "p": 0.009244,
+     "t": -2.602901
+    },
+    "mixed": {
+     "hi": -11.241154,
+     "lo": -43.963064,
+     "mean": -27.332934,
+     "n": 2197,
+     "p": 0.001444,
+     "t": -3.185651
+    },
+    "taker": {
+     "hi": -16.241154,
+     "lo": -48.963064,
+     "mean": -32.332934,
+     "n": 2197,
+     "p": 0.000164,
+     "t": -3.7684
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": -2.241154,
+    "lo": -34.963064,
+    "mean": -18.332934,
+    "n": 2197,
+    "p": 0.032622,
+    "t": -2.136702
+   },
+   "despues": {
+    "maker": {
+     "hi": -6.395997,
+     "lo": -38.995244,
+     "mean": -22.444315,
+     "n": 2197,
+     "p": 0.008782,
+     "t": -2.620423
+    },
+    "mixed": {
+     "hi": -11.395997,
+     "lo": -43.995244,
+     "mean": -27.444315,
+     "n": 2197,
+     "p": 0.001354,
+     "t": -3.204184
+    },
+    "taker": {
+     "hi": -16.395997,
+     "lo": -48.995244,
+     "mean": -32.444315,
+     "n": 2197,
+     "p": 0.000152,
+     "t": -3.787945
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.337422,
+    "lo": -0.112553,
+    "mean": 0.111382,
+    "n": 2197,
+    "p": 0.326593,
+    "t": 0.980999
+   },
+   "id": "MOM-10",
+   "n": 2197,
+   "neto_cambia": true,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 2197
+  },
+  "MOM M5|SOLUSDT": {
+   "antes": {
+    "maker": {
+     "hi": 7.941359,
+     "lo": -39.919365,
+     "mean": -15.613293,
+     "n": 2185,
+     "p": 0.208518,
+     "t": -1.25765
+    },
+    "mixed": {
+     "hi": 2.941359,
+     "lo": -44.919365,
+     "mean": -20.613293,
+     "n": 2185,
+     "p": 0.096834,
+     "t": -1.6604
+    },
+    "taker": {
+     "hi": -2.058641,
+     "lo": -49.919365,
+     "mean": -25.613293,
+     "n": 2185,
+     "p": 0.039098,
+     "t": -2.06315
+    }
+   },
+   "antes_reproduce_e_summary": true,
+   "bruto": {
+    "hi": 11.941359,
+    "lo": -35.919365,
+    "mean": -11.613293,
+    "n": 2185,
+    "p": 0.349556,
+    "t": -0.935451
+   },
+   "despues": {
+    "maker": {
+     "hi": 7.923451,
+     "lo": -39.914888,
+     "mean": -15.681093,
+     "n": 2185,
+     "p": 0.20576,
+     "t": -1.265311
+    },
+    "mixed": {
+     "hi": 2.923451,
+     "lo": -44.914888,
+     "mean": -20.681093,
+     "n": 2185,
+     "p": 0.095164,
+     "t": -1.668762
+    },
+    "taker": {
+     "hi": -2.076549,
+     "lo": -49.914888,
+     "mean": -25.681093,
+     "n": 2185,
+     "p": 0.038246,
+     "t": -2.072214
+    }
+   },
+   "desviacion_max_antes_vs_e_summary": 0.0,
+   "funding_pb_por_operacion_corregido": {
+    "hi": 0.544953,
+    "lo": -0.412909,
+    "mean": 0.067799,
+    "n": 2185,
+    "p": 0.786137,
+    "t": 0.27133
+   },
+   "id": "MOM-15",
+   "n": 2185,
+   "neto_cambia": true,
+   "operaciones_con_funding_codigo_09": 0,
+   "operaciones_con_funding_corregido": 2185
+  }
+ }
+}
