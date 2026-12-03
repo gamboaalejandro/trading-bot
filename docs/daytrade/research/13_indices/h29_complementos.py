@@ -53,7 +53,11 @@ def dsr_block(series: dict, grids: dict, keep: dict) -> dict:
            if tr["family"] != "NIVELES_H31" and m.get("sharpe") is not None]
     v = float(np.var(srs, ddof=1))
     out = {"N_daytrade": ns["N_daytrade"], "N_daytrade_alto": ns["N_daytrade_alto"], "V_sharpe_H29": v,
-           "n_sharpes": len(srs), "nota": "ilustrativo, dentro de muestra; no es el gate de la constitución"}
+           "n_sharpes": len(srs), "nota": "ilustrativo, dentro de muestra; no es el gate de la constitución",
+           # R24 (v0.3 review): N grows with every registered trial; record which state of the logs was read
+           "logs_leidos": {"hasta": ns["logs_until"],
+                           "archivos": {k: {c: d[c] for c in ("lines", "last_line_ts", "last_line_hash")}
+                                        for k, d in ns["files"].items()}}}
     for key in ("NOISE_SPY", "NOISE_US100"):
         r, ok = series[key]
         for lab, x in (("bruto", r["gross"][ok]), ("neto_0.64pb", r["gross"][ok] - r["turnover"][ok] * 0.32)):

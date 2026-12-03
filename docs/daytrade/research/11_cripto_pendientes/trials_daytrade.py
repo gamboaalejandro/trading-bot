@@ -4,7 +4,9 @@
   data/trials/daytrade/README.md (single source of truth, constitution V); ``read_quotas`` parses it.
 - ``open_log(area)`` returns a ``TrialsLog`` (apps/research/validation/trials_log.py) for one area.
 - ``n_for_dsr()`` verifies the hash chain of every data/trials/daytrade/*.jsonl and sums N as the README §6 says:
-  one per ``trial`` record, except ``perdido-aprox`` summaries, which weigh ``params.n_equivalente``.
+  one per ``trial`` record, except ``perdido-aprox`` summaries, which weigh ``params.n_equivalente``. It also returns
+  the number of lines, the time and the hash of the last line of each log (R24 of the v0.3 review: a result that uses
+  the live N says which state of the logs it read).
 
 Run ``python3 docs/daytrade/research/11_cripto_pendientes/trials_daytrade.py`` to print N and its sensitivities.
 """
@@ -68,6 +70,12 @@ def _reader(path: Path) -> TrialsLog:
     return TrialsLog(path=path, quotas={}, total=0, seed_debate=False)
 
 
+def _stamp(recs: list[dict]) -> dict:
+    """State of a log: lines, and time and hash of its last line (the hash chains every earlier line)."""
+    last = recs[-1] if recs else {}
+    return {"lines": len(recs), "last_line_ts": last.get("ts"), "last_line_hash": last.get("hash")}
+
+
 def n_for_dsr() -> dict:
     """Verify every daytrade log and sum N (README §6), with its two sensitivities."""
     files = sorted(TRIALS_DIR.glob("*.jsonl"))
@@ -83,13 +91,16 @@ def n_for_dsr() -> dict:
             fams[r["family"]] = fams.get(r["family"], 0) + 1
         per_file[f.name] = {"trial_records": len(trials), "metrics_records": sum(r["kind"] == METRICS for r in recs),
                             "n_weighted": sum(w), "n_high": sum(wh), "families": fams,
-                            "tags": sorted({r.get("tag", "") for r in trials})}
+                            "tags": sorted({r.get("tag", "") for r in trials}), **_stamp(recs)}
         n += sum(w)
         n_high += sum(wh)
         n_records += len(trials)
-    daily = sum(1 for r in _reader(DAILY_LOG).records() if r["kind"] == TRIAL) if DAILY_LOG.exists() else 0
+    daily_recs = _reader(DAILY_LOG).records() if DAILY_LOG.exists() else []
+    daily = sum(1 for r in daily_recs if r["kind"] == TRIAL)
+    last = [v["last_line_ts"] for v in per_file.values() if v["last_line_ts"]]
     return {"files": per_file, "trial_records": n_records, "N_daytrade": n, "N_daytrade_alto": n_high,
-            "N_cripto_diario": daily, "N_proyecto": n + daily}
+            "N_cripto_diario": daily, "N_proyecto": n + daily, "daily_log": _stamp(daily_recs),
+            "logs_until": max(last) if last else None}
 
 
 if __name__ == "__main__":

@@ -5,7 +5,8 @@ of the constitution, which needs an out-of-sample walk-forward Sharpe.
 DSR (Bailey and López de Prado 2014): SR* = sqrt(V) * ((1 - g) * Z^-1(1 - 1/N) + g * Z^-1(1 - 1/(N e))),
 DSR = Z((SR - SR*) * sqrt(T - 1) / sqrt(1 - skew * SR + (kurt - 1) / 4 * SR^2)), with SR per session (not annualised),
 V = variance of the per-observation Sharpe of the primary metric of the crypto intraday trials, g = Euler's constant.
-Outputs: results/p8_dsr_ilustrativo.json and .md.
+Outputs: results/p8_dsr_ilustrativo.json and .md, with the state of the logs it read (lines, and time and hash of the
+last line of each log; R24 of the v0.3 review), because N grows every time a trial is registered.
 Run: python3 -I docs/daytrade/research/11_cripto_pendientes/p8_dsr_ilustrativo.py
 """
 from __future__ import annotations
@@ -56,7 +57,12 @@ def main() -> None:
     net = sess.fecha.map(tr["pb_neto_mixto"]).fillna(0.0).to_numpy()
     gross = sess.fecha.map(tr["pb_bruto"]).fillna(0.0).to_numpy()
     res = {"V_sharpe_ensayos_cripto": v, "n_sharpes": len(srs), "N": {k: ns[k] for k in ("N_daytrade", "N_daytrade_alto", "N_proyecto")},
-           "N_solo_cripto_intradia": ns["files"]["cripto_intradia.jsonl"]["trial_records"], "C13": {}}
+           "N_solo_cripto_intradia": ns["files"]["cripto_intradia.jsonl"]["trial_records"],
+           "logs_leidos": {"hasta": ns["logs_until"],
+                           "archivos": {k: {c: d[c] for c in ("lines", "last_line_ts", "last_line_hash")}
+                                        for k, d in ns["files"].items()},
+                           "trials.jsonl (cripto diario)": ns["daily_log"]},
+           "C13": {}}
     v0 = 1.0 / len(net)  # variance of a per-session Sharpe estimate under the null, T observations
     res["V_nula_1_entre_T"] = v0
     for lab, n in (("solo_cripto_intradia", res["N_solo_cripto_intradia"]), ("daytrade", ns["N_daytrade"]),
@@ -65,6 +71,10 @@ def main() -> None:
                            "neto_mixto_V_nula": dsr(net, v0, n), "bruto_V_nula": dsr(gross, v0, n)}
     cm.save_json(res, "p8_dsr_ilustrativo.json")
     L = ["# DSR ilustrativo de C13 con el N de los logs de ensayos (en muestra; no es el gate)", "",
+         (f"N leído de `data/trials/daytrade/*.jsonl` con los logs hasta {str(ns['logs_until'])[:16].replace('T', ' ')} "
+          f"UTC (líneas y hash de la última línea de cada log en el JSON): N de day trading {ns['N_daytrade']:.0f}, "
+          f"N alto {ns['N_daytrade_alto']:.0f}, N del proyecto {ns['N_proyecto']:.0f}. N cambia cada vez que se "
+          "registra un ensayo."), "",
          (f"V empírica = varianza del Sharpe por observación de la métrica primaria de {len(srs)} ensayos de cripto intradía "
          f"= {v:.5f}. V nula = 1/T = {v0:.5f} (varianza de un Sharpe estimado con T sesiones si no hay efecto)."), "",
          "| N usado | N | V | SR* por sesión | SR de C13 neto mixto | DSR neto mixto | SR de C13 bruto | DSR bruto |",
