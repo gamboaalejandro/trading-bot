@@ -12,6 +12,9 @@ Policies compared on the same bars:
 H1 - B0 = sum over winners of (extension P&L - funding of the extension - net P&L of the B0 trades blocked by the hold).
 
 Outputs: results/p3_h35_hold_winners.json, .md and trades_H35_hold_{ETH,BTC}USDT.csv.
+Correction R09 of the v0.3 review (same trial M1_OPER-02, N unchanged): B0 takes its funding from
+common11.funding_between (one time unit). Before, B0 paid no funding while the extension did (Bars.funding), a bias of
+a few hundredths of a pb per session in favour of H1. The gross difference and its p do not change.
 Run: python3 -I docs/daytrade/research/11_cripto_pendientes/p3_h35_hold_winners.py
 """
 from __future__ import annotations
@@ -107,7 +110,7 @@ def wilder_atr(df: pd.DataFrame, n: int = ATR_N) -> pd.Series:
 
 def base_trades(b: cm.Bars, sym: str, cal: pd.DataFrame) -> pd.DataFrame:
     """B0 = M1 of 09 (c_momentum.build rules), with bar indices to simulate the extension."""
-    import c_momentum
+    c_momentum = cm.import_c_momentum()  # R09: funding with one time unit
     g, c = b.grid, b.c
     full = cal[(~cal.early_close) & (cal.open_utc >= g[0] + pd.Timedelta(days=2)) & (cal.close_utc <= g[-1])]
     op, cl = full.open_utc, full.close_utc
@@ -204,7 +207,7 @@ def main() -> None:
     tid = log.register("M1_OPER", PREREG, agent=AGENT, tag=TAG_PREREG)  # before any market data
     prov = cm.provenance(FILES)
     cal = cm.c09.load_calendar()
-    import c_momentum
+    c_momentum = cm.import_c_momentum()
     res = {"trial_id": tid, "provenance": prov, "por_moneda": {}}
     per_sess = {}
     E = []
@@ -261,6 +264,9 @@ def main() -> None:
         "delta_mixto_por_sesion_pb": prim, "delta_bruto_por_sesion_pb": gross,
         "delta_taker_por_sesion_pb": res["delta_por_sesion"]["taker"], "B0_mixto_por_sesion_pb": res["B0_mixed_por_sesion"],
         "ganadoras": {s: res["por_moneda"][s]["ganadoras_al_cierre"] for s in SYMBOLS},
+        "nota": ("corrección R09 (revisión v0.3): sustituye al registro de métricas anterior, en el que B0 no pagaba "
+                 "funding por un error de unidades de tiempo (ms frente a us) en 09_cripto/c_momentum.funding_between; "
+                 "mismo ensayo, N igual; la diferencia bruta, su p y el criterio no cambian"),
         "resultados": "docs/daytrade/research/11_cripto_pendientes/results/p3_h35_hold_winners.json"}))
     log.verify()
     cm.save_json(res, "p3_h35_hold_winners.json")

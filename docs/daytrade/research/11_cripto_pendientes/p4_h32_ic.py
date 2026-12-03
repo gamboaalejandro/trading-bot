@@ -81,7 +81,8 @@ def lookups() -> None:
     add("E4", "M1 ETH con 1 vela de retraso: +20.2 pb (t 3.59)", get(vb, "m1", "ETHUSDT", "entry_delay_1bar", "gross"), "pb", fvb)
     add("E4", "M1 ETH saliendo 1 vela antes: +20.5 pb", get(vb, "m1", "ETHUSDT", "exit_one_bar_early", "gross"), "pb", fvb)
     add("E4", "M1 BTC en 2025: 0.0 pb", get(vb, "m1", "BTCUSDT", "base", "by_year_gross_bp", "2025"), "pb", fvb)
-    add("E4", "M1 BTC neto mixto: +3.0 pb (t 0.63)", rows[36]["mixed"], "pb", fe)
+    add("E4", "M1 BTC neto mixto: +3.0 pb (t 0.63)", rows[36]["mixed"], "pb",
+        fe + " (sin funding por el error R09; la fila recalculada está más abajo)")
     for y in ("2020", "2021", "2022", "2023", "2024", "2025", "2026"):
         add("E4", f"M1 ETH 'positivo todos los años': {y}", get(vb, "m1", "ETHUSDT", "base", "by_year_gross_bp", y), "pb", fvb)
     # day types
@@ -177,7 +178,7 @@ def boot_stat(x: np.ndarray, fn, seed: int = cm.SEED, n_boot: int = cm.N_BOOT) -
 
 def recompute() -> dict:
     import b_orb
-    import c_momentum
+    c_momentum = cm.import_c_momentum()  # R09: funding with one time unit (09's version charged none)
     vbm = load_module(VB / "verify_b_crypto.py", "verify_b_crypto")
     cal = cm.c09.load_calendar()
     out = {}
@@ -219,6 +220,10 @@ def recompute() -> dict:
         add("E4", f"M1 {sym}: sin el 1 % mejor de las sesiones", cm.summ(g[:-k1]), "pb", "recálculo con c_momentum.py", "recálculo")
         add("E4", f"M1 {sym}: media winsorizada 1-99", cm.summ(np.clip(g, lo, hi)), "pb", "recálculo con c_momentum.py", "recálculo")
         add("E4", f"M1 {sym}: mediana", boot_stat(g, np.median), "pb", "recálculo con c_momentum.py (bootstrap de la mediana)", "recálculo")
+        side = np.sign(m.x.to_numpy())
+        net = side * m.y.to_numpy() * 1e4 - cm.COSTS_RT_BP["mixed"] - side * m.fund.to_numpy() * 1e4
+        add("E4", f"M1 {sym}: neto mixto con el funding de cada liquidación (corrección R09)", cm.summ(net), "pb",
+            "recálculo con c_momentum.py y common11.funding_between", "recálculo")
     out["voltarget"] = voltarget()
     return out
 

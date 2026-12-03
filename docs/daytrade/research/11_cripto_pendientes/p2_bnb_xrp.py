@@ -5,6 +5,13 @@ data/trials/daytrade/cripto_intradia.jsonl (ORB-DIR and ORB-BRK in family ORB_NY
 any market data, then computes them with the 09 functions themselves (b_orb.py and c_momentum.py, imported, not
 copied) and appends the metrics. Holm over the extended family is computed in p9_holm_familia.py.
 
+Corrections of the v0.3 review (same trials, no new registration, N unchanged; the metrics records carry a "nota"):
+- R09: c_momentum is imported through common11.import_c_momentum, whose funding_between uses one time unit on both
+  sides. Before, M1 never paid or collected funding (the net of MOM-16 and MOM-17 had funding 0). Gross unchanged.
+- R40: the p of the direction placebo of ORB-DIR is (1 + #sims >= observed) / (1 + sims), as in common12/common13.
+  The hour placebo compares with the 96 quarter-hour starts, the real ones included (09 convention); the JSON adds the
+  percentile without the real UTC starts (13:30 and 14:30) and their neighbours (GATE_INTRADIA.md §6.6).
+
 Outputs: results/p2_bnb_xrp.json and results/p2_bnb_xrp.md.
 Run: python3 -I docs/daytrade/research/11_cripto_pendientes/p2_bnb_xrp.py
 """
@@ -83,7 +90,8 @@ def orb_ny(sym: str, cal: pd.DataFrame, rng) -> dict:
         if kind == "DIR":
             obs, allR, opp = t.gross_R.mean(), t.gross_R.to_numpy(), t.opp_R.to_numpy()
             sims = np.array([np.where(rng.random(len(allR)) < 0.5, allR, opp).mean() for _ in range(cm.c09.N_PERM)])
-            r["p_direction_placebo"] = float((sims >= obs).mean())
+            r["p_direction_placebo"] = float((1 + (sims >= obs).sum()) / (1 + len(sims)))  # R40: +1 (Phipson-Smyth)
+            r["p_direction_placebo_sin_mas_uno"] = float((sims >= obs).mean())
         base = pd.DatetimeIndex(st.date)
         nfix = np.full(len(st), int(np.median(n)))
         means = {}
@@ -94,20 +102,37 @@ def orb_ny(sym: str, cal: pd.DataFrame, rng) -> dict:
             means[f"{q // 4:02d}:{(q % 4) * 15:02d}"] = float(tq[tq.valid].gross_R.mean())
         vals = np.array(list(means.values()))
         r["time_placebo"] = {"pct_rank": float((vals < t.gross_R.mean()).mean()), "median": float(np.median(vals)),
-                             "max": float(vals.max()), "best": sorted(means, key=means.get, reverse=True)[:5]}
+                             "max": float(vals.max()), "best": sorted(means, key=means.get, reverse=True)[:5],
+                             **pct_rank_without_real(means, float(t.gross_R.mean()))}
         out[kind] = r
     return out
 
 
+# Quarter-hour starts (UTC) of the real New York open, 09:30 ET in summer and in winter, and their neighbours: the
+# hour placebo of GATE_INTRADIA.md §6.6 leaves out "la hora real ni la anterior ni la siguiente".
+REAL_AND_NEIGHBOURS = ("13:15", "13:30", "13:45", "14:15", "14:30", "14:45")
+
+
+def pct_rank_without_real(means: dict, observed: float) -> dict:
+    """Percentile of the observed mean among the placebo starts other than the real ones and their neighbours."""
+    rest = np.array([v for k, v in means.items() if k not in REAL_AND_NEIGHBOURS], dtype=float)
+    return {"pct_rank_sin_reales_y_vecinas": float((rest < observed).mean()), "n_sin_reales_y_vecinas": int(len(rest)),
+            "excluidas": list(REAL_AND_NEIGHBOURS)}
+
+
 def m1(sym: str, cal: pd.DataFrame, rng) -> dict:
-    import c_momentum  # 09 study module
+    c_momentum = cm.import_c_momentum()  # 09 study module, funding with one time unit (R09)
     t = c_momentum.build(sym, cal)["M1"]
     ctx = cm.c09.daily_context(sym)
     r = c_momentum.evaluate(t, ctx, rng)
     pl = c_momentum.time_placebo(sym, cal)
     vals = np.array(list(pl.values()))
     r["time_placebo"] = {"pct_rank": float((vals < r["gross"]["mean"]).mean()), "median": float(np.median(vals)),
-                         "best": sorted(pl, key=pl.get, reverse=True)[:5]}
+                         "best": sorted(pl, key=pl.get, reverse=True)[:5],
+                         **pct_rank_without_real(pl, float(r["gross"]["mean"]))}
+    fund_bp = np.sign(t.x.to_numpy()) * t.fund.to_numpy() * 1e4
+    r["funding_pb_por_operacion"] = cm.summ(fund_bp)
+    r["operaciones_con_funding"] = int((t.fund.to_numpy() != 0).sum())
     g = np.sign(t.x.to_numpy()) * t.y.to_numpy() * 1e4
     r["taker_without_funding"] = cm.summ(g - cm.COSTS_RT_BP["taker"])
     yrs = pd.DatetimeIndex(t.index).year
@@ -115,6 +140,13 @@ def m1(sym: str, cal: pd.DataFrame, rng) -> dict:
     x = np.sort(g)
     r["gross_without_top1pct"] = cm.summ(x[:-max(1, round(0.01 * len(x)))])
     return r
+
+
+NOTE_M1 = ("corrección R09 (revisión v0.3): sustituye al registro de métricas anterior, cuyo neto tenía funding 0 por un "
+           "error de unidades de tiempo (ms frente a us) en 09_cripto/c_momentum.funding_between; mismo ensayo, N igual; "
+           "el bruto, su p, el IC del bruto y los placebos no cambian")
+NOTE_DIR = ("corrección R40 (revisión v0.3): el p del placebo de dirección pasa a (1 + n.º de sorteos >= observado) / "
+            "(1 + sorteos); mismo ensayo, N igual; el resto de cifras no cambia")
 
 
 def main() -> None:
@@ -131,19 +163,24 @@ def main() -> None:
         for kind in ("DIR", "BRK"):
             r = res[sym]["ORB"][kind]
             g = r["gross_R"]
-            record_once(log, ids[(sym, f"ORB-{kind} NY")], cm.clean({
+            payload = {
                 "metrica_primaria": "bruto", "unidad": "R", "n": g["n"], "p": g["p"], "sharpe": g.get("sharpe_obs"),
                 "sharpe_unidad": "por_operacion", "bruto": g, "neto_maker": r["net_maker_R"], "neto_mixto": r["net_mixed_R"],
                 "neto_taker": r["net_taker_R"], "stop_mediano_pb": r["risk_bp_median"],
                 "placebo_hora_percentil": r["time_placebo"]["pct_rank"], "placebo_direccion_p": r.get("p_direction_placebo"),
-                "subperiodos_bruto": r["subperiods_gross_R"], "resultados": "results/p2_bnb_xrp.json"}))
+                "subperiodos_bruto": r["subperiods_gross_R"], "resultados": "results/p2_bnb_xrp.json"}
+            if kind == "DIR":
+                payload["nota"] = NOTE_DIR
+            record_once(log, ids[(sym, f"ORB-{kind} NY")], cm.clean(payload))
         v = res[sym]["M1"]
         record_once(log, ids[(sym, "MOM M1")], cm.clean({
             "metrica_primaria": "bruto", "unidad": "pb", "n": v["gross"]["n"], "p": v["gross"]["p"],
             "sharpe": v["gross"]["t"] / np.sqrt(v["gross"]["n"]),
             "sharpe_unidad": "por_operacion", "bruto": v["gross"], "neto_maker": v["maker"], "neto_mixto": v["mixed"],
             "neto_taker": v["taker"], "p_permutacion": v["p_perm"], "placebo_hora_percentil": v["time_placebo"]["pct_rank"],
-            "subperiodos_bruto": {p: s["gross"] for p, s in v["by_sub"].items()}, "resultados": "results/p2_bnb_xrp.json"}))
+            "subperiodos_bruto": {p: s["gross"] for p, s in v["by_sub"].items()},
+            "funding_pb_por_operacion": v["funding_pb_por_operacion"], "nota": NOTE_M1,
+            "resultados": "results/p2_bnb_xrp.json"}))
     log.verify()
     cm.save_json(res, "p2_bnb_xrp.json")
     write_md(res)
@@ -155,7 +192,9 @@ def main() -> None:
 def write_md(res: dict) -> None:
     f3 = lambda s: cm.fmt(s, nd=3)
     L = ["# H13 · BNB y XRP en la apertura de NY con las reglas de 09", "",
-         "Celdas: media [IC95 bootstrap por operación] (t, n). R en el ORB, pb en M1. Neto = tras coste de ida y vuelta y funding.", "",
+         ("Celdas: media [IC95 bootstrap por operación] (t, n). R en el ORB, pb en M1. Neto = tras coste de ida y vuelta y "
+          "funding. Corregido en la revisión v0.3 (R09): hasta entonces el neto de M1 tenía funding 0 por un error de "
+          "unidades de tiempo; el bruto no cambia."), "",
          "| Prueba | Símbolo | Bruto | Neto mixto | Neto taker | Placebo de hora (percentil) | Placebo de dirección o permutación | Signo 2020-21 / 2022-23 / 2024-26 |",
          "|---|---|---|---|---|---|---|---|"]
     for sym in SYMBOLS:
@@ -171,6 +210,14 @@ def write_md(res: dict) -> None:
                  f"{100 * v['time_placebo']['pct_rank']:.0f} | perm. p {v['p_perm']:.3f} | {subs} |")
     L += ["", "Stop mediano del ORB (pb): " + "; ".join(
         f"{s} DIR {res[s]['ORB']['DIR']['risk_bp_median']:.0f}, BRK {res[s]['ORB']['BRK']['risk_bp_median']:.0f}" for s in SYMBOLS), ""]
+    L += ["Funding de M1 por operación (pb; negativo = la estrategia cobra): " + "; ".join(
+        f"{s} {cm.fmt(res[s]['M1']['funding_pb_por_operacion'], nd=2)}" for s in SYMBOLS), ""]
+    L += [("Placebo de hora: como en 09, se compara con los 96 inicios de cuarto de hora del día, incluidos los reales "
+           "(13:30 y 14:30 UTC, según el horario de verano) y sus vecinos. Sin ellos (90 inicios, GATE_INTRADIA.md §6.6), "
+           "el percentil es: ") + "; ".join(
+        f"{s} ORB-DIR {100 * res[s]['ORB']['DIR']['time_placebo']['pct_rank_sin_reales_y_vecinas']:.0f}, ORB-BRK "
+        f"{100 * res[s]['ORB']['BRK']['time_placebo']['pct_rank_sin_reales_y_vecinas']:.0f}, M1 "
+        f"{100 * res[s]['M1']['time_placebo']['pct_rank_sin_reales_y_vecinas']:.0f}" for s in SYMBOLS) + ".", ""]
     (cm.RESULTS / "p2_bnb_xrp.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 

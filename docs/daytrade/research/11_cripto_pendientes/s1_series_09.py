@@ -3,6 +3,8 @@
 No new trial: these are the trades of trials already in the log (09 study and H13), produced with the unchanged 09
 functions (b_orb.py and c_momentum.py). One row per trade with date, side, R, bp and costs per scenario. M1 has no
 stop, so it has no R and no fixed-fractional size (C13 is its operable version: trades_C13_ETHUSDT.csv).
+Correction R09 of the v0.3 review: c_momentum comes through common11.import_c_momentum (funding with one time unit),
+so funding_pb of M1 is no longer 0 in every row. The ORB files do not change (b_orb already used the bar index).
 Outputs: results/trades_{M1,ORB-DIR,ORB-BRK}_{SYMBOL}.csv and results/s1_series_09.json (counts and sha256).
 Run: python3 -I docs/daytrade/research/11_cripto_pendientes/s1_series_09.py
 """
@@ -68,7 +70,7 @@ def orb_series(sym: str, cal: pd.DataFrame) -> dict:
 
 
 def m1_series(sym: str, cal: pd.DataFrame) -> dict:
-    import c_momentum
+    c_momentum = cm.import_c_momentum()  # R09: funding with one time unit
     t = c_momentum.build(sym, cal)["M1"]
     full = cal.loc[t.index]
     side = np.sign(t.x.to_numpy()).astype(int)
