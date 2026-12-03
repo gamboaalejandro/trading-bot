@@ -9,6 +9,10 @@ La parte de H31 sobre pivotes, Camarilla y bandas de VWAP está en `13_indices_i
 > dice la evidencia publicada, una prueba propia con datos reales cuando se puede, y un nivel con el criterio del §1.3
 > del catálogo. **Nada de esto opera.** Ningún elemento llega a ✅.
 
+> **Revisión v0.3 (2026-12-03).** Corregidos: R10 (filtro de funding de MR-Range, §1.4 y §3.4), R14 (re-ejecutar
+> `s0_resumen.py` ya no añade registros repetidos al log, §1.4) y R26 (qué muestras de reserva usaron estas pruebas,
+> §1.3). Ningún nivel cambia.
+
 **Etiquetas.** [EVIDENCIA] = dato publicado, con su fuente (§8). [CÁLCULO] = sale de un script de
 `docs/daytrade/research/12_basura/`. [OPINIÓN] = juicio razonado. [VERIFICAR] = no se pudo confirmar.
 
@@ -32,7 +36,7 @@ comprobable. Dentro de 🗑️ se distingue **basura medida** (la probamos aquí
 | Ichimoku (ruptura de la nube) | Sistema completo de tendencia | BTC diario: supera por poco al placebo (p 0.040; Holm 0.52) y no mejora a comprar y mantener | ⚠️ débil (es seguimiento de tendencia con otro nombre) |
 | Keltner (ruptura del canal) | Rupturas de volatilidad | BTC 1h: no se distingue del placebo (p 0.203); neto ≈ 0 o negativo | 🗑️ basura medida |
 | Reversión con Bollinger en 1 h | "Compra en la banda de abajo, vende en la media" | BTC 1h, 2 118 operaciones: acierta el 64.8 % y pierde −19.6 pb netos por operación | 🗑️ basura medida |
-| MR-Range (Bollinger 1 h con filtros; el PLAN la descartó) | La versión "seria" de lo anterior | 19 operaciones en 6 años; igual que el azar (p 0.691) | 🗑️ basura medida |
+| MR-Range (Bollinger 1 h con filtros; el PLAN la descartó) | La versión "seria" de lo anterior | 18 operaciones en 6 años; igual que el azar (p 0.525; corregido en la revisión v0.3, R10) | 🗑️ basura medida |
 | **Bollinger + RSI en 1 minuto (H31)** | Scalping de reversión | SPY 2001-26 y BTC 2023-26: hay un efecto bruto real pero de 0.6-1.0 pb, y el coste es de 2-14 pb | 🗑️ basura medida: pierde neto |
 | Rotación top-k por momentum | Comprar las que más suben | 18 perpetuos: no mejora a elegir 3 monedas al azar (p 0.074); lo que gana es el mercado | 🗑️ basura medida |
 | Largo/corto transversal por momentum | Largo las fuertes, corto las débiles | +127 pb/semana bruto (p 0.012), pero Holm 0.168, ≈ 0 en 2024-26 y universo superviviente | ⚠️ débil (fuera del day trading) |
@@ -96,7 +100,12 @@ se apaga en 2024-26 y usa monedas que sobrevivieron. Ninguna es day trading. Nin
 | BTCUSDT perpetuo 1m (2023-09 a 2026-08) y velas diarias y funding de 21 perpetuos (2020-01 a 2026-08) | data.binance.vision (archivo oficial de Binance) | cada zip contra su `.CHECKSUM`; lista de sha256 en `12_basura/results/fetch_sha256.txt` (2 776 archivos) |
 
 Nada se tomó después del 2026-08-31 ni del spot de 2017-2020: las muestras bloqueadas de `HOLDOUT_LOCK.md` quedan
-intactas.
+intactas. **Pero no todas las reservas del repo** (corrección R26 de la revisión v0.3) [CÁLCULO, fechas de
+`t5_un_minuto.py` y `t6_transversal.py`]: t6 usó velas diarias y funding de los 18 perpetuos del universo diario de
+2020-01 a 2026-08, y t5, velas de 1 minuto de BTC de 2023-09 a 2026-08. Las dos incluyen del 2026-03-10 al 2026-08-31,
+que es parte del holdout diario de futuros del motor diario (`config/research.yml`, `splits.holdout.futures`,
+2026-03-10 → 2026-09-10). t6 lo usó, además, con estrategias diarias sobre el universo diario: para el motor diario ese
+holdout ya está **usado**, no solo "contaminado en parte". Detalle en `HOLDOUT_LOCK.md`.
 
 ### 1.4 Errores encontrados y corregidos (transparencia)
 
@@ -108,6 +117,20 @@ intactas.
 3. La primera versión de `s0_resumen.py` trataba el p bilateral del grid como si fuera una mejora, aunque el efecto es
    negativo. Se corrigió la etiqueta; los p, el Holm y el criterio no cambian. Las etiquetas nuevas se añadieron al log
    con una nota.
+4. **Revisión v0.3, R10.** En `t4_bollinger.py`, MR-Range comparaba la hora de cierre de cada vela (en
+   microsegundos) con el índice del funding (en milisegundos). Todas las velas usaban el funding del 2026-09-09 16:00,
+   un dato del final de la muestra, y el filtro preregistrado del corto ("funding vigente ≥ 0", `prereg.py`) nunca
+   actuaba. Con una sola unidad, 7 376 de 52 790 velas tienen funding negativo y las velas con señal de corto pasan de
+   18 a 15. Desaparece el corto del 2024-09-13 17:00 UTC (funding −0.0024 %, −155.2 pb, salió por stop). Es el mismo
+   ensayo (`BB_1H-02`) y N no cambia; las métricas corregidas se añadieron al log con una nota. Antes → después:
+   19 → 18 operaciones; bruto −11.3 pb [−62.3; +36.7] → **−3.3 pb [−54.8; +47.3]**; p del placebo 0.691 → **0.525**;
+   neto taker −24.5 → −16.5 pb [−68.2; +34.5]; neto mixto −19.5 → −11.5 pb [−63.2; +39.5]; acierto 42.1 % → 44.4 %
+   [24.6; 66.3]; stops 10 → 9; con una vela de retraso, neto taker −3.8 → +5.5 pb [−55.2; +67.1]; 2024-26, bruto
+   −21.3 pb (13 operaciones) → −10.1 pb [−69.0; +50.9] (12). El Holm (1.000) y el nivel no cambian. BB-SIMPLE-1H no usa
+   ese filtro y no cambia.
+5. **Revisión v0.3, R14.** `s0_resumen.py` decía ser idempotente, pero su primera re-ejecución añadía al log 5
+   registros que solo se diferenciaban de los anteriores en la "nota". Ahora compara sin la nota. `test_basura12.py` lo
+   ejecuta dos veces sobre una copia del log y exige 0 líneas nuevas. El log subido a git nunca tuvo esas copias.
 
 ---
 
@@ -277,10 +300,11 @@ intactas.
   | Regla | Operaciones | Bruto por operación | p del placebo | Neto taker | Acierto |
   |---|---|---|---|---|---|
   | Versión de YouTube (BB-SIMPLE-1H): banda 20/2, salida en la media o a las 24 velas | 2 118 | −5.9 pb [−15.9; +4.0] | 0.850 | **−19.6 pb [−29.5; −9.6]** | **64.8 % [62.8; 66.8]** |
-  | MR-Range C1 del informe 02 (con filtros de rango, stop y confirmación) | 19 en 6 años | −11.3 pb [−62.3; +36.7] | 0.691 | −24.5 pb [−75.4; +24.2] | 42.1 % [23.1; 63.7] |
+  | MR-Range C1 del informe 02 (con filtros de rango, stop y confirmación) | 18 en 6 años | −3.3 pb [−54.8; +47.3] | 0.525 | −16.5 pb [−68.2; +34.5] | 44.4 % [24.6; 66.3] |
 
   La versión de YouTube pierde incluso con entrada maker (−9.6 pb [−19.5; +0.4]) y con una vela de retraso (−16.5 pb).
-  MR-Range cumple el filtro de régimen en el 11.3 % de las velas y, de sus 19 operaciones, 10 salen por stop.
+  MR-Range cumple el filtro de régimen en el 11.3 % de las velas y, de sus 18 operaciones, 9 salen por stop. Sus
+  cifras son las corregidas en la revisión v0.3 (R10; antes, 19 operaciones, −11.3 pb y p 0.691: §1.4).
 - **La trampa.** Acertar el 65 % de las veces y perder dinero es lo normal en la reversión: muchas ganancias pequeñas y
   pocas pérdidas grandes. El porcentaje de acierto que anuncian los vídeos no dice nada [CÁLCULO; OPINIÓN].
 - **Nivel: 🗑️ basura medida** las dos (la primera pierde neto; la segunda no se distingue del azar y opera tan poco
@@ -577,7 +601,7 @@ arriba]:
 | Heikin-Ashi | Pierde neto (Sharpe −0.81); el backtest a precios HA da +18 | 12 §3.1 [CÁLCULO] | 🗑️ |
 | Ichimoku | Supera al placebo sin corregir (p 0.040; Holm 0.52); igual que comprar y mantener | 12 §3.2 [CÁLCULO] | ⚠️ (tendencia con otro nombre) |
 | Keltner | No se distingue del placebo (p 0.203) | 12 §3.3 [CÁLCULO] | 🗑️ |
-| Reversión con Bollinger en 1 h (y MR-Range) | Acierta el 65 % y pierde −19.6 pb netos; MR-Range, 19 operaciones en 6 años | 12 §3.4 [CÁLCULO] | 🗑️ |
+| Reversión con Bollinger en 1 h (y MR-Range) | Acierta el 65 % y pierde −19.6 pb netos; MR-Range, 18 operaciones en 6 años | 12 §3.4 [CÁLCULO] | 🗑️ |
 | Bollinger/RSI en velas de 1 minuto | Bruto +0.6/+1.0 pb (supera al placebo), neto −1.4 pb (SPY) y −13.0 pb (BTC) | 12 §3.5 [CÁLCULO] (sustituye a la OPINIÓN) | 🗑️ |
 | Rotación top-k y reversión transversal | No mejora al azar (p 0.074) / pierde −140 pb/semana | 12 §4 [CÁLCULO] | 🗑️ |
 | Largo/corto transversal por momentum | p 0.012, Holm 0.168, ≈ 0 en 2024-26, supervivientes | 12 §4 [CÁLCULO] | ⚠️ (fuera del day trading) |
@@ -603,7 +627,7 @@ Nada de esto cambia la Mesa de trabajo ni las combinaciones recomendadas.
   basura basta con que falle donde más liquidez hay; para declararlo útil haría falta mucho más [OPINIÓN].
 - Las figuras dependen de cómo se definen. Se usó la definición de Lo, Mamaysky y Wang con pivotes de un zigzag de 2
   ATR; otra definición daría otras figuras. Ninguna se ajustó después de ver datos.
-- Con 78 hombro-cabeza-hombro y 19 operaciones de MR-Range, la potencia es baja: solo se descartan efectos grandes.
+- Con 78 hombro-cabeza-hombro y 18 operaciones de MR-Range, la potencia es baja: solo se descartan efectos grandes.
 - El universo transversal es de supervivientes; los bots usan el perpetuo como aproximación del spot y una ruta dentro
   de la vela de 15 minutos supuesta (O-L-H-C o O-H-L-C).
 - Las velas de 1 minuto pueden contener rebote entre comprador y vendedor; eso hace el bruto, si acaso, optimista.
@@ -624,6 +648,7 @@ python3 -I docs/daytrade/research/12_basura/t6_transversal.py
 python3 -I docs/daytrade/research/12_basura/t7_bots.py
 python3 -I docs/daytrade/research/12_basura/d1_didactica.py
 python3 -I docs/daytrade/research/12_basura/s0_resumen.py
+python3 -m pytest -q docs/daytrade/research/12_basura/test_basura12.py   # idempotencia de s0 y unidades del funding
 ```
 
 Resultados en `docs/daytrade/research/12_basura/results/` (un `.json` y un `.md` por script). Volver a ejecutar no

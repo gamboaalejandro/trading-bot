@@ -13,7 +13,7 @@ Log `data/trials/daytrade/ta_minorista.jsonl`: 17 ensayos, cadena de hash verifi
 | ICHIMOKU | CANALES-01 | Sharpe bruto | +0.835 [+0.086; +1.618] | 0.040 | 0.518 | [-0.11; +1.43] | ⚠️ débil |
 | KELTNER | CANALES-02 | Sharpe bruto | +0.450 [-0.350; +1.233] | 0.203 | 1.000 | [-1.03; +0.61] | 🗑️ basura medida: no se distingue del placebo o del benchmark |
 | BB-SIMPLE-1H | BB_1H-01 | bruto por operación (pb) | -5.923 [-15.901; +4.036] | 0.850 | 1.000 | [-29.54; -9.64] | 🗑️ basura medida: pierde (IC95 neto entero bajo 0) |
-| MR-RANGE-1H | BB_1H-02 | bruto por operación (pb) | -11.288 [-62.250; +36.682] | 0.691 | 1.000 | [-75.40; +24.25] | 🗑️ basura medida: no se distingue del placebo o del benchmark |
+| MR-RANGE-1H | BB_1H-02 | bruto por operación (pb) | -3.291 [-54.809; +47.305] | 0.525 | 1.000 | [-68.23; +34.52] | 🗑️ basura medida: no se distingue del placebo o del benchmark |
 | BBRSI-1M-SPY | UN_MINUTO-01 | bruto por operación (pb) | +0.585 [+0.384; +0.782] | 0.003 | 0.053 | [-1.62; -1.22] | 🗑️ basura medida: supera al placebo en bruto pero pierde neto |
 | BBRSI-1M-BTC | UN_MINUTO-02 | bruto por operación (pb) | +0.972 [+0.548; +1.378] | 0.003 | 0.053 | [-13.45; -12.62] | 🗑️ basura medida: supera al placebo en bruto pero pierde neto |
 | XS-TOPK | TRANSVERSAL-01 | bruto pb/semana | +186.398 [+51.312; +314.390] | 0.074 | 0.886 | [+30.66; +292.50] | 🗑️ basura medida: no se distingue del placebo o del benchmark |
