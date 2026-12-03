@@ -6,6 +6,12 @@ trials are registered in data/trials/daytrade/ta_minorista.jsonl BEFORE the mark
 
 Run: python3 -I docs/daytrade/research/12_basura/t4_bollinger.py
 Outputs: results/t4_bollinger.json, results/t4_bollinger.md; metrics appended to the trials log.
+
+Correction R10 of the v0.3 review (same trial BB_1H-02, N unchanged): mr_indicators compared the integer timestamps
+of the 1 h closes (us) with those of the funding index (ms). searchsorted always returned the last settlement, so
+every bar used the funding of 2026-09-09 16:00 (a value from the end of the sample) and the preregistered funding
+filter of the short (funding in force >= 0) never acted. Both sides now go to ns before comparing. The corrected
+metrics are appended with a "nota"; test_basura12.py checks that the funding in force changes with time.
 """
 from __future__ import annotations
 
@@ -23,6 +29,10 @@ import prereg as pr
 
 N_SETS = 300
 TAKER, MIXED = cm.COSTS_FUT_RT_BP["taker"], cm.COSTS_FUT_RT_BP["mixed"]
+NOTE_R10 = ("corrección R10 (revisión v0.3): sustituye al registro de métricas anterior, en el que todas las velas "
+            "usaban el funding del 2026-09-09 16:00 (índice del funding en ms frente a velas en us; un dato del final "
+            "de la muestra) y el filtro de funding del corto preregistrado en prereg.py nunca actuaba; mismo ensayo, "
+            "N igual; recalculado con t4_bollinger.py")
 
 
 # ------------------------------------------------------------------------------------------------ BB simple
@@ -91,20 +101,21 @@ def mr_indicators(d1: pd.DataFrame, d4: pd.DataFrame, fund: pd.Series) -> dict:
     e200 = cm.ema(c4, 200).copy()
     e200[:200] = np.nan
     slope4 = e200 / np.r_[np.full(20, np.nan), e200[:-20]] - 1.0
-    close1 = (d1.index + pd.Timedelta(hours=1)).asi8
-    close4 = (d4.index + pd.Timedelta(hours=4)).asi8
+    # R10: one time unit (ns) on both sides of every searchsorted; pandas 3 mixes ms and us
+    close1 = (d1.index + pd.Timedelta(hours=1)).as_unit("ns").asi8
+    close4 = (d4.index + pd.Timedelta(hours=4)).as_unit("ns").asi8
     j = np.searchsorted(close4, close1, side="right") - 1
     ok4 = j >= 0
     adx_m = np.where(ok4, adx4[np.clip(j, 0, None)], np.nan)
     slope_m = np.where(ok4, slope4[np.clip(j, 0, None)], np.nan)
-    jf = np.searchsorted(fund.index.asi8, close1, side="right") - 1
+    jf = np.searchsorted(pd.DatetimeIndex(fund.index).as_unit("ns").asi8, close1, side="right") - 1
     fund_last = np.where(jf >= 0, fund.to_numpy()[np.clip(jf, 0, None)], np.nan)
     with np.errstate(invalid="ignore"):
         regime = (adx_m < 22) & (er < 0.30) & (np.abs(slope_m) < 0.02) & (bbw_pct >= 20) & (bbw_pct <= 80)
         long_sig = (z <= -2) & (rsi <= 30) & regime
         short_sig = (z >= 2) & (rsi >= 70) & regime & (fund_last >= 0)
     return {"o": o, "h": h, "l": l, "c": c, "z": z, "atr1": atr1, "adx4": adx_m, "regime": regime,
-            "long": long_sig, "short": short_sig}
+            "long": long_sig, "short": short_sig, "fund_last": fund_last}
 
 
 def mr_trade(a: int, d: int, x: dict, delay: int = 0, tmax: int = 24) -> tuple[int, float, str, int]:
@@ -234,13 +245,16 @@ def main() -> None:
         r = out[name]
         g = r["gross_bp"]
         pl = r.get("placebo_trade_mean", {})
-        pr.record_once(ids[name], cm.clean({
+        payload = {
             "metrica_primaria": "bruto_medio_por_operacion_pb", "unidad": "pb", "n": g["n"], "media": g.get("mean"),
             "ic95": [g.get("lo"), g.get("hi")], "p": g.get("p"), "sharpe": g.get("sharpe_obs"),
             "sharpe_unidad": "por_operacion", "p_placebo": pl.get("p_ge"), "placebo": pl,
             "neto_taker_bp": r["net_taker_bp"], "neto_mixto_bp": r["net_mixed_bp"], "neto_taker_x2_bp": r["net_taker_x2_bp"],
             "una_vela_retraso": r["delay_1bar"], "subperiodos_bruto_bp": r["subperiods_gross_bp"],
-            "resultados": "12_basura/results/t4_bollinger.json"}))
+            "resultados": "12_basura/results/t4_bollinger.json"}
+        if name == "MR-RANGE-1H":
+            payload["nota"] = NOTE_R10       # BB-SIMPLE-1H does not use the funding filter: its record does not change
+        pr.record_once(ids[name], cm.clean(payload))
     lines = ["# t4 · Reversión con Bollinger en 1 h (BTCUSDT)", "",
              ("| Ensayo | Operaciones | Bruto por operación, pb [IC95] | Placebo: media y p | Neto taker, pb [IC95] | "
              "Neto mixto, pb | 1 vela de retraso, neto taker | Acierto bruto |"), "|---|---|---|---|---|---|---|---|"]

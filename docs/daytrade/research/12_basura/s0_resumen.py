@@ -4,6 +4,10 @@ that the preregistered criteria of prereg.py (COMUN["criterios_nivel"]) give to 
 It reads the results JSON of t1..t7, verifies the hash chain of data/trials/daytrade/ta_minorista.jsonl, appends
 the Holm p of each trial as a metrics record (idempotent) and writes results/s0_resumen.json and .md.
 
+Idempotence (correction R14 of the v0.3 review): a record is appended only when the p, the Holm p or the level differ
+from the last summary record of the trial, compared WITHOUT its "nota". Before, a rerun appended 5 copies that only
+lacked the "nota". test_basura12.py runs s0 twice on a copy of the committed log and requires 0 new lines.
+
 Run (after t1..t7): python3 -I docs/daytrade/research/12_basura/s0_resumen.py
 """
 from __future__ import annotations
@@ -25,6 +29,19 @@ def load(name: str) -> dict:
 
 def ci(s: dict) -> tuple:
     return (s.get("lo"), s.get("hi"))
+
+
+def strip_note(m: dict) -> dict:
+    """Copy of a metrics payload without its "nota" (the note explains a record; it is not a figure)."""
+    return {k: v for k, v in m.items() if k != "nota"}
+
+
+# Why the primary p of a trial changed after its first summary record (same trial, same N): one note per correction.
+NOTES_P_CHANGED = {
+    "BB_1H-02": ("corrección R10 (revisión v0.3): t4_bollinger.py comparaba el funding (índice en ms) con las velas "
+                 "(en us) y el filtro de funding del corto nunca actuaba; con la regla preregistrada el p primario pasa "
+                 "de 0.691 a 0.525; mismo ensayo, N igual; Holm y nivel sin cambios"),
+}
 
 
 def main() -> None:
@@ -92,12 +109,22 @@ def main() -> None:
     log.verify()
     for r in rows:
         prev = [m for m in log.metrics_records(r["id"]) if "nivel_segun_regla_preregistrada" in m]
-        payload = {"holm_area_ta_minorista": r["holm"], "p_primario": r["p"], "n_ensayos_familia_holm": len(rows),
-                   "nivel_segun_regla_preregistrada": r["level_by_prereg_rule"]}
+        payload = cm.clean({"holm_area_ta_minorista": r["holm"], "p_primario": r["p"], "n_ensayos_familia_holm": len(rows),
+                            "nivel_segun_regla_preregistrada": r["level_by_prereg_rule"]})
+        if prev and strip_note(prev[-1]) == payload:
+            continue                      # R14: same figures and level as the last summary record; nothing new
+        notes = []
         if prev and prev[-1]["nivel_segun_regla_preregistrada"] != r["level_by_prereg_rule"]:
-            payload["nota"] = ("sustituye la etiqueta del registro anterior: ahora distingue 'pierde' de 'no se distingue' "
-                               "y no trata como mejora un efecto negativo con p bilateral; p, Holm y criterio sin cambios")
-        pr.record_once(r["id"], cm.clean(payload))
+            notes.append("sustituye la etiqueta del registro anterior: ahora distingue 'pierde' de 'no se distingue' "
+                         "y no trata como mejora un efecto negativo con p bilateral")
+        if prev and prev[-1].get("p_primario") != payload["p_primario"]:
+            notes.append(NOTES_P_CHANGED.get(r["id"], "sustituye al registro anterior: el p primario cambió al "
+                                                      "corregir el script del ensayo; mismo ensayo, N igual"))
+        elif prev and prev[-1].get("holm_area_ta_minorista") != payload["holm_area_ta_minorista"]:
+            notes.append("sustituye al registro anterior: el Holm cambió porque cambió el p de otro ensayo del área")
+        if notes:
+            payload["nota"] = "; ".join(notes)
+        pr.record_once(r["id"], payload)
     n_log = sum(1 for x in log.records() if x["kind"] == "trial")
     out = {"rows": rows, "trials_in_log": n_log}
     cm.save_json(out, "s0_resumen.json")
